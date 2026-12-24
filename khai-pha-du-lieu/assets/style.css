@@ -108,6 +108,12 @@ th{font-weight:600}
 td input[type=number]{width:6.2rem}
 .sheet td{vertical-align:middle}
 .sheet input{width:8rem}
+@media (max-width:560px){
+  .sheet,.sheet tbody{display:block}
+  .sheet tr{display:grid;grid-template-columns:8.6rem 1fr;align-items:center;gap:.35rem .8rem;border-bottom:1px solid var(--line);padding:.6rem 0}
+  .sheet td{border:0;padding:0}
+  .sheet td:first-child{grid-column:1/-1}
+}
 .cm{table-layout:fixed}
 .cm td,.cm th{text-align:center}
 .cm td b{display:block;font:500 1.4rem var(--mono)}
