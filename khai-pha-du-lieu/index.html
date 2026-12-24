@@ -3,30 +3,98 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Khai phá dữ liệu: học qua thử nghiệm và trò chơi</title>
-<meta name="description" content="Trang học tương tác cho học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<title>Khai phá dữ liệu, TS. Hoàng Hữu Trung, Trường Đại học Kinh tế, Đại học Huế</title>
+<meta name="description" content="Trang học tương tác của học phần Khai phá dữ liệu: bài đọc, mô phỏng thuật toán, trò chơi tính điểm. Giảng viên TS. Hoàng Hữu Trung, Trường Đại học Kinh tế, Đại học Huế.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
-<header class="hero"><div class="wrap">
+<div class="bar"><div class="wrap">
+  <a class="home" href="#dau">Khai phá dữ liệu</a>
+  <nav aria-label="Các mục trong trang">
+    <a href="#muc-dich">Mục đích</a><a href="#cac-chuong">Các chương</a><a href="#hoc-phan">Học phần</a><a href="#giang-vien">Giảng viên</a>
+  </nav>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+
+<header class="hero" id="dau"><div class="wrap">
   <div>
     <h1>Khai phá dữ liệu</h1>
-    <p>Mỗi chương có phần đọc ngắn, mô phỏng để tự tay chạy thuật toán và trò chơi tính điểm. Mở được trên điện thoại, không cần cài đặt. Phần đọc và mô phỏng xem tự do; muốn chơi thì điền họ tên và mã sinh viên.</p>
-    <p class="who">TS. Hoàng Hữu Trung<br>Khoa Hệ thống thông tin Kinh tế, Trường Đại học Kinh tế, Đại học Huế</p>
-    <a class="btn main" href="chuong-5/">Vào chương 5</a>
+    <p>Trang học tương tác dành cho sinh viên Trường Đại học Kinh tế, Đại học Huế. Bạn đọc một đoạn ngắn, tự tay cho thuật toán chạy từng bước, rồi chơi để biết mình hiểu đến đâu.</p>
+    <p class="who">Giảng viên: TS. Hoàng Hữu Trung<br>Khoa Hệ thống thông tin Kinh tế</p>
+    <div class="row"><a class="btn main" href="chuong-5/">Vào chương 5</a><a class="btn" href="#cac-chuong">Xem các chương</a></div>
   </div>
   <canvas id="hero" aria-label="Minh họa K-means đang chia dữ liệu thành năm cụm"></canvas>
 </div></header>
-<main class="wrap" style="padding-block:2rem">
+
+<main class="wrap">
+<section class="part" id="muc-dich">
+  <header><h2>Trang web này để làm gì</h2></header>
+  <p>Nhìn công thức K-means trên slide thì dễ gật đầu. Phải tự đặt tâm cụm, thấy nó dời đi và dừng lại ở một chỗ không ngờ, mới biết thuật toán làm gì và hỏng ở đâu. Trang này làm ra cho việc đó, dùng cùng bài giảng trên lớp chứ không thay bài giảng.</p>
+  <dl class="defs">
+    <dt>Trước buổi học</dt><dd>Đọc phần lý thuyết ngắn của mục sắp học và thử mô phỏng. Phần này mở tự do, chạy ngay trên điện thoại hoặc máy tính, không phải cài gì.</dd>
+    <dt>Trong buổi học</dt><dd>Cả lớp cùng chơi. Dữ liệu và câu hỏi được rút ngẫu nhiên cho từng lượt nên máy bên cạnh có đề khác.</dd>
+    <dt>Sau buổi học</dt><dd>Chép code Python về chạy trên Anaconda, làm lại phần còn sai. Chơi bao nhiêu lượt cũng được, bảng điểm giữ lượt cao nhất.</dd>
+    <dt>Với giảng viên</dt><dd>Kết quả cho biết câu nào nhiều bạn sai để giảng lại ở buổi sau.</dd>
+  </dl>
+  <p>Khi chơi, bạn điền họ tên và mã sinh viên. Thông tin này cùng điểm và thời gian làm bài chỉ giảng viên xem được sau khi đăng nhập.</p>
+</section>
+
+<section class="part" id="cac-chuong">
+  <header><h2>Các chương</h2></header>
   <div class="chap"><div class="no">1</div><div><h2>Giới thiệu về khai phá dữ liệu</h2><p>Khái niệm, vị trí trong khám phá tri thức, ứng dụng, phân loại học máy, nguồn dữ liệu miễn phí</p></div><div class="st">Đang soạn</div></div>
   <div class="chap"><div class="no">2</div><div><h2>Bộ công cụ phân tích dữ liệu Anaconda</h2><p>Anaconda Navigator, Conda, các môi trường phát triển của Python</p></div><div class="st">Đang soạn</div></div>
   <div class="chap"><div class="no">3</div><div><h2>Tiền xử lý dữ liệu</h2><p>Làm sạch, tích hợp, chuyển đổi và cắt giảm dữ liệu</p></div><div class="st">Đang soạn</div></div>
   <div class="chap"><div class="no">4</div><div><h2>Các thuật toán học có giám sát</h2><p>Hồi quy tuyến tính, hồi quy logistic, KNN, SVM, LazyPredict; đánh giá bài toán phân loại và hồi quy</p></div><div class="st">Đang soạn</div></div>
   <div class="chap open"><div class="no">5</div><div><h2><a href="chuong-5/">Các thuật toán học không giám sát</a></h2><p>Giới thiệu, ứng dụng, K-means, DBSCAN, đánh giá kết quả phân cụm. Có 9 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-5/">Mở chương</a></div></div>
-  <p style="margin-top:2rem"><a href="admin/">Quản trị</a></p>
+</section>
+
+<section class="part" id="hoc-phan">
+  <header><h2>Về học phần</h2></header>
+  <div class="two">
+    <div>
+      <p>Học phần đi theo đúng thứ tự của một dự án dữ liệu: hiểu bài toán, chuẩn bị công cụ, làm sạch dữ liệu, rồi mới đến mô hình và cách chấm mô hình. Học xong, sinh viên có:</p>
+      <ul>
+        <li>kiến thức nền tảng về khai phá dữ liệu;</li>
+        <li>kỹ năng thu thập và tiền xử lý dữ liệu;</li>
+        <li>hiểu biết về các mô hình khai phá dữ liệu phổ biến và biết triển khai chúng bằng Python;</li>
+        <li>khả năng áp dụng các mô hình đó vào bài toán thực tế.</li>
+      </ul>
+      <h3>Tài liệu</h3>
+      <ul>
+        <li>Nguyễn Hà Nam, Nguyễn Trí Thành, Hà Quang Thụy (2016). Giáo trình Khai phá dữ liệu. NXB Đại học Quốc gia Hà Nội.</li>
+        <li>Han, J., Pei, J., Tong, H. (2022). Data Mining: Concepts and Techniques. Morgan Kaufmann.</li>
+        <li>Géron, A. (2022). Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow. O'Reilly Media.</li>
+        <li><a href="https://scikit-learn.org">scikit-learn.org</a></li>
+      </ul>
+    </div>
+    <div class="lab facts"><div class="in"><table>
+      <tr><th>Mã học phần</th><td class="num">HTTT4333</td></tr>
+      <tr><th>Thời lượng</th><td>3 tín chỉ, 45 tiết</td></tr>
+      <tr><th>Loại</th><td>Bắt buộc</td></tr>
+      <tr><th>Công cụ</th><td>Python, bộ Anaconda</td></tr>
+      <tr><th>Đánh giá</th><td>Chuyên cần 10%, kiểm tra 30%, thi kết thúc 60% (đồ án và vấn đáp)</td></tr>
+    </table></div></div>
+  </div>
+</section>
+
+<section class="part" id="giang-vien">
+  <header><h2>Giảng viên</h2></header>
+  <h3 style="margin-top:0">TS. Hoàng Hữu Trung</h3>
+  <p>Tiến sĩ Hệ thống thông tin và Truyền thông, giảng viên Khoa Hệ thống thông tin Kinh tế, Trường Đại học Kinh tế, Đại học Huế. Các học phần đang dạy gồm Khai phá dữ liệu, Machine Learning, Cơ sở dữ liệu, Power BI và Nhập môn Công nghệ số – AI.</p>
+  <p>Hướng nghiên cứu: học máy và học sâu, thị giác máy tính, hệ thống thông tin, công nghệ tài chính. Phân cụm và DBSCAN ở chương 5 cũng là công cụ trong hai bài báo dưới đây, một bài về bệnh nhân ngoại trú, một bài về mạng không dây.</p>
+  <h3>Một số công bố</h3>
+  <ul class="pubs">
+    <li>Tran Thai, H., Pham-Quoc, K., Truong-Nguyen, H. T., Hoang, H.-T. (2026). A SHAP-based analysis of temporal dependencies in bitcoin forecasting: explaining hybrid 1D-CNN–LSTM performance. Journal of Information and Telecommunication. <a href="https://doi.org/10.1080/24751839.2026.2773231">doi:10.1080/24751839.2026.2773231</a></li>
+    <li>Hoàng Hữu Trung và cộng sự (2025). Ứng dụng thị giác máy tính huấn luyện thiết bị bay không người lái nhận diện các vật thể có dạng hình học cơ bản. Tạp chí Khoa học Đại học Huế: Kỹ thuật và Công nghệ, 134(2A). <a href="https://doi.org/10.26459/hueunijtt.v134i2a.7877">doi:10.26459/hueunijtt.v134i2a.7877</a></li>
+    <li>Noh, D.-I., Jeong, S.-G., Hoang, H.-T. và cộng sự (2022). Signal preprocessing technique with noise-tolerant for RF-based UAV signal classification. IEEE Access. <a href="https://doi.org/10.1109/ACCESS.2022.3232036">doi:10.1109/ACCESS.2022.3232036</a></li>
+    <li>Hoang, H.-T., Pham, Q.-V., Hwang, W.-J. (2020). Spatial-temporal-DBSCAN-based user clustering and power allocation for sum rate maximization in millimeter-wave NOMA systems. Symmetry, 12(11), 1854. <a href="https://doi.org/10.3390/sym12111854">doi:10.3390/sym12111854</a></li>
+    <li>Hoang, H.-T. và cộng sự (2019). Unsupervised outpatients clustering: A case study in Avissawella Base Hospital, Sri Lanka. Journal of Korea Multimedia Society, 22(4). <a href="https://doi.org/10.9717/kmms.2019.22.4.480">doi:10.9717/kmms.2019.22.4.480</a></li>
+  </ul>
+</section>
 </main>
+<footer class="end"><div class="wrap"><p>Học phần Khai phá dữ liệu, Khoa Hệ thống thông tin Kinh tế, Trường Đại học Kinh tế, Đại học Huế.</p><p><a href="admin/">Quản trị</a></p></div></footer>
 <script src="assets/cluster.js"></script><script src="assets/config.js"></script><script src="assets/store.js"></script><script src="assets/ui.js"></script><script src="assets/hero.js"></script>
 </body>
 </html>

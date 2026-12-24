@@ -116,6 +116,12 @@ footer.end{margin-top:3rem;padding:2rem 0 3rem;border-top:1px solid var(--line);
 footer.end li{overflow-wrap:anywhere}
 
 /* Trang chủ */
+.facts{margin-top:.7rem}
+.facts table{margin:0}
+.facts tr:last-child>*{border:0}
+.facts th{white-space:nowrap}
+.pubs{max-width:78ch}
+.pubs li{overflow-wrap:anywhere;margin:.6rem 0}
 .chap{display:grid;grid-template-columns:5.5rem 1fr auto;gap:1rem;align-items:start;padding:1.2rem 0;border-top:1px solid var(--line)}
 .chap .no{font:500 1.7rem/1.2 var(--mono);color:#8b99b3}
 .chap.open .no{color:var(--c0)}
