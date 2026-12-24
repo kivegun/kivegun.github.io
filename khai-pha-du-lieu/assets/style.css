@@ -133,6 +133,33 @@ footer.end li{overflow-wrap:anywhere}
 .flow b{display:block;font-weight:600;font-size:1rem}
 .flow b::before{content:counter(b) ". ";font-family:var(--mono);color:var(--c0)}
 
+/* Không nối "==" hay "--" thành một nét, vì sinh viên phải nhìn rõ từng ký tự để gõ lại */
+*{font-variant-ligatures:none!important}
+
+/* Cửa sổ lệnh giả lập */
+.term{background:var(--ink);color:#e6edf9;border-radius:12px;padding:.9rem 1rem;font:400 .86rem/1.55 var(--mono)}
+.term .scr{height:15rem;overflow:auto;overscroll-behavior:contain}
+.term .scr div{white-space:pre-wrap;overflow-wrap:anywhere}
+.tt .scr{height:9rem}
+.term .cmd{color:#9ec1ff;margin-top:.5rem}
+.term .bad{color:#ffb3a3}
+.term .tip{color:#ffd58a}
+.term form{display:flex;gap:.5rem;align-items:center;border-top:1px solid #3a4a6e;margin-top:.6rem;padding-top:.6rem}
+.term .ps{white-space:nowrap;color:#9ec1ff}
+.term input{flex:1;min-width:0;background:none;border:0;color:#fff;font:400 .95rem var(--mono);padding:.2rem 0;min-height:2rem;border-radius:0}
+.term input:focus{outline:none;box-shadow:0 2px 0 #9ec1ff}
+.envs{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.6rem;margin:.8rem 0}
+.envs div{border:1.5px solid var(--line);border-radius:10px;padding:.6rem .7rem;font-size:.85rem}
+.envs div.on{border-color:var(--c0);background:var(--tint)}
+.envs b{display:block;font-size:.95rem}
+.envs span{display:block;color:var(--ink-2)}
+.envs i{display:inline-block;font:400 .78rem var(--mono);background:#e2ebfa;border-radius:5px;padding:.05rem .4rem;margin:.25rem .25rem 0 0}
+@media (max-width:560px){.term .ps{font-size:.75rem}.term input{font-size:16px}}
+
+td code,p code,li code{font:400 .88em var(--mono);background:var(--tint);border-radius:5px;padding:.08rem .35rem}
+td code{white-space:nowrap;line-height:1.9}
+.cmds .btn{font:400 .82rem var(--mono);min-height:0;padding:.35rem .7rem}
+
 /* Trang chủ */
 .facts{margin-top:.7rem}
 .facts table{margin:0}

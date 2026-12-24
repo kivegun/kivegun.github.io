@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 2: Bộ công cụ phân tích dữ liệu Anaconda</title>
+<meta name="description" content="Anaconda, conda, môi trường, gói và các công cụ lập trình Python: gõ lệnh thử ngay trên trang. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Khai phá dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#anaconda">Anaconda</a><a href="#navigator">Navigator</a><a href="#conda">conda</a><a href="#ide" title="Công cụ lập trình">IDE</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 2"><p class="num">kivegun.github.io/khai-pha-du-lieu/chuong-2</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Bộ công cụ phân tích dữ liệu Anaconda</h1>
+    <p>Cài đúng một lần thì cả học kỳ chạy được code. Chương này giúp bạn hiểu gói và môi trường là gì, gõ thạo các lệnh conda thường dùng ngay trên trang, và biết khi nào nên mở JupyterLab, Spyder, PyCharm hay Google Colab.</p>
+    <p class="who">Chương 2, học phần Khai phá dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <canvas id="hero" aria-label="Ba môi trường base, du-an-cu và kpdl, mỗi môi trường có bộ gói riêng"></canvas>
+</div></header>
+
+<main class="wrap">
+
+<!-- 2.1 -->
+<section class="part" id="anaconda">
+  <header><div class="sec">2.1</div><h2>Giới thiệu Anaconda</h2></header>
+  <p>Anaconda là bộ phân phối Python và R dành cho khoa học dữ liệu. Cài một lần, bạn có Python, trình quản lý gói conda, giao diện Anaconda Navigator và hơn 600 gói khoa học, trong đó có NumPy, pandas, scikit-learn và Matplotlib. Phần mềm chạy trên Windows, macOS và Linux.</p>
+  <dl class="defs">
+    <dt>Gói (package)</dt><dd>Tập hợp các module Python có liên quan, ví dụ NumPy để tính toán trên mảng số. Một gói thường cần thêm các gói khác, gọi là gói phụ thuộc.</dd>
+    <dt>Môi trường (environment)</dt><dd>Một thư mục riêng chứa một phiên bản Python và một bộ gói. Thay đổi trong môi trường này không ảnh hưởng tới môi trường khác. Môi trường có sẵn sau khi cài tên là base.</dd>
+    <dt>conda</dt><dd>Trình quản lý gói và môi trường, dùng bằng dòng lệnh.</dd>
+    <dt>Anaconda Navigator</dt><dd>Giao diện đồ họa làm cùng những việc đó bằng cách bấm chuột.</dd>
+  </dl>
+  <h3>Vì sao cần môi trường riêng?</h3>
+  <p>Giả sử đồ án năm ngoái chạy với numpy 1.26, còn bài tập năm nay cần numpy 2. Một chỗ cài chỉ chứa được một phiên bản numpy, nên nâng cấp cho bài mới có thể làm hỏng đồ án cũ. Với hai môi trường, mỗi dự án giữ đúng phiên bản của mình. Hình đầu trang vẽ lại tình huống này.</p>
+  <div class="lab" data-act="thuatngu"><header><h3>Trò chơi 1. Đây là thứ gì?</h3><span class="pts"></span></header><div class="in" id="g-thuatngu"></div></div>
+  <h3>Cài đặt</h3>
+  <div class="scroll"><table>
+    <tr><th></th><th>Anaconda Distribution</th><th>Miniconda</th></tr>
+    <tr><td>Có sẵn</td><td>conda, Navigator, Python và hơn 600 gói</td><td>conda, Python và các gói phụ thuộc</td></tr>
+    <tr><td>Chỗ trống cần có</td><td>Khoảng 9,7 GB</td><td>Khoảng 900 MB</td></tr>
+    <tr><td>Hợp với</td><td>Người mới, máy còn nhiều chỗ</td><td>Máy ít chỗ, hoặc đã quen dòng lệnh</td></tr>
+  </table></div>
+  <ol>
+    <li>Tải bộ cài từ <a href="https://www.anaconda.com/download">anaconda.com/download</a>. Tài liệu cũ gọi bản miễn phí này là Individual Edition.</li>
+    <li>Trên Windows, chọn cài cho riêng mình (Just Me) và một đường dẫn không có dấu cách hay dấu tiếng Việt, ví dụ <code>C:\anaconda3</code>.</li>
+    <li>Không đánh dấu ô thêm Anaconda vào PATH, vì dễ xung đột với phần mềm khác.</li>
+    <li>Cài xong, mở Anaconda Prompt từ menu Start. Thấy chữ <code>(base)</code> ở đầu dòng là được. Trên macOS và Linux thì mở terminal.</li>
+  </ol>
+  <p>Việc dạy và học ở trường đại học được dùng Anaconda miễn phí. Doanh nghiệp từ 200 nhân viên trở lên cần mua giấy phép. Khi tạo môi trường hoặc cài gói lần đầu, conda có thể hỏi bạn có đồng ý với điều khoản sử dụng của kho gói hay không. Hãy đọc rồi tự quyết định.</p>
+</section>
+
+<!-- 2.2 -->
+<section class="part" id="navigator">
+  <header><div class="sec">2.2</div><h2>Anaconda Navigator</h2></header>
+  <p>Navigator hợp với người chưa quen dòng lệnh. Bên trái có thẻ Home để mở các ứng dụng như JupyterLab, Spyder, và thẻ Environments để quản lý môi trường và gói.</p>
+  <h3>Tạo môi trường</h3>
+  <ol class="flow">
+    <li><b>Environments</b>Chọn thẻ này ở cột bên trái</li>
+    <li><b>Create</b>Bấm nút ở cuối danh sách môi trường</li>
+    <li><b>Đặt tên</b>Ngắn, không dấu, không dấu cách, ví dụ HUE</li>
+    <li><b>Chọn Python</b>Với học phần này chọn 3.12</li>
+    <li><b>Create</b>Đợi đến khi tên môi trường hiện trong danh sách</li>
+  </ol>
+  <h3>Quản lý gói</h3>
+  <p>Bấm vào tên môi trường, danh sách gói hiện ở bên phải. Hộp thả xuống phía trên lọc danh sách:</p>
+  <div class="scroll"><table>
+    <tr><th>Mục</th><th>Hiện những gì</th></tr>
+    <tr><td>Installed</td><td>Các gói đã có trong môi trường, đây là mục mặc định</td></tr>
+    <tr><td>Not installed</td><td>Các gói có trong kho nhưng chưa cài</td></tr>
+    <tr><td>Updatable</td><td>Các gói đã cài và có bản mới hơn</td></tr>
+    <tr><td>Selected</td><td>Các gói bạn vừa đánh dấu để cài, cập nhật hoặc gỡ</td></tr>
+    <tr><td>All</td><td>Tất cả</td></tr>
+  </table></div>
+  <p>Muốn cài một gói: chọn Not installed, gõ tên vào ô Search Packages, đánh dấu gói rồi bấm Apply. Navigator cho xem danh sách gói phụ thuộc sẽ được cài kèm trước khi bạn xác nhận. Nếu tìm mãi không thấy một gói vừa có trong kho, bấm Update index để tải lại danh mục.</p>
+  <p>Navigator gọi conda ở bên dưới. Môi trường tạo bằng Navigator dùng được trong dòng lệnh và ngược lại.</p>
+</section>
+
+<!-- 2.3 -->
+<section class="part" id="conda">
+  <header><div class="sec">2.3</div><h2>Quản lý bằng conda</h2></header>
+  <p>Dòng lệnh gõ nhanh hơn, chép lại được vào báo cáo và chạy được trên máy chủ không có màn hình. Hầu hết công việc hằng ngày nằm trong bảng sau.</p>
+  <div class="scroll"><table>
+    <tr><th>Việc cần làm</th><th>Lệnh</th></tr>
+    <tr><td>Xem phiên bản, cập nhật conda</td><td><code>conda --version</code><br><code>conda update conda</code></td></tr>
+    <tr><td>Tạo môi trường HUE với Python 3.12</td><td><code>conda create --name HUE python=3.12</code></td></tr>
+    <tr><td>Liệt kê các môi trường</td><td><code>conda info --envs</code></td></tr>
+    <tr><td>Vào HUE, quay về base</td><td><code>conda activate HUE</code><br><code>conda activate</code></td></tr>
+    <tr><td>Xem gói ở môi trường hiện tại, ở HUE</td><td><code>conda list</code><br><code>conda list -n HUE</code></td></tr>
+    <tr><td>Tìm gói trong kho</td><td><code>conda search scipy</code></td></tr>
+    <tr><td>Cài gói vào môi trường hiện tại, vào HUE</td><td><code>conda install scipy</code><br><code>conda install --name HUE scipy</code></td></tr>
+    <tr><td>Cài đúng phiên bản</td><td><code>conda install scipy=1.14</code></td></tr>
+    <tr><td>Cập nhật một gói, mọi gói</td><td><code>conda update scipy</code><br><code>conda update --all</code></td></tr>
+    <tr><td>Cài gói mà kênh mặc định không có</td><td><code>pip install lazypredict</code></td></tr>
+    <tr><td>Gỡ một gói</td><td><code>conda remove scipy</code></td></tr>
+    <tr><td>Xóa môi trường HUE</td><td><code>conda env remove -n HUE</code></td></tr>
+  </table></div>
+  <p>Trước khi cài, nhìn tên trong ngoặc ở đầu dòng. Lệnh không ghi <code>-n</code> hoặc <code>--name</code> tác động lên môi trường đang mở, nên cài nhầm vào base là lỗi thường gặp nhất.</p>
+  <h3>Gõ thử không cần cài gì</h3>
+  <p>Cửa sổ dưới đây mô phỏng Anaconda Prompt ngay trong trang. Bấm một lệnh mẫu hoặc tự gõ, rồi nhìn các khung môi trường bên dưới thay đổi ra sao.</p>
+  <div class="lab" id="cd-lab"><header><h3>Phòng thí nghiệm conda</h3></header><div class="in"><div class="row cmds" id="cd-try"></div><div id="cd-term"></div><div class="row"><button class="btn" type="button" id="cd-reset">Về trạng thái ban đầu</button></div></div></div>
+  <p>Mô phỏng chỉ có những lệnh và những gói dùng trong chương này. Phiên bản và thông báo lỗi lấy từ conda thật vào tháng 12/2026, phần tải gói và phần hỏi đồng ý điều khoản được lược bớt.</p>
+  <div class="lab" data-act="lenh"><header><h3>Trò chơi 2. Tập gõ lệnh conda</h3><span class="pts"></span></header><div class="in" id="g-lenh"></div></div>
+  <h3>conda hay pip?</h3>
+  <div class="scroll"><table>
+    <tr><th></th><th>conda</th><th>pip</th></tr>
+    <tr><td>Lấy gói từ</td><td>Kênh của Anaconda, conda-forge</td><td>PyPI</td></tr>
+    <tr><td>Cài được</td><td>Gói Python và cả phần mềm viết bằng ngôn ngữ khác</td><td>Gói Python</td></tr>
+    <tr><td>Quản lý môi trường</td><td>Có</td><td>Không</td></tr>
+    <tr><td>Chỉ định phiên bản</td><td>Một dấu bằng: <code>scipy=1.14</code></td><td>Hai dấu bằng: <code>scipy==1.14.1</code></td></tr>
+    <tr><td>Chọn môi trường</td><td>Có tham số <code>-n</code></td><td>Cài vào môi trường đang mở</td></tr>
+  </table></div>
+  <p>Trong môi trường conda, nên cài bằng conda trước, gói nào kênh không có mới dùng pip. Làm ngược lại, conda có thể ghi đè lên gói pip đã cài mà không báo trước.</p>
+  <p>Tên khi cài và tên khi import có thể khác nhau. Cài <code>scikit-learn</code> thì viết <code>import sklearn</code>, cài <code>opencv-python</code> thì viết <code>import cv2</code>, cài <code>pillow</code> thì viết <code>import PIL</code>.</p>
+  <div class="lab" data-act="chonlenh"><header><h3>Trò chơi 3. Lệnh nào đúng?</h3><span class="pts"></span></header><div class="in" id="g-chonlenh"></div></div>
+  <div class="lab" data-act="loi"><header><h3>Trò chơi 4. Bắt bệnh thông báo lỗi</h3><span class="pts"></span></header><div class="in" id="g-loi"></div></div>
+</section>
+
+<!-- 2.4 -->
+<section class="part" id="ide">
+  <header><div class="sec">2.4</div><h2>Công cụ lập trình</h2></header>
+  <p>IDE (môi trường phát triển tích hợp) là phần mềm gom chỗ viết code, chạy code, gỡ lỗi và quản lý tệp vào một nơi. Học phần này dùng một trong bốn công cụ sau, công cụ nào cũng chạy được mọi đoạn code trên trang.</p>
+  <div class="scroll"><table>
+    <tr><th>Công cụ</th><th>Đặc điểm</th><th>Nên dùng khi</th></tr>
+    <tr><td><a href="https://jupyter.org/">JupyterLab</a></td><td>Viết theo ô trên trình duyệt, chạy trên máy mình</td><td>Phân tích dữ liệu, làm báo cáo, thử nhanh</td></tr>
+    <tr><td><a href="https://www.spyder-ide.org/">Spyder</a></td><td>Có bảng xem biến, bố cục giống MATLAB, đi kèm Anaconda</td><td>Viết tệp .py và cần theo dõi giá trị biến</td></tr>
+    <tr><td><a href="https://www.jetbrains.com/pycharm/">PyCharm</a></td><td>Gợi ý, kiểm tra và sửa mã trên cả dự án. Tính năng cốt lõi miễn phí</td><td>Dự án phần mềm nhiều tệp</td></tr>
+    <tr><td><a href="https://colab.research.google.com/">Google Colab</a></td><td>Notebook trên máy chủ của Google, không cần cài</td><td>Máy yếu, máy lạ, cần GPU để thử</td></tr>
+  </table></div>
+  <p>Với Colab bản miễn phí, Google không bảo đảm lúc nào cũng có GPU, một phiên chạy được nhiều nhất khoảng 12 giờ, và máy ảo bị xóa khi để không quá lâu. Tệp cần giữ phải lưu vào Google Drive.</p>
+  <p>Notebook cho phép chạy các ô theo thứ tự bất kỳ, nên biến có thể còn giữ giá trị của lần chạy trước. Trước khi nộp bài, chọn khởi động lại kernel rồi chạy tất cả từ đầu để chắc rằng người khác mở lên cũng ra kết quả như mình.</p>
+  <div class="lab" data-act="ide"><header><h3>Trò chơi 5. Mở công cụ nào?</h3><span class="pts"></span></header><div class="in" id="g-ide"></div></div>
+  <h3>Việc cần làm trước buổi sau</h3>
+  <p>Tạo một môi trường cho học phần và cài các gói sẽ dùng:</p>
+  <div class="code"><pre>conda create --name kpdl python=3.12
+conda activate kpdl
+conda install numpy pandas scipy matplotlib scikit-learn pillow jupyterlab
+pip install opencv-python tensorflow</pre></div>
+  <p>Gói tensorflow kéo theo keras. Trên Windows, các bản TensorFlow sau 2.10 chỉ chạy bằng CPU, cần GPU thì dùng Colab hoặc WSL2. Cài xong, mở JupyterLab bằng lệnh <code>jupyter lab</code> và chạy đoạn kiểm tra này:</p>
+  <div class="code"><pre>import importlib
+import sys
+
+print("Python", sys.version.split()[0])
+
+# tên khi import : tên khi cài
+goi = {"numpy": "numpy", "pandas": "pandas", "scipy": "scipy",
+       "matplotlib": "matplotlib", "sklearn": "scikit-learn",
+       "PIL": "pillow", "cv2": "opencv-python",
+       "tensorflow": "tensorflow", "keras": "keras"}
+
+for ten, cai in goi.items():
+    try:
+        m = importlib.import_module(ten)
+        print(f"{ten:12} {m.__version__}")
+    except ImportError:
+        print(f"{ten:12} CHƯA CÓ, cài bằng: pip install {cai}")</pre></div>
+  <p>Mỗi gói phải in ra một số phiên bản. TensorFlow có thể in kèm vài dòng thông báo khi nạp, đó không phải lỗi. Dòng nào báo CHƯA CÓ thì cài gói đó, nhớ đang đứng trong môi trường kpdl.</p>
+</section>
+
+<!-- Ôn tập -->
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Khai phá dữ liệu, chương Bộ công cụ phân tích dữ liệu Anaconda.</li>
+    <li>Anaconda. <a href="https://www.anaconda.com/docs/getting-started/anaconda/main">Anaconda Distribution</a>. Tài liệu trực tuyến, truy cập tháng 12/2026.</li>
+    <li>conda contributors. <a href="https://docs.conda.io/projects/conda/en/stable/user-guide/index.html">conda User guide</a>.</li>
+    <li>Python Packaging Authority. <a href="https://pip.pypa.io/en/stable/user_guide/">pip User Guide</a>.</li>
+    <li>TensorFlow. <a href="https://www.tensorflow.org/install/pip">Install TensorFlow with pip</a>.</li>
+    <li>Project Jupyter. <a href="https://jupyterlab.readthedocs.io/en/stable/">JupyterLab Documentation</a>.</li>
+    <li>Google. <a href="https://research.google.com/colaboratory/faq.html">Colaboratory: Frequently Asked Questions</a>.</li>
+  </ul>
+</div></footer>
+<script src="../assets/cluster.js"></script><script src="../assets/config.js"></script><script src="../assets/store.js"></script><script src="../assets/ui.js"></script><script src="nganhang.js"></script><script src="conda.js"></script><script src="chuong2.js"></script>
+</body>
+</html>
