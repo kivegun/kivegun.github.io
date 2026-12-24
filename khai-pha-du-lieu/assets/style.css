@@ -30,6 +30,7 @@ a{color:var(--c0)}
 .bar nav{display:flex;gap:.15rem;overflow-x:auto;scrollbar-width:none}
 .bar nav a{padding:.35rem .65rem;border-radius:6px;white-space:nowrap;font-size:.88rem;color:#cfdaf0}
 .bar nav a:hover,.bar nav a.on{background:#2c3d63;color:#fff}
+.bar #who{background:var(--c0);border-color:var(--c0)}
 .bar button{background:none;border:1px solid #5a6b92;color:#fff;border-radius:6px;padding:.3rem .6rem;font:500 .82rem var(--body);cursor:pointer;white-space:nowrap}
 @media (max-width:760px){.bar .wrap{flex-wrap:wrap;padding-block:.4rem}.bar nav{order:3;width:100%}}
 
@@ -49,6 +50,14 @@ section.part>header{margin-bottom:1rem}
 .lab{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:1.4rem 0 2rem;overflow:hidden}
 .lab>header{padding:1rem 1.25rem;border-bottom:1px solid var(--line);display:flex;gap:.8rem;align-items:baseline;flex-wrap:wrap}
 .lab>header h3{margin:0}
+.gate{text-align:center;padding-block:1.8rem!important}
+.gate p{margin-inline:auto}
+dialog.ask{text-align:left;width:min(92vw,28rem)}
+dialog.ask p{margin-inline:0}
+dialog.ask h2{font-size:1.35rem}
+dialog.ask .note{font-size:.88rem;color:var(--ink-2)}
+.err{color:var(--no);min-height:1.65em;margin:.4rem 0}
+input[readonly]{background:var(--tint);color:var(--ink-2)}
 .lab>header .pts{margin-left:auto;font:500 .88rem var(--mono);color:var(--ink-2)}
 .lab .in{padding:1.1rem 1.25rem 1.3rem}
 .two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:1.4rem;align-items:start}

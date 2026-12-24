@@ -129,6 +129,47 @@
     return m === e ? 1 : (st - e) / (m - e);
   }
 
+  /* ---------- Đánh giá phân cụm không cần nhãn ----------
+     Điểm nhiễu (nhãn âm) bị bỏ qua. Trả về null khi có ít hơn 2 cụm. */
+  function groups(labels) {
+    const g = {};
+    labels.forEach((l, i) => { if (l >= 0) (g[l] = g[l] || []).push(i); });
+    return g;
+  }
+  function silhouette(pts, labels) {
+    const g = groups(labels), ks = Object.keys(g);
+    if (ks.length < 2) return null;
+    const each = pts.map((p, i) => {
+      if (labels[i] < 0) return null;
+      const mean = (k) => g[k].reduce((s, j) => s + dist(p, pts[j]), 0);
+      const own = g[labels[i]].length;
+      let b = Infinity, near = null;
+      ks.forEach((k) => { if (+k !== labels[i]) { const m = mean(k) / g[k].length; if (m < b) { b = m; near = +k; } } });
+      if (own === 1) return { a: 0, b, s: 0, near };
+      const a = mean(labels[i]) / (own - 1);
+      return { a, b, s: (b - a) / Math.max(a, b), near };
+    });
+    const ok = each.filter(Boolean);
+    return { each, avg: ok.reduce((s, e) => s + e.s, 0) / ok.length };
+  }
+  function centers(pts, g) {
+    return Object.values(g).map((ix) => ({ x: ix.reduce((s, i) => s + pts[i].x, 0) / ix.length, y: ix.reduce((s, i) => s + pts[i].y, 0) / ix.length }));
+  }
+  function daviesBouldin(pts, labels) {
+    const g = groups(labels), ix = Object.values(g), c = centers(pts, g);
+    if (ix.length < 2) return null;
+    const sp = ix.map((a, k) => a.reduce((s, i) => s + dist(pts[i], c[k]), 0) / a.length);
+    return c.reduce((s, ci, i) => s + Math.max(...c.map((cj, j) => (i === j ? -Infinity : (sp[i] + sp[j]) / dist(ci, cj)))), 0) / c.length;
+  }
+  function calinskiHarabasz(pts, labels) {
+    const g = groups(labels), ix = Object.values(g), c = centers(pts, g), n = ix.reduce((s, a) => s + a.length, 0), k = ix.length;
+    if (k < 2 || n <= k) return null;
+    const m = { x: 0, y: 0 };
+    ix.flat().forEach((i) => { m.x += pts[i].x / n; m.y += pts[i].y / n; });
+    const B = ix.reduce((s, a, q) => s + a.length * d2(c[q], m), 0), W = ix.reduce((s, a, q) => s + a.reduce((t, i) => t + d2(pts[i], c[q]), 0), 0);
+    return (B / (k - 1)) / (W / (n - k));
+  }
+
   /* ---------- Dữ liệu mẫu, hệ tọa độ 100 x 72 ---------- */
   const W = 100, H = 72;
   const inside = (p) => p.x > 2 && p.x < W - 2 && p.y > 2 && p.y < H - 2;
@@ -185,5 +226,5 @@
   };
 
   return { rng, gauss, dist, d2, initCentroids, nearest, assign, update, sse, kmeans, bestKmeans,
-    neighbors, dbscan, kDistance, ari, DATA, W, H };
+    neighbors, dbscan, kDistance, ari, silhouette, daviesBouldin, calinskiHarabasz, DATA, W, H };
 });

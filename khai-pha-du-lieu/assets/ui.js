@@ -5,7 +5,7 @@
   const NEUTRAL = "#64728f";
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
-  const vn = (x, d) => Number(x).toLocaleString("vi-VN", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+  const vn = (x, d) => Number(x).toLocaleString("vi-VN", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).replace("-", "−");
 
   /* ---------- Khung vẽ ---------- */
   class Plot {
@@ -117,81 +117,153 @@
     return p;
   }
 
-  /* ---------- Điểm ---------- */
+  /* ---------- Điểm và lượt chơi ----------
+     Trên máy chỉ giữ điểm cao nhất, số lượt và các câu đã gặp của từng mã SV.
+     Mỗi lượt chơi xong được Store gửi cho giảng viên. */
   const Score = {
-    key: "kpdl", acts: [], data: {},
-    init(key, acts) {
-      this.key = key; this.acts = acts;
-      try { this.data = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { this.data = {}; }
-      this.paint();
+    ch: 0, acts: [], data: {},
+    init(ch, acts) { this.ch = ch; this.acts = acts; this.load(); },
+    key() { return `kpdl-${this.ch}-${Player.cur ? Player.cur.sid : ""}`; },
+    load() {
+      let d = null;
+      if (Player.cur) try { d = JSON.parse(localStorage.getItem(this.key())); } catch (e) {}
+      this.data = Object.assign({ best: {}, n: {}, seen: {} }, d); this.paint();
     },
-    set(id, v) {
-      v = Math.round(v * 10) / 10;
-      if (!(this.data[id] >= v)) this.data[id] = v;
-      this.save();
+    save() { if (Player.cur) try { localStorage.setItem(this.key(), JSON.stringify(this.data)); } catch (e) {} this.paint(); },
+    done(act, r) {
+      if (!Player.cur) return;
+      const g = Games.find((x) => x.act === act), v = Math.round(r.score * 10) / 10, d = this.data;
+      const secs = g && g.t0 ? Math.min(86400, Math.round((Date.now() - g.t0) / 1000)) : 0;
+      if (g) g.t0 = 0;
+      d.best[act] = Math.max(d.best[act] || 0, v); d.n[act] = (d.n[act] || 0) + 1; this.save();
+      Store.add({ ...Player.cur, ch: this.ch, act, score: v, ok: r.ok || 0, total: r.total || 0, miss: r.miss || [], secs });
     },
-    save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} this.paint(); },
     paint() {
       this.acts.forEach((a) => {
-        const el = $(`[data-pts="${a.id}"]`);
-        if (el) el.textContent = this.data[a.id] == null ? "Chưa làm" : `Điểm cao nhất ${vn(this.data[a.id], 1)}/10`;
+        const el = $(`[data-act="${a.id}"] .pts`), n = this.data.n[a.id];
+        if (el) el.textContent = n ? `Cao nhất ${vn(this.data.best[a.id], 1)}/10, đã chơi ${n} lượt` : "Chưa chơi";
       });
       document.dispatchEvent(new Event("score"));
     },
-    total() { return this.acts.reduce((s, a) => s + (this.data[a.id] || 0), 0) / this.acts.length; },
+    total() { return this.acts.reduce((s, a) => s + (this.data.best[a.id] || 0), 0) / this.acts.length; },
+    wipe() { this.data = { best: {}, n: {}, seen: this.data.seen }; this.save(); Games.forEach((g) => { g.t0 = 0; g.start(); }); },
   };
+
+  /* Mỗi trò chơi đăng ký một hàm start; chỉ mở khi đã có họ tên và mã SV */
+  const Games = [];
+  function game(act, start) {
+    const lab = $(`[data-act="${act}"]`), body = $(".in", lab), gate = document.createElement("div");
+    gate.className = "in gate";
+    gate.innerHTML = `<p>Nhập họ tên và mã sinh viên để chơi.</p><button class="btn main" type="button">Nhập thông tin</button>`;
+    $("button", gate).onclick = () => askPlayer();
+    lab.append(gate);
+    const g = { act, start, t0: 0, body, gate };
+    body.addEventListener("pointerdown", () => { if (!g.t0) g.t0 = Date.now(); }, true);
+    Games.push(g); return g;
+  }
+  function openGames() {
+    Score.load();
+    Games.forEach((g) => { g.body.hidden = !Player.cur; g.gate.hidden = !!Player.cur; g.t0 = 0; if (Player.cur) g.start(); });
+    const w = $("#who"); if (w) w.textContent = Player.cur ? Player.cur.sid : "Nhập tên";
+  }
+  document.addEventListener("player", openGames);
+
+  /* Hộp nhập thông tin */
+  let box;
+  function askPlayer() {
+    if (!box) {
+      box = document.createElement("dialog"); box.className = "ask"; document.body.append(box);
+      box.innerHTML = `<form method="dialog" novalidate><h2>Thông tin người chơi</h2>
+        <label class="f" for="p-name">Họ và tên</label><input type="text" id="p-name" autocomplete="off" maxlength="60">
+        <label class="f" for="p-sid">Mã sinh viên</label><input type="text" id="p-sid" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="20">
+        <p class="err" role="alert"></p>
+        <p class="note">Họ tên, mã SV, điểm và thời gian của mỗi lượt chơi được gửi cho giảng viên. Đóng trang rồi mở lại thì nhập lại thông tin.</p>
+        <div class="row"><button class="btn main" type="submit" value="ok">Vào chơi</button><button class="btn" type="button" data-x>Để sau</button><button class="btn" type="button" data-out>Đổi người chơi</button></div></form>`;
+      $("[data-x]", box).onclick = () => box.close();
+      $("[data-out]", box).onclick = () => { Player.clear(); fill(); $("#p-name").focus(); };
+      $("form", box).onsubmit = (e) => {
+        e.preventDefault();
+        const p = Player.clean($("#p-name").value, $("#p-sid").value), er = Player.error(p);
+        $(".err", box).textContent = er;
+        if (er) return;
+        box.close();
+        if (!Player.cur || Player.cur.sid !== p.sid || Player.cur.name !== p.name) Player.set(p);
+      };
+    }
+    fill(); box.showModal();
+  }
+  function fill() {
+    const c = Player.cur;
+    $("#p-name").value = c ? c.name : ""; $("#p-sid").value = c ? c.sid : ""; $(".err", box).textContent = "";
+    $("#p-name").readOnly = $("#p-sid").readOnly = !!c;
+    $("[data-out]", box).hidden = !c; $("[data-x]", box).textContent = c ? "Đóng" : "Để sau"; $("[type=submit]", box).hidden = !!c;
+  }
 
   function shuffle(a) {
     a = a.slice();
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
+  /* Rút n câu ngẫu nhiên, ưu tiên câu người này chưa gặp */
+  function draw(act, list, n) {
+    const seen = Score.data.seen[act] || (Score.data.seen[act] = {});
+    const out = shuffle(list).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0)).slice(0, n);
+    out.forEach((q) => (seen[q.id] = (seen[q.id] || 0) + 1));
+    return out;
+  }
 
-  /* Bộ câu hỏi từng thẻ. items: {q, a, why, o?}; opts: nhãn chung nếu mọi thẻ cùng lựa chọn */
-  function deck(el, id, items, opts, hooks) {
+  /* Bộ câu hỏi từng thẻ.
+     make() trả về mảng {id, q, a, why, o?}; opts: lựa chọn chung nếu mọi thẻ giống nhau.
+     hooks: show(câu), pick(câu, đúng), idle() khi chưa bắt đầu hoặc đã xong. */
+  function deck(el, act, intro, make, opts, hooks) {
     hooks = hooks || {};
-    let order, at, hits, marks;
-    const start = () => { order = hooks.keep ? items.slice() : shuffle(items); at = 0; hits = 0; marks = []; show(); };
+    let order = [], at = 0, hits = 0, marks = [], miss = [];
     const track = () => `<div class="track" aria-hidden="true">${order.map((_, i) => `<i class="${marks[i] || (i === at ? "c" : "")}"></i>`).join("")}</div>`;
+    function idle() {
+      el.innerHTML = `<p>${intro}</p><button class="btn main" type="button">Bắt đầu</button>`;
+      $(".btn", el).onclick = run; if (hooks.idle) hooks.idle();
+    }
+    function run() {
+      order = make(); Score.save(); at = 0; hits = 0; marks = []; miss = [];
+      const g = Games.find((x) => x.act === act); if (g) g.t0 = Date.now();
+      show();
+    }
     function show() {
       const it = order[at], os = opts || shuffle(it.o);
       el.innerHTML = `${track()}<p class="num">Câu ${at + 1}/${order.length}</p><p class="card-q">${it.q}</p>
-        <div class="opts ${opts ? "inline" : ""}">${os.map(() => `<button class="btn" type="button"></button>`).join("")}</div>
+        <div class="opts ${opts ? "inline" : ""}">${os.map((o) => `<button class="btn" type="button">${o}</button>`).join("")}</div>
         <div class="say" aria-live="polite" hidden></div><div class="row"><button class="btn main next" type="button" hidden></button></div>`;
       const bs = $$(".opts .btn", el);
-      bs.forEach((b, i) => { b.innerHTML = os[i]; b.onclick = () => pick(b, os[i]); });
+      bs.forEach((b, i) => (b.onclick = () => {
+        const ok = os[i] === it.a;
+        hits += ok; marks[at] = ok ? "r" : "w"; if (!ok) miss.push(it.id);
+        bs.forEach((x, k) => { x.disabled = true; if (os[k] === it.a) x.classList.add("right"); });
+        if (!ok) b.classList.add("wrong");
+        const s = $(".say", el); s.hidden = false; s.className = "say " + (ok ? "ok" : "no");
+        s.innerHTML = `<p>${ok ? "Đúng." : `Chưa đúng. Đáp án: ${it.a}.`} ${it.why}</p>`;
+        $(".track", el).outerHTML = track();
+        const n = $(".next", el); n.hidden = false; n.textContent = at + 1 < order.length ? "Câu tiếp" : "Xem kết quả";
+        n.onclick = () => { if (++at < order.length) show(); else end(); };
+        n.focus({ preventScroll: true });
+        if (hooks.pick) hooks.pick(it, ok);
+      }));
       if (hooks.show) hooks.show(it);
     }
-    function pick(btn, val) {
-      const it = order[at], ok = val === it.a;
-      hits += ok; marks[at] = ok ? "r" : "w";
-      $$(".opts .btn", el).forEach((b) => { b.disabled = true; if (b.innerHTML === it.a || b === btn && ok) b.classList.add("right"); });
-      if (!ok) btn.classList.add("wrong");
-      const s = $(".say", el); s.hidden = false; s.className = "say " + (ok ? "ok" : "no");
-      s.innerHTML = `<p>${ok ? "Đúng." : `Chưa đúng. Đáp án: ${it.a}.`} ${it.why}</p>`;
-      $(".track", el).outerHTML = track();
-      const n = $(".next", el); n.hidden = false; n.textContent = at + 1 < order.length ? "Câu tiếp" : "Xem kết quả";
-      n.onclick = () => { if (++at < order.length) show(); else end(); };
-      n.focus({ preventScroll: true });
-      if (hooks.pick) hooks.pick(it, ok);
-    }
     function end() {
-      const sc = (hits / order.length) * 10; Score.set(id, sc); at = order.length;
+      const sc = (hits / order.length) * 10;
       el.innerHTML = `${track()}<p class="card-q">Bạn đúng ${hits}/${order.length} câu, đạt ${vn(sc, 1)}/10 điểm.</p>
-        <button class="btn" type="button">Làm lại</button>`;
-      $(".btn", el).onclick = start;
-      if (hooks.end) hooks.end();
+        <button class="btn main" type="button">Chơi lại với câu khác</button>`;
+      $(".btn", el).onclick = run;
+      Score.done(act, { score: sc, ok: hits, total: order.length, miss });
+      if (hooks.idle) hooks.idle();
     }
-    start();
-  }
-
-  /* Chọn một trong nhóm nút */
-  function toggles(el, cb) {
-    const bs = $$("[data-v]", el);
-    bs.forEach((b) => (b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", x === b)); cb(b.dataset.v); }));
+    return game(act, idle);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    const who = $("#who");
+    if (who) who.onclick = askPlayer;
+    if (Games.length) openGames();
     const big = $("#big");
     if (big) big.onclick = () => big.setAttribute("aria-pressed", document.documentElement.classList.toggle("big"));
     const qr = $("#qr"), dlg = $("#qrbox");
@@ -215,5 +287,5 @@
     }
   });
 
-  window.UI = { $, $$, vn, Plot, lineChart, Score, deck, toggles, shuffle, COLORS, NEUTRAL };
+  window.UI = { $, $$, vn, Plot, lineChart, Score, game, deck, draw, askPlayer, shuffle, COLORS, NEUTRAL };
 })();
