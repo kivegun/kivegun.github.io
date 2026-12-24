@@ -162,7 +162,7 @@ print("Xác suất đỗ khi học 4, 5, 6 giờ:",
     <tr><td>Manhattan</td><td class="num">Σ|a<sub>i</sub> − b<sub>i</sub>|</td><td class="num">3 + 4 = 7</td></tr>
     <tr><td>Minkowski</td><td class="num">(Σ|a<sub>i</sub> − b<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup></td><td>p = 1 là Manhattan, p = 2 là Euclid</td></tr>
   </table></div>
-  <p>Các biến phải cùng thang đo. Nếu một biến là thu nhập tính bằng đồng và biến kia là tuổi, khoảng cách gần như chỉ còn là chênh lệch thu nhập. Hãy chuẩn hóa trước, như ở chương 3.</p>
+  <p>Các biến phải cùng thang đo. Nếu một biến là thu nhập tính bằng đồng và biến kia là tuổi, khoảng cách gần như chỉ còn là chênh lệch thu nhập. Hãy chuẩn hóa trước, như ở <a href="../chuong-3/#chuyen-doi">chương 3</a>.</p>
   <div class="lab" id="kn-lab"><header><h3>Phòng thí nghiệm KNN</h3></header><div class="in two"><div><canvas class="plot tap" id="kn-cv" aria-label="Vùng dự đoán của KNN"></canvas><div class="key"><span>Màu nền: lớp mà KNN sẽ gán cho điểm ở đó</span></div></div><div><label class="f" for="kn-k">Số láng giềng K <output id="kn-ko"></output></label><input type="range" id="kn-k" min="1" max="59" step="2" value="1"><div class="stats"><span>Đúng trên tập huấn luyện <b id="kn-tr"></b></span><span>Đúng trên tập kiểm tra <b id="kn-te"></b></span></div><div class="say" id="kn-say" aria-live="polite"></div><label class="f" for="kn-data">Dữ liệu</label><select id="kn-data"><option value="two">Hai lớp chồng lấn</option><option value="three">Ba lớp</option><option value="moons">Hai vầng trăng</option></select><label class="f" for="kn-m">Khoảng cách</label><select id="kn-m"><option value="l2">Euclid</option><option value="l1">Manhattan</option></select></div></div></div>
   <p>Kéo K từ 1 lên và nhìn hai con số. Trên tập huấn luyện, K = 1 luôn đạt 100%, nên không thể dùng con số này để chọn K. Trên tập kiểm tra, K = 1 kém hơn K vừa phải vì học cả nhiễu. K quá lớn có hại hay không còn tùy dữ liệu: với hai lớp chồng lấn, K = 59 vẫn đạt 92%, còn với hai vầng trăng thì tụt xuống 75%.</p>
   <div class="lab" data-act="langgieng"><header><h3>Trò chơi 3. Láng giềng bỏ phiếu</h3><span class="pts"></span></header><div class="in two"><canvas class="plot tap" id="g3-cv" aria-label="Các điểm đã có nhãn và một điểm chưa có nhãn"></canvas><div id="g-langgieng"></div></div></div>
@@ -328,7 +328,7 @@ plt.xlabel("FPR")
 plt.ylabel("TPR")
 plt.show()</pre></div>
   <p>Kết quả: Accuracy 0,7532, Precision 0,6491, Recall 0,6727, F1 0,6607, AUC 0,8147, log loss 0,5094, MCC 0,4671. Ma trận nhầm lẫn có TN = 79, FP = 20, FN = 18, TP = 37, khác bảng ở đầu mục vì hai lần chia dữ liệu khác nhau. Bộ chuẩn hóa chỉ khớp trên tập huấn luyện rồi mới áp dụng cho tập kiểm tra. Khớp trên toàn bộ dữ liệu là để lộ thông tin của tập kiểm tra.</p>
-  <p>Trước khi tin vào con số, hãy nhìn lại dữ liệu. Trong bộ Pima, 374 trong 768 mẫu có Insulin bằng 0 và 35 mẫu có huyết áp bằng 0. Người sống không thể có huyết áp bằng 0, nên đó là giá trị thiếu bị ghi thành 0. Cách xử lý nằm ở chương 3.</p>
+  <p>Trước khi tin vào con số, hãy nhìn lại dữ liệu. Trong bộ Pima, 374 trong 768 mẫu có Insulin bằng 0 và 35 mẫu có huyết áp bằng 0. Người sống không thể có huyết áp bằng 0, nên đó là giá trị thiếu bị ghi thành 0. Cách xử lý nằm ở <a href="../chuong-3/#lam-sach">chương 3</a>.</p>
 </section>
 
 <!-- 4.9 -->
