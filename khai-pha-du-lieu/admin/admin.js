@@ -106,7 +106,7 @@
   /* ---------- Hiển thị ---------- */
   const acts = (ch) => (BANK[ch] ? BANK[ch].acts : []);
   const actName = (ch, id) => (acts(ch).find((a) => a.id === id) || { n: id }).n;
-  const short = (n) => n.replace(/^(Trò chơi \d+|Bài tập).*/, "$1").replace(/ cuối chương| cuối mục/, "");
+  const short = (n) => n.replace(/^(Trò chơi \d+|Bài tập( \d+)?).*/, "$1").replace(/ cuối chương| cuối mục/, "");
   const norm = (s) => s.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/gi, "d").toLowerCase();
   function filtered() {
     const s = since(), c = +$("#ch").value, q = norm($("#find").value.trim());

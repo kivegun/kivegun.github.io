@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 4: Học có giám sát, từ hồi quy tuyến tính đến đánh giá mô hình</title>
+<meta name="description" content="Hồi quy tuyến tính, hồi quy logistic, KNN, SVM, LazyPredict và cách đánh giá mô hình phân loại, hồi quy qua mô phỏng và trò chơi. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Khai phá dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#gioi-thieu" title="Học có giám sát">4.1</a><a href="#hai-bai-toan" title="Phân loại và hồi quy">4.2</a><a href="#tuyen-tinh" title="Hồi quy tuyến tính">4.3</a><a href="#logistic" title="Hồi quy logistic">4.4</a><a href="#knn">4.5 KNN</a><a href="#svm">4.6 SVM</a><a href="#lazypredict" title="LazyPredict">4.7</a><a href="#danh-gia-phan-loai" title="Đánh giá mô hình phân loại">4.8 Đánh giá</a><a href="#danh-gia-hoi-quy" title="Đánh giá mô hình hồi quy">4.9</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 4"><p class="num">kivegun.github.io/khai-pha-du-lieu/chuong-4</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Học có giám sát: dự đoán và chấm điểm dự đoán</h1>
+    <p>Hình bên là một mô hình phân loại đang tự xoay ranh giới để tách hai lớp điểm, sai ở đâu thì sửa ở đó. Chương này có hai nửa. Nửa đầu là bốn thuật toán: hồi quy tuyến tính, hồi quy logistic, KNN và SVM. Nửa sau trả lời câu hỏi mà người mới hay bỏ qua: mô hình vừa huấn luyện có tốt không, và tốt theo nghĩa nào. Hết chương, bạn đọc được ma trận nhầm lẫn, chọn được chỉ số hợp với bài toán và viết được đoạn code Python để tính chúng.</p>
+    <p class="who">Chương 4, học phần Khai phá dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <canvas id="hero" aria-label="Minh họa một mô hình phân loại đang học ranh giới giữa hai lớp điểm"></canvas>
+</div></header>
+
+<main class="wrap">
+
+<!-- 4.1 -->
+<section class="part" id="gioi-thieu">
+  <header><div class="sec">4.1</div><h2>Giới thiệu học có giám sát</h2></header>
+  <p>Học có giám sát (supervised learning) dùng dữ liệu đã gán nhãn. Mỗi mẫu gồm đầu vào x và đáp án y. Từ các cặp đó, mô hình tìm cách đi từ x đến y, rồi dùng cách ấy cho những x mới chưa có đáp án.</p>
+  <p>Một dự án thường đi qua năm bước:</p>
+  <ol>
+    <li>Chuẩn bị dữ liệu có nhãn, chia thành tập huấn luyện và tập kiểm tra.</li>
+    <li>Chọn mô hình hợp với bài toán.</li>
+    <li>Huấn luyện: điều chỉnh tham số để giảm sai số giữa dự đoán và đáp án trên tập huấn luyện.</li>
+    <li>Kiểm tra trên phần dữ liệu mô hình chưa từng thấy.</li>
+    <li>Tinh chỉnh tham số hoặc đổi mô hình nếu kết quả chưa đạt.</li>
+  </ol>
+  <p>Bước 1 quyết định nhiều hơn người ta tưởng. Nhãn sai thì mô hình học điều sai. Nếu tập kiểm tra lọt vào lúc huấn luyện, điểm số sẽ đẹp mà mô hình vẫn hỏng khi dùng thật.</p>
+  <dl class="defs">
+    <dt>Quá khớp (overfitting)</dt><dd>Mô hình thuộc lòng tập huấn luyện, kể cả nhiễu. Điểm huấn luyện cao, điểm kiểm tra thấp.</dd>
+    <dt>Chưa khớp (underfitting)</dt><dd>Mô hình quá đơn giản so với dữ liệu. Điểm thấp ở cả hai tập.</dd>
+  </dl>
+  <p>Ứng dụng có ở nhiều nơi: chẩn đoán bệnh từ hồ sơ khám, lọc thư rác, nhận dạng giọng nói, dự báo doanh thu, chấm điểm tín dụng.</p>
+</section>
+
+<!-- 4.2 -->
+<section class="part" id="hai-bai-toan">
+  <header><div class="sec">4.2</div><h2>Bài toán phân loại và bài toán hồi quy</h2></header>
+  <p>Hai bài toán khác nhau ở đầu ra. Phân loại (classification) xếp mẫu vào một trong các lớp đã định trước. Hồi quy (regression) dự đoán một giá trị liên tục.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>Phân loại</th><th>Hồi quy</th></tr>
+    <tr><td>Đầu ra</td><td>Tên lớp, rời rạc</td><td>Con số, liên tục</td></tr>
+    <tr><td>Ví dụ</td><td>Email là spam hay không</td><td>Giá một căn nhà</td></tr>
+    <tr><td>Sai nghĩa là gì</td><td>Đoán nhầm lớp</td><td>Lệch bao nhiêu so với giá trị thật</td></tr>
+    <tr><td>Chỉ số thường dùng</td><td>Accuracy, Precision, Recall, F1, AUC</td><td>MAE, RMSE, R², MAPE</td></tr>
+  </table></div>
+  <p>Cùng một chủ đề có thể thành bài toán này hoặc bài toán kia, tùy câu hỏi. "Ngày mai mưa bao nhiêu milimét" là hồi quy, "ngày mai có mưa không" là phân loại.</p>
+  <div class="lab" data-act="loai"><header><h3>Trò chơi 1. Phân loại hay hồi quy?</h3><span class="pts"></span></header><div class="in" id="g-loai"></div></div>
+</section>
+
+<!-- 4.3 -->
+<section class="part" id="tuyen-tinh">
+  <header><div class="sec">4.3</div><h2>Hồi quy tuyến tính</h2></header>
+  <p>Hồi quy tuyến tính giả định y thay đổi theo x gần như một đường thẳng. Với một biến đầu vào, mô hình là</p>
+  <p class="math">ŷ = w·x + b</p>
+  <p>w là hệ số góc: x tăng một đơn vị thì dự đoán đổi w đơn vị. b là hệ số chặn. Với nhiều biến, mỗi biến có một hệ số riêng: ŷ = w₁x₁ + w₂x₂ + … + b.</p>
+  <p>Có vô số đường thẳng đi qua gần các điểm. Phương pháp bình phương tối thiểu chọn đường có tổng bình phương phần dư nhỏ nhất, trong đó phần dư là đoạn lệch thẳng đứng y − ŷ.</p>
+  <p class="math">SSE = Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²</p>
+  <div class="lab" id="lr-lab"><header><h3>Phòng thí nghiệm hồi quy tuyến tính</h3></header><div class="in two"><div><canvas class="plot tap" id="lr-cv" aria-label="Đồ thị cân nặng theo chiều cao"></canvas><div class="key"><span>Chấm đen: dữ liệu, kéo được</span><span>Đoạn cam: phần dư</span><span>Chấm cam: dự đoán</span></div></div><div><div class="say" id="lr-say" aria-live="polite"></div><div class="stats"><span>w <b id="lr-w"></b></span><span>b <b id="lr-b"></b></span><span>SSE <b id="lr-sse"></b></span></div><label class="f" for="lr-x">Dự đoán cho người cao <output id="lr-xo"></output></label><input type="range" id="lr-x" min="140" max="190" step="1" value="160"><p>Kéo một điểm lên thật cao, hoặc chạm vào chỗ trống ở góc trên bên phải để thêm một điểm ngoại lai. Đường thẳng xoay theo ngay.</p><div class="row"><button class="btn" id="lr-res" type="button" aria-pressed="true">Hiện phần dư</button><button class="btn" id="lr-reset" type="button">Dữ liệu ban đầu</button></div></div></div></div>
+  <div class="lab" data-act="duong"><header><h3>Trò chơi 2. Kẻ đường thẳng bằng mắt</h3><span class="pts"></span></header><div class="in two"><div><canvas class="plot tap" id="g2-cv" aria-label="Các điểm cần kẻ đường thẳng"></canvas></div><div><div class="say" id="g2-say" aria-live="polite"></div><div class="row"><button class="btn main" id="g2-go" type="button">Chấm điểm</button></div></div></div></div>
+  <h3>Khi nào dùng, khi nào không</h3>
+  <p>Hồi quy tuyến tính nhanh, dễ giải thích, và là mốc so sánh tốt trước khi thử mô hình phức tạp. Nó kém đi trong ba tình huống sau:</p>
+  <ul>
+    <li>Quan hệ thật bị cong. Có thể thêm biến x² hoặc đổi thang log.</li>
+    <li>Có ngoại lai. Vì sai số bị bình phương, một điểm xa kéo lệch cả đường.</li>
+    <li>Các biến đầu vào gần như trùng thông tin (đa cộng tuyến). Dự đoán vẫn ổn, nhưng từng hệ số không còn giải thích được.</li>
+  </ul>
+  <p>Cũng đừng dự đoán ngoài khoảng đã học. Đường thẳng ở trên cho người cao 60 cm nặng âm 0,2 kg.</p>
+  <h3>Code Python</h3>
+  <div class="code"><pre>import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.linear_model import LinearRegression
+
+# Chiều cao (cm) và cân nặng (kg) của 13 người
+X = np.array([[147, 150, 153, 158, 163, 165, 168, 170, 173, 175, 178, 180, 183]]).T
+y = np.array([49, 50, 51, 54, 58, 59, 60, 62, 63, 64, 66, 67, 68])
+
+model = LinearRegression()
+model.fit(X, y)
+print("w =", round(model.coef_[0], 3), " b =", round(model.intercept_, 2))
+
+# Hai người để riêng, cân nặng thật là 52 kg và 56 kg
+X_new = np.array([[155], [160]])
+print(model.predict(X_new).round(2))
+
+plt.scatter(X, y, color="black")
+plt.plot(X, model.predict(X), color="blue")
+plt.scatter(X_new, model.predict(X_new), color="red")
+plt.xlabel("Chiều cao (cm)")
+plt.ylabel("Cân nặng (kg)")
+plt.show()</pre></div>
+  <p>Kết quả: w = 0,559, b = −33,74. Hai dự đoán là 52,94 kg và 55,74 kg, lệch chưa tới 1 kg so với cân nặng thật. Ví dụ lấy từ sách Machine Learning cơ bản của Vũ Hữu Tiệp.</p>
+  <p>Bài tập về nhà: tìm một bộ dữ liệu dạng .csv hoặc .xlsx có quan hệ gần tuyến tính, dùng đoạn code trên để phân tích.</p>
+</section>
+
+<!-- 4.4 -->
+<section class="part" id="logistic">
+  <header><div class="sec">4.4</div><h2>Hồi quy logistic</h2></header>
+  <p>Tên có chữ hồi quy nhưng đây là thuật toán phân loại. Đầu ra là xác suất mẫu thuộc lớp 1, ví dụ xác suất một sinh viên thi đỗ. Đường thẳng không làm được việc này vì có thể cho giá trị âm hoặc lớn hơn 1. Hồi quy logistic đưa z = w·x + b qua hàm sigmoid để ép về khoảng từ 0 đến 1.</p>
+  <p class="math">p = σ(z) = 1 / (1 + e<sup>−z</sup>)</p>
+  <p>Có xác suất rồi, ta đặt một ngưỡng, mặc định là 0,5. Từ ngưỡng trở lên thì gán lớp 1. Khi z = 0, p đúng bằng 0,5, nên ranh giới là nơi w·x + b = 0.</p>
+  <p>Mô hình tìm w và b sao cho log loss nhỏ nhất. Hàm này phạt rất nặng khi mô hình tự tin mà sai.</p>
+  <p class="math">Log loss = −(1/n) Σ [y·ln(p) + (1 − y)·ln(1 − p)]</p>
+  <div class="lab" id="lg-lab"><header><h3>Phòng thí nghiệm hồi quy logistic</h3></header><div class="in two"><div><canvas class="plot" id="lg-cv" aria-label="Đường cong sigmoid và dữ liệu đỗ, trượt"></canvas><div class="key"><span>Tròn: trượt</span><span>Vuông: đỗ</span><span>Màu cam: mô hình đoán sai</span></div></div><div><label class="f" for="lg-w">Độ dốc w <output id="lg-wo"></output></label><input type="range" id="lg-w" min="0" max="5" step="0.05" value="0.4"><label class="f" for="lg-c">Ranh giới (giờ học) <output id="lg-co"></output></label><input type="range" id="lg-c" min="0" max="10" step="0.1" value="3"><label class="f" for="lg-t">Ngưỡng <output id="lg-to"></output></label><input type="range" id="lg-t" min="0.1" max="0.9" step="0.05" value="0.5"><div class="stats"><span>Log loss <b id="lg-ll"></b></span><span>Accuracy <b id="lg-ac"></b></span></div><div class="say" id="lg-say" aria-live="polite"></div><div class="row"><button class="btn main" id="lg-fit" type="button">Tìm nghiệm tốt nhất</button></div></div></div></div>
+  <p>Thử tự kéo w và ranh giới để log loss thấp nhất, rồi bấm nút để so. Chú ý hai điều: tăng w làm mô hình quả quyết hơn, và khi mô hình quả quyết ở chỗ sai thì log loss tăng vọt dù Accuracy không đổi.</p>
+  <p>Hồi quy logistic dễ giải thích và cho xác suất dùng được. Nhược điểm là ranh giới luôn thẳng. Khi hai lớp xen kẽ theo hình cong thì cần thêm biến hoặc đổi thuật toán.</p>
+  <h3>Code Python</h3>
+  <div class="code"><pre>import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import train_test_split
+
+np.random.seed(42)
+hours = np.random.normal(5, 1, 100)                       # số giờ học
+passed = (hours + np.random.normal(0, 1, 100)) &gt; 5        # đỗ hay không
+
+X_train, X_test, y_train, y_test = train_test_split(
+    hours.reshape(-1, 1), passed, test_size=0.2, random_state=42)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+
+print("Accuracy:", accuracy_score(y_test, model.predict(X_test)))
+print("Xác suất đỗ khi học 4, 5, 6 giờ:",
+      model.predict_proba([[4], [5], [6]])[:, 1].round(2))</pre></div>
+  <p>Accuracy trên 20 mẫu kiểm tra chỉ đạt 0,6, và xác suất đỗ khi học 4, 5, 6 giờ lần lượt là 0,24, 0,48 và 0,73. Accuracy thấp vì dữ liệu được sinh ngẫu nhiên với nhiễu lớn: trong 46 người học hơn 5 giờ có 14 người trượt. Với 20 mẫu, mỗi mẫu đoán sai làm Accuracy giảm 0,05, nên đừng kết luận gì từ một lần chia.</p>
+</section>
+
+<!-- 4.5 -->
+<section class="part" id="knn">
+  <header><div class="sec">4.5</div><h2>Thuật toán K láng giềng gần nhất (KNN)</h2></header>
+  <p>KNN dựa trên một ý đơn giản: mẫu giống nhau thì nhãn thường giống nhau. Để đoán nhãn của một điểm mới, thuật toán làm ba việc:</p>
+  <ol>
+    <li>Tính khoảng cách từ điểm mới tới mọi điểm huấn luyện.</li>
+    <li>Lấy K điểm gần nhất.</li>
+    <li>Phân loại thì lấy nhãn có nhiều phiếu nhất. Hồi quy thì lấy trung bình giá trị y.</li>
+  </ol>
+  <p>KNN không học tham số nào lúc huấn luyện, chỉ cất dữ liệu lại. Vì thế nó được gọi là học lười (lazy learning), và toàn bộ chi phí dồn vào lúc dự đoán.</p>
+  <h3>Đo khoảng cách</h3>
+  <div class="scroll"><table>
+    <tr><th>Tên</th><th>Công thức</th><th>Từ (1; 2) đến (4; 6)</th></tr>
+    <tr><td>Euclid</td><td class="num">√Σ(a<sub>i</sub> − b<sub>i</sub>)²</td><td class="num">√(9 + 16) = 5</td></tr>
+    <tr><td>Manhattan</td><td class="num">Σ|a<sub>i</sub> − b<sub>i</sub>|</td><td class="num">3 + 4 = 7</td></tr>
+    <tr><td>Minkowski</td><td class="num">(Σ|a<sub>i</sub> − b<sub>i</sub>|<sup>p</sup>)<sup>1/p</sup></td><td>p = 1 là Manhattan, p = 2 là Euclid</td></tr>
+  </table></div>
+  <p>Các biến phải cùng thang đo. Nếu một biến là thu nhập tính bằng đồng và biến kia là tuổi, khoảng cách gần như chỉ còn là chênh lệch thu nhập. Hãy chuẩn hóa trước, như ở chương 3.</p>
+  <div class="lab" id="kn-lab"><header><h3>Phòng thí nghiệm KNN</h3></header><div class="in two"><div><canvas class="plot tap" id="kn-cv" aria-label="Vùng dự đoán của KNN"></canvas><div class="key"><span>Màu nền: lớp mà KNN sẽ gán cho điểm ở đó</span></div></div><div><label class="f" for="kn-k">Số láng giềng K <output id="kn-ko"></output></label><input type="range" id="kn-k" min="1" max="59" step="2" value="1"><div class="stats"><span>Đúng trên tập huấn luyện <b id="kn-tr"></b></span><span>Đúng trên tập kiểm tra <b id="kn-te"></b></span></div><div class="say" id="kn-say" aria-live="polite"></div><label class="f" for="kn-data">Dữ liệu</label><select id="kn-data"><option value="two">Hai lớp chồng lấn</option><option value="three">Ba lớp</option><option value="moons">Hai vầng trăng</option></select><label class="f" for="kn-m">Khoảng cách</label><select id="kn-m"><option value="l2">Euclid</option><option value="l1">Manhattan</option></select></div></div></div>
+  <p>Kéo K từ 1 lên và nhìn hai con số. Trên tập huấn luyện, K = 1 luôn đạt 100%, nên không thể dùng con số này để chọn K. Trên tập kiểm tra, K = 1 kém hơn K vừa phải vì học cả nhiễu. K quá lớn có hại hay không còn tùy dữ liệu: với hai lớp chồng lấn, K = 59 vẫn đạt 92%, còn với hai vầng trăng thì tụt xuống 75%.</p>
+  <div class="lab" data-act="langgieng"><header><h3>Trò chơi 3. Láng giềng bỏ phiếu</h3><span class="pts"></span></header><div class="in two"><canvas class="plot tap" id="g3-cv" aria-label="Các điểm đã có nhãn và một điểm chưa có nhãn"></canvas><div id="g-langgieng"></div></div></div>
+  <h3>Ưu điểm và nhược điểm</h3>
+  <p>KNN dễ hiểu, không đòi hỏi giả định về phân phối và vẽ được ranh giới cong. Thêm dữ liệu mới cũng không phải huấn luyện lại. Đổi lại, nó chậm và tốn bộ nhớ khi dữ liệu lớn, nhạy với thang đo và biến nhiễu, và nghiêng về lớp đông khi dữ liệu mất cân bằng.</p>
+  <h3>Code Python</h3>
+  <div class="code"><pre>from sklearn.datasets import load_iris
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_iris(return_X_y=True)
+for k in [1, 5, 15, 45, 99]:
+    model = make_pipeline(StandardScaler(), KNeighborsClassifier(n_neighbors=k))
+    print(k, cross_val_score(model, X, y, cv=5).mean().round(3))</pre></div>
+  <p>Kết quả kiểm định chéo 5 phần lần lượt là 0,947, 0,960, 0,940, 0,873 và 0,660. K tăng quá thì mô hình chưa khớp: mỗi lần chia chỉ có 120 mẫu huấn luyện, K = 99 nghĩa là gần như cả tập cùng bỏ phiếu.</p>
+  <h3>Bài tập về nhà</h3>
+  <p>Dùng KNN hồi quy dự đoán giá ba căn nhà có (diện tích; số phòng ngủ) là (210; 4), (300; 2), (150; 3). Vẽ biểu đồ phù hợp để trình bày dữ liệu. Thử trước và sau khi chuẩn hóa rồi giải thích vì sao kết quả khác nhau hoặc giống nhau.</p>
+  <div class="scroll"><table>
+    <tr><th>Diện tích (m²)</th><td>100</td><td>120</td><td>130</td><td>155</td><td>180</td><td>200</td><td>220</td><td>240</td><td>250</td><td>260</td></tr>
+    <tr><th>Số phòng ngủ</th><td>3</td><td>3</td><td>3</td><td>4</td><td>4</td><td>4</td><td>5</td><td>5</td><td>5</td><td>6</td></tr>
+    <tr><th>Giá (nghìn USD)</th><td>250</td><td>300</td><td>320</td><td>370</td><td>400</td><td>450</td><td>500</td><td>550</td><td>600</td><td>620</td></tr>
+  </table></div>
+</section>
+
+<!-- 4.6 -->
+<section class="part" id="svm">
+  <header><div class="sec">4.6</div><h2>Máy vectơ hỗ trợ (SVM)</h2></header>
+  <p>Khi hai lớp tách được bằng một đường thẳng, có vô số đường làm được việc đó. SVM chọn đường có lề (margin) rộng nhất, tức là cách điểm gần nhất của mỗi lớp càng xa càng tốt. Dữ liệu mới xê dịch một chút thì vẫn nằm đúng phía.</p>
+  <p class="math">Ranh giới: w·x + b = 0. Độ rộng của lề: 2/‖w‖</p>
+  <p>Những điểm nằm trên mép lề, hoặc lọt vào trong lề, gọi là vectơ hỗ trợ. Chỉ chúng quyết định ranh giới: xóa các điểm khác rồi huấn luyện lại, kết quả không đổi. Trong không gian nhiều chiều, đường thẳng trở thành siêu phẳng.</p>
+  <div class="lab" data-act="le"><header><h3>Trò chơi 4. Kẻ ranh giới rộng nhất</h3><span class="pts"></span></header><div class="in two"><div><canvas class="plot tap" id="g4-cv" aria-label="Hai lớp điểm cần tách bằng một đường thẳng"></canvas></div><div><div class="say" id="g4-say" aria-live="polite"></div><div class="row"><button class="btn main" id="g4-go" type="button">Chấm điểm</button></div></div></div></div>
+  <h3>Khi dữ liệu không tách được bằng đường thẳng</h3>
+  <p>Có hai tình huống. Nếu chỉ vài điểm lẫn sang phía kia, SVM cho phép vi phạm lề và dùng tham số C để định mức phạt: C lớn phạt nặng nên lề hẹp, C nhỏ dễ dãi nên lề rộng.</p>
+  <p>Nếu ranh giới thật bị cong, ta dùng kernel. Ý tưởng là đưa dữ liệu sang một không gian khác, ở đó hai lớp tách được bằng siêu phẳng. Kernel RBF hay dùng nhất, có thêm tham số gamma: gamma càng lớn, mỗi điểm chỉ ảnh hưởng trong phạm vi càng hẹp.</p>
+  <div class="lab" id="sv-lab"><header><h3>Phòng thí nghiệm SVM</h3></header><div class="in two"><div><canvas class="plot" id="sv-cv" aria-label="Ranh giới và lề của SVM"></canvas><div class="key"><span>Đường liền: ranh giới</span><span>Đường đứt: mép lề</span><span>Khoanh tròn: vectơ hỗ trợ</span></div></div><div><label class="f" for="sv-data">Dữ liệu</label><select id="sv-data"><option value="sep">Tách được bằng đường thẳng</option><option value="mix">Hai lớp chồng lấn</option><option value="ring">Một cụm nằm giữa vòng tròn</option><option value="moons">Hai vầng trăng</option></select><label class="f" for="sv-ker">Kernel</label><select id="sv-ker"><option value="linear">Tuyến tính</option><option value="rbf">RBF</option></select><label class="f" for="sv-c">C <output id="sv-co"></output></label><input type="range" id="sv-c" min="0" max="6" step="1" value="2"><label class="f" for="sv-g">gamma <output id="sv-go"></output></label><input type="range" id="sv-g" min="0" max="5" step="1" value="2"><div class="stats"><span>Vectơ hỗ trợ <b id="sv-n"></b></span><span>Đúng trên tập huấn luyện <b id="sv-ac"></b></span></div><div class="say" id="sv-say" aria-live="polite"></div></div></div></div>
+  <h3>Ưu điểm và nhược điểm</h3>
+  <p>SVM làm tốt khi có nhiều đặc trưng, kể cả khi số đặc trưng lớn hơn số mẫu, và linh hoạt nhờ kernel. Nhược điểm là huấn luyện chậm khi có hàng chục nghìn mẫu trở lên, cần chuẩn hóa dữ liệu, phải dò C và gamma, và không cho sẵn xác suất. Với nhiều lớp, SVC của scikit-learn huấn luyện một mô hình cho từng cặp lớp.</p>
+  <h3>Code Python</h3>
+  <div class="code"><pre>from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.svm import SVC
+
+iris = load_iris()
+X, y = iris.data[:, :2], iris.target      # chỉ lấy hai đặc trưng đầu để vẽ được
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+clf = SVC(kernel="linear")
+clf.fit(X_train, y_train)
+
+print("Tập huấn luyện:", clf.score(X_train, y_train))
+print("Tập kiểm tra:  ", clf.score(X_test, y_test))
+print("Số vectơ hỗ trợ mỗi lớp:", clf.n_support_)</pre></div>
+  <p>Kết quả: 0,8 trên tập huấn luyện, 0,9 trên 30 mẫu kiểm tra. Có 72 vectơ hỗ trợ trên 120 mẫu, trong đó lớp setosa chỉ góp 9 vì nằm tách riêng, còn versicolor và virginica chồng lên nhau nếu chỉ nhìn đài hoa. Dùng cả bốn đặc trưng thì kết quả tốt hơn hẳn.</p>
+</section>
+
+<!-- 4.7 -->
+<section class="part" id="lazypredict">
+  <header><div class="sec">4.7</div><h2>Thư viện LazyPredict</h2></header>
+  <p>LazyPredict chạy hàng loạt mô hình của scikit-learn với tham số mặc định rồi xếp hạng. Vài dòng code là biết nhóm mô hình nào đáng thử tiếp, chưa cần chỉnh tham số.</p>
+  <div class="code"><pre># pip install lazypredict
+from lazypredict.Supervised import LazyClassifier
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+
+X, y = load_breast_cancer(return_X_y=True)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+clf = LazyClassifier(verbose=0, ignore_warnings=True)
+models, predictions = clf.fit(X_train, X_test, y_train, y_test)
+print(models)</pre></div>
+  <p>Chạy với lazypredict 0.4.0, đoạn này so sánh 23 mô hình trên bộ dữ liệu ung thư vú. Vài dòng trong bảng kết quả:</p>
+  <div class="scroll"><table>
+    <tr><th>Mô hình</th><th>Accuracy</th><th>Số mẫu đúng trên 114</th></tr>
+    <tr><td>BernoulliNB</td><td class="num">0,982</td><td class="num">112</td></tr>
+    <tr><td>SVC</td><td class="num">0,982</td><td class="num">112</td></tr>
+    <tr><td>LogisticRegression</td><td class="num">0,974</td><td class="num">111</td></tr>
+    <tr><td>RandomForestClassifier</td><td class="num">0,965</td><td class="num">110</td></tr>
+  </table></div>
+  <p>Đừng đọc bảng này như một bảng xếp hạng chung cuộc. BernoulliNB chỉ hơn RandomForest hai mẫu, và một cách chia dữ liệu khác có thể đảo thứ tự. Hãy dùng LazyPredict để chọn ra vài ứng viên, sau đó so kỹ bằng kiểm định chéo và tinh chỉnh tham số.</p>
+</section>
+
+<!-- 4.8 -->
+<section class="part" id="danh-gia-phan-loai">
+  <header><div class="sec">4.8</div><h2>Đánh giá mô hình phân loại</h2></header>
+  <h3 style="margin-top:0">Ma trận nhầm lẫn</h3>
+  <p>Mọi chỉ số trong mục này đều tính từ bốn con số. Chọn một lớp làm lớp dương, thường là lớp ta muốn phát hiện, rồi đếm:</p>
+  <div class="scroll"><table class="cm">
+    <tr><th></th><th>Dự đoán âm</th><th>Dự đoán dương</th></tr>
+    <tr><th>Thật âm</th><td class="t"><b>TN = 87</b>báo khỏe, đúng</td><td class="f"><b>FP = 10</b>báo nhầm người khỏe</td></tr>
+    <tr><th>Thật dương</th><td class="f"><b>FN = 25</b>bỏ sót người bệnh</td><td class="t"><b>TP = 32</b>báo bệnh, đúng</td></tr>
+  </table></div>
+  <p>Số liệu trong bảng là một lần dự đoán bệnh tiểu đường trên 154 bệnh nhân của bộ dữ liệu Pima. Chữ thứ hai (P hay N) là điều mô hình nói. Chữ thứ nhất (T hay F) cho biết điều đó đúng hay sai.</p>
+  <h3>Bốn chỉ số cơ bản</h3>
+  <div class="scroll"><table>
+    <tr><th>Chỉ số</th><th>Công thức</th><th>Với bảng trên</th><th>Trả lời câu hỏi</th></tr>
+    <tr><td>Accuracy</td><td class="num">(TP + TN) / tổng</td><td class="num">119/154 = 0,77</td><td>Đoán đúng bao nhiêu phần?</td></tr>
+    <tr><td>Precision</td><td class="num">TP / (TP + FP)</td><td class="num">32/42 = 0,76</td><td>Đã báo dương thì đúng bao nhiêu?</td></tr>
+    <tr><td>Recall</td><td class="num">TP / (TP + FN)</td><td class="num">32/57 = 0,56</td><td>Bắt được bao nhiêu ca dương thật?</td></tr>
+    <tr><td>F1</td><td class="num">2·P·R / (P + R)</td><td class="num">64/99 = 0,65</td><td>Cân bằng Precision và Recall</td></tr>
+  </table></div>
+  <p>Accuracy 77% nghe ổn, nhưng Recall cho thấy mô hình bỏ sót 25 trong 57 người bệnh. Accuracy càng dễ đánh lừa khi lớp mất cân bằng: nếu chỉ 1% giao dịch là gian lận, mô hình luôn trả lời "hợp lệ" vẫn đúng 99%.</p>
+  <div class="lab" data-act="matran"><header><h3>Bài tập 1. Ma trận nhầm lẫn trên giấy</h3><span class="pts"></span></header><div class="in" id="g-matran"></div></div>
+  <h3>Ngưỡng phân loại</h3>
+  <p>Mô hình cho ra xác suất, còn nhãn phụ thuộc vào ngưỡng ta đặt. Mô phỏng dưới đây dùng kết quả thật của hồi quy logistic trên 154 bệnh nhân kiểm tra. Kéo ngưỡng và xem bốn ô đổi chỗ cho nhau.</p>
+  <div class="lab" id="ng-lab"><header><h3>Phòng thí nghiệm ngưỡng phân loại</h3></header><div class="in two"><div><canvas class="plot tap" id="ng-cv" aria-label="Xác suất dự đoán của 154 bệnh nhân"></canvas><div class="key"><span>Màu lục: đoán đúng</span><span>Màu cam: đoán sai</span><span>Bên phải vạch: báo bị bệnh</span></div><div class="scroll"><table class="cm"><tr><th></th><th>Dự đoán âm</th><th>Dự đoán dương</th></tr><tr><th>Thật âm</th><td class="t"><b id="ng-tn"></b>TN</td><td class="f"><b id="ng-fp"></b>FP</td></tr><tr><th>Thật dương</th><td class="f"><b id="ng-fn"></b>FN</td><td class="t"><b id="ng-tp"></b>TP</td></tr></table></div></div><div><label class="f" for="ng-t">Ngưỡng <output id="ng-to"></output></label><input type="range" id="ng-t" min="0.02" max="0.98" step="0.01" value="0.5"><div class="stats"><span>Accuracy <b id="ng-acc"></b></span><span>Precision <b id="ng-pr"></b></span><span>Recall <b id="ng-re"></b></span><span>F1 <b id="ng-f1"></b></span><span>MCC <b id="ng-mcc"></b></span></div><div class="say" id="ng-say" aria-live="polite"></div><canvas class="plot" id="ng-roc" aria-label="Đường cong ROC"></canvas></div></div></div>
+  <h3>ROC, AUC và hai chỉ số khác</h3>
+  <dl class="defs">
+    <dt>Đường cong ROC</dt><dd>Cho ngưỡng chạy từ cao xuống thấp, mỗi ngưỡng cho một điểm có hoành độ FPR = FP/(FP + TN) và tung độ TPR = Recall. Đường càng ôm góc trên bên trái càng tốt.</dd>
+    <dt>AUC</dt><dd>Diện tích dưới đường ROC. Nó bằng xác suất một ca dương lấy ngẫu nhiên có điểm cao hơn một ca âm lấy ngẫu nhiên. 0,5 là không hơn đoán bừa, 1 là tách hoàn toàn.</dd>
+    <dt>Log loss</dt><dd>Chấm chính xác suất chứ không chấm nhãn. Báo 0,95 mà sai bị phạt nặng hơn nhiều so với báo 0,55 mà sai.</dd>
+    <dt>MCC</dt><dd>Hệ số tương quan Matthews, từ −1 đến 1, dùng cả bốn ô của ma trận nên vẫn đáng tin khi lớp mất cân bằng (Chicco và Jurman, 2020).</dd>
+  </dl>
+  <h3>Chọn chỉ số theo cái giá của lỗi</h3>
+  <p>Hãy hỏi lỗi nào đắt hơn. Bỏ sót đắt hơn thì ưu tiên Recall. Báo nhầm đắt hơn thì ưu tiên Precision. Trò chơi dưới đây có cả hai chỉ số của bài toán hồi quy, giải thích ở mục 4.9: MAE coi mọi đơn vị lệch như nhau, RMSE phạt nặng những cú lệch lớn.</p>
+  <div class="lab" data-act="chiso"><header><h3>Trò chơi 5. Chọn chỉ số nào?</h3><span class="pts"></span></header><div class="in" id="g-chiso"></div></div>
+  <h3>Code Python</h3>
+  <div class="code"><pre>import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import (accuracy_score, confusion_matrix, f1_score, log_loss,
+                             matthews_corrcoef, precision_score, recall_score,
+                             roc_auc_score, roc_curve)
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+
+url = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+names = ["Pregnancies", "Glucose", "BloodPressure", "SkinThickness", "Insulin",
+         "BMI", "DiabetesPedigreeFunction", "Age", "Outcome"]
+df = pd.read_csv(url, names=names)
+
+X, y = df.drop("Outcome", axis=1), df["Outcome"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+model = LogisticRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+y_prob = model.predict_proba(X_test)[:, 1]
+
+print(f"Accuracy:  {accuracy_score(y_test, y_pred):.4f}")
+print(f"Precision: {precision_score(y_test, y_pred):.4f}")
+print(f"Recall:    {recall_score(y_test, y_pred):.4f}")
+print(f"F1:        {f1_score(y_test, y_pred):.4f}")
+print(f"AUC-ROC:   {roc_auc_score(y_test, y_prob):.4f}")
+print(f"Log loss:  {log_loss(y_test, y_prob):.4f}")
+print(f"MCC:       {matthews_corrcoef(y_test, y_pred):.4f}")
+
+cm = confusion_matrix(y_test, y_pred)
+sns.heatmap(cm, annot=True, fmt="d", cmap="Blues",
+            xticklabels=["Dự đoán 0", "Dự đoán 1"], yticklabels=["Thật 0", "Thật 1"])
+plt.show()
+
+fpr, tpr, _ = roc_curve(y_test, y_prob)
+plt.plot(fpr, tpr)
+plt.plot([0, 1], [0, 1], "--")
+plt.xlabel("FPR")
+plt.ylabel("TPR")
+plt.show()</pre></div>
+  <p>Kết quả: Accuracy 0,7532, Precision 0,6491, Recall 0,6727, F1 0,6607, AUC 0,8147, log loss 0,5094, MCC 0,4671. Ma trận nhầm lẫn có TN = 79, FP = 20, FN = 18, TP = 37, khác bảng ở đầu mục vì hai lần chia dữ liệu khác nhau. Bộ chuẩn hóa chỉ khớp trên tập huấn luyện rồi mới áp dụng cho tập kiểm tra. Khớp trên toàn bộ dữ liệu là để lộ thông tin của tập kiểm tra.</p>
+  <p>Trước khi tin vào con số, hãy nhìn lại dữ liệu. Trong bộ Pima, 374 trong 768 mẫu có Insulin bằng 0 và 35 mẫu có huyết áp bằng 0. Người sống không thể có huyết áp bằng 0, nên đó là giá trị thiếu bị ghi thành 0. Cách xử lý nằm ở chương 3.</p>
+</section>
+
+<!-- 4.9 -->
+<section class="part" id="danh-gia-hoi-quy">
+  <header><div class="sec">4.9</div><h2>Đánh giá mô hình hồi quy</h2></header>
+  <p>Với bài toán hồi quy, ta không đếm đúng sai mà đo mức lệch y − ŷ.</p>
+  <div class="scroll"><table>
+    <tr><th>Chỉ số</th><th>Công thức</th><th>Đơn vị</th><th>Đọc thế nào</th></tr>
+    <tr><td>MAE</td><td class="num">(1/n) Σ|y − ŷ|</td><td>Như y</td><td>Trung bình lệch bao nhiêu</td></tr>
+    <tr><td>MSE</td><td class="num">(1/n) Σ(y − ŷ)²</td><td>Bình phương đơn vị của y</td><td>Phạt nặng sai số lớn, khó diễn giải</td></tr>
+    <tr><td>RMSE</td><td class="num">√MSE</td><td>Như y</td><td>Phạt nặng sai số lớn, dễ diễn giải hơn MSE</td></tr>
+    <tr><td>R²</td><td class="num">1 − SSE/SST</td><td>Không có</td><td>Hơn việc luôn đoán bằng trung bình bao nhiêu</td></tr>
+    <tr><td>Adjusted R²</td><td class="num">1 − (1 − R²)(n − 1)/(n − p − 1)</td><td>Không có</td><td>R² có trừ điểm theo số biến p</td></tr>
+    <tr><td>MAPE</td><td class="num">(100%/n) Σ|(y − ŷ)/y|</td><td>%</td><td>Lệch bao nhiêu phần trăm, không dùng khi y gần 0</td></tr>
+  </table></div>
+  <p>SST = Σ(y − ȳ)² là tổng bình phương độ lệch so với trung bình. R² bằng 1 khi dự đoán khớp hoàn toàn, bằng 0 khi mô hình không hơn việc luôn trả lời ȳ, và âm khi còn tệ hơn thế.</p>
+  <div class="lab" id="oi-lab"><header><h3>Một điểm ngoại lai làm được gì</h3></header><div class="in two"><div><canvas class="plot" id="oi-cv" aria-label="Dữ liệu và đường dự đoán, có một điểm kéo được"></canvas></div><div><label class="f" for="oi-d">Đẩy điểm màu cam lên <output id="oi-do"></output></label><input type="range" id="oi-d" min="0" max="40" step="1" value="0"><div class="scroll"><table><tr><th>Chỉ số</th><th>Giá trị</th><th>So với lúc đầu</th></tr><tr><td>MAE</td><td class="num" id="oi-mae"></td><td id="oi-mae0"></td></tr><tr><td>MSE</td><td class="num" id="oi-mse"></td><td id="oi-mse0"></td></tr><tr><td>RMSE</td><td class="num" id="oi-rmse"></td><td id="oi-rmse0"></td></tr><tr><td>MAPE</td><td class="num" id="oi-mape"></td><td id="oi-mape0"></td></tr><tr><td>R²</td><td class="num" id="oi-r2"></td><td id="oi-r20"></td></tr></table></div><div class="say" id="oi-say" aria-live="polite"></div></div></div></div>
+  <p>Không có chỉ số nào đúng cho mọi trường hợp. Nếu một cú lệch lớn gây hại gấp nhiều lần các cú lệch nhỏ, dùng RMSE. Nếu ngoại lai chủ yếu là lỗi ghi chép và bạn không muốn chúng chi phối, dùng MAE. Báo cáo cả hai cũng là một cách hay: RMSE cách xa MAE cho biết có vài mẫu bị đoán rất tệ.</p>
+  <div class="lab" data-act="saiso"><header><h3>Bài tập 2. Sai số hồi quy trên giấy</h3><span class="pts"></span></header><div class="in" id="g-saiso"></div></div>
+  <h3>Code Python</h3>
+  <div class="code"><pre>import numpy as np
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
+from sklearn.model_selection import train_test_split
+
+np.random.seed(42)
+X = np.random.rand(100, 1) * 10
+y = 3 * X.squeeze() + np.random.randn(100) * 2
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+model = LinearRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+n, p = X_test.shape
+
+print(f"MAE:  {mean_absolute_error(y_test, y_pred):.3f}")
+print(f"MSE:  {mse:.3f}")
+print(f"RMSE: {np.sqrt(mse):.3f}")
+print(f"R2:   {r2:.3f}")
+print(f"Adjusted R2: {1 - (1 - r2) * (n - 1) / (n - p - 1):.3f}")
+print(f"MAPE: {np.mean(np.abs((y_test - y_pred) / y_test)) * 100:.1f}%")</pre></div>
+  <p>Kết quả: MAE 1,183, MSE 2,615, RMSE 1,617, R² 0,969, Adjusted R² 0,967, MAPE 12,3%. Dữ liệu được sinh với nhiễu có độ lệch chuẩn 2, nên RMSE của một mô hình tốt cũng ở quanh mức đó. Không mô hình nào giảm được phần nhiễu này.</p>
+</section>
+
+<!-- Ôn tập -->
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Khai phá dữ liệu, các chương về học có giám sát và đánh giá kết quả học máy.</li>
+    <li>Vũ Hữu Tiệp (2018). Machine Learning cơ bản.</li>
+    <li>Cover, T., Hart, P. (1967). Nearest neighbor pattern classification. IEEE Transactions on Information Theory. <a href="https://doi.org/10.1109/TIT.1967.1053964">doi:10.1109/TIT.1967.1053964</a></li>
+    <li>Boser, B. E., Guyon, I. M., Vapnik, V. N. (1992). A training algorithm for optimal margin classifiers. COLT '92. <a href="https://doi.org/10.1145/130385.130401">doi:10.1145/130385.130401</a></li>
+    <li>Cortes, C., Vapnik, V. (1995). Support-vector networks. Machine Learning, 20, 273–297. <a href="https://doi.org/10.1007/BF00994018">doi:10.1007/BF00994018</a></li>
+    <li>Fawcett, T. (2006). An introduction to ROC analysis. Pattern Recognition Letters. <a href="https://doi.org/10.1016/j.patrec.2005.10.010">doi:10.1016/j.patrec.2005.10.010</a></li>
+    <li>Chicco, D., Jurman, G. (2020). The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation. BMC Genomics. <a href="https://doi.org/10.1186/s12864-019-6413-7">doi:10.1186/s12864-019-6413-7</a></li>
+    <li>Smith, J. W., Everhart, J. E., Dickson, W. C., Knowler, W. C., Johannes, R. S. (1988). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/">Using the ADAP learning algorithm to forecast the onset of diabetes mellitus</a>. Nguồn của bộ dữ liệu Pima.</li>
+    <li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">Metrics and scoring: quantifying the quality of predictions</a>.</li>
+  </ul>
+</div></footer>
+<script src="../assets/cluster.js"></script><script src="../assets/supervised.js"></script><script src="../assets/config.js"></script><script src="../assets/store.js"></script><script src="../assets/ui.js"></script><script src="nganhang.js"></script><script src="pima.js"></script><script src="chuong4.js"></script>
+</body>
+</html>

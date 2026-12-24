@@ -32,7 +32,7 @@ a{color:var(--c0)}
 .bar nav a:hover,.bar nav a.on{background:#2c3d63;color:#fff}
 .bar #who{background:var(--c0);border-color:var(--c0)}
 .bar button{background:none;border:1px solid #5a6b92;color:#fff;border-radius:6px;padding:.3rem .6rem;font:500 .82rem var(--body);cursor:pointer;white-space:nowrap}
-@media (max-width:760px){.bar .wrap{flex-wrap:wrap;padding-block:.4rem}.bar nav{order:3;width:100%}}
+@media (max-width:760px){.bar .wrap{flex-wrap:wrap;padding-block:.4rem}.bar nav{order:3;width:100%}.bar #qr{display:none}}
 
 /* Đầu trang */
 .hero{background:var(--panel);border-bottom:1px solid var(--line)}
@@ -106,6 +106,12 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.8rem 0}
 th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600}
 td input[type=number]{width:6.2rem}
+.sheet td{vertical-align:middle}
+.sheet input{width:8rem}
+.cm{table-layout:fixed}
+.cm td,.cm th{text-align:center}
+.cm td b{display:block;font:500 1.4rem var(--mono)}
+.cm .t{background:var(--ok-bg)}.cm .f{background:var(--no-bg)}
 .math{font-family:var(--mono);background:var(--tint);border-radius:8px;padding:.6rem .9rem;overflow-x:auto;max-width:68ch;font-size:.95rem}
 .code{position:relative;margin:1rem 0}
 .code pre{background:var(--ink);color:#e6edf9;border-radius:12px;padding:1.1rem 1.2rem;overflow-x:auto;font:400 .86rem/1.6 var(--mono);margin:0}
@@ -120,8 +126,6 @@ footer.end li{overflow-wrap:anywhere}
 .facts table{margin:0}
 .facts tr:last-child>*{border:0}
 .facts th{white-space:nowrap}
-.pubs{max-width:78ch}
-.pubs li{overflow-wrap:anywhere;margin:.6rem 0}
 .chap{display:grid;grid-template-columns:5.5rem 1fr auto;gap:1rem;align-items:start;padding:1.2rem 0;border-top:1px solid var(--line)}
 .chap .no{font:500 1.7rem/1.2 var(--mono);color:#8b99b3}
 .chap.open .no{color:var(--c0)}

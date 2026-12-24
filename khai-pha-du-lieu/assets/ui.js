@@ -52,6 +52,27 @@
         g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, x, y + 1);
       }
     }
+    /* Dấu theo lớp: 0 tròn, 1 vuông, 2 tam giác, để không chỉ dựa vào màu */
+    mark(p, cls, o) {
+      o = o || {}; const g = this.g, r = (o.r || this.r) * (cls ? 1.05 : 1), x = p.x * this.s, y = p.y * this.s;
+      g.beginPath();
+      if (cls === 1) g.rect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8);
+      else if (cls === 2) { g.moveTo(x, y - r * 1.2); g.lineTo(x + r * 1.15, y + r * 0.85); g.lineTo(x - r * 1.15, y + r * 0.85); g.closePath(); }
+      else g.arc(x, y, r, 0, 7);
+      g.fillStyle = o.color || COLORS[cls]; g.fill(); g.lineWidth = 1; g.strokeStyle = "#fff"; g.stroke();
+    }
+    /* Tô nền theo lớp mà hàm f trả về tại từng ô */
+    paintBy(f, n) {
+      n = n || 60; const m = Math.round(n * this.ratio), o = this.off || (this.off = document.createElement("canvas"));
+      o.width = n; o.height = m; const g = o.getContext("2d");
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { g.fillStyle = COLORS[f({ x: ((i + 0.5) / n) * Cluster.W, y: ((j + 0.5) / m) * Cluster.H })]; g.fillRect(i, j, 1, 1); }
+      this.g.save(); this.g.globalAlpha = 0.14; this.g.imageSmoothingEnabled = false; this.g.drawImage(o, 0, 0, this.w, this.h); this.g.restore();
+    }
+    text(t, p, o) {
+      o = o || {}; const g = this.g;
+      g.font = `${o.bold ? 600 : 400} ${o.size || Math.min(13, Math.max(11, this.w / 42))}px "Be Vietnam Pro",sans-serif`;
+      g.fillStyle = o.color || "#4a5875"; g.textAlign = o.align || "center"; g.textBaseline = o.base || "middle"; g.fillText(t, p.x * this.s, p.y * this.s);
+    }
     ring(p, rad, color, fill, dash) {
       const g = this.g;
       g.save(); g.beginPath(); g.arc(p.x * this.s, p.y * this.s, rad * this.s, 0, 7);
@@ -80,6 +101,39 @@
         if (l < 0) this.cross(p); else this.dot(p, COLORS[l % 8], { hollow: r.type[i] === "border" });
       });
     }
+  }
+
+  /* Hệ trục cho Plot: đổi giữa đơn vị dữ liệu và tọa độ khung vẽ.
+     o: {x:[min,max], y:[min,max], xt, yt: các vạch, xl, yl: tên trục} */
+  function axes(o) {
+    const L = 10, R = 97, T = 7, B = 62, [x0, x1] = o.x, [y0, y1] = o.y;
+    const X = (v) => L + ((v - x0) / (x1 - x0)) * (R - L), Y = (v) => B - ((v - y0) / (y1 - y0)) * (B - T);
+    return {
+      X, Y, at: (x, y) => ({ x: X(x), y: Y(y) }), ix: (u) => x0 + ((u - L) / (R - L)) * (x1 - x0), iy: (u) => y0 + ((B - u) / (B - T)) * (y1 - y0),
+      draw(p) {
+        o.yt.forEach((v) => { p.line({ x: L, y: Y(v) }, { x: R, y: Y(v) }, "#d3dbe8"); p.text(vn(v, v % 1 ? 1 : 0), { x: L - 1.4, y: Y(v) }, { align: "right" }); });
+        o.xt.forEach((v) => p.text(vn(v, v % 1 ? 1 : 0), { x: X(v), y: B + 3.2 }));
+        p.line({ x: L, y: B }, { x: R, y: B }, "#8b99b3", 1.4);
+        p.text(o.xl, { x: R, y: B + 7.6 }, { align: "right" }); p.text(o.yl, { x: 1, y: 2.8 }, { align: "left" });
+      },
+    };
+  }
+  /* Kéo thả điểm trên khung vẽ. onMove(i, vị trí) khi kéo, onTap(vị trí) khi chạm chỗ trống. */
+  function dragging(plot, getPts, onMove, onTap) {
+    const cv = plot.cv; let drag = -1;
+    const hit = (p) => {
+      let b = -1, bd = 24 / plot.s;
+      (getPts() || []).forEach((c, i) => { const d = Math.hypot(c.x - p.x, c.y - p.y); if (d < bd) { bd = d; b = i; } });
+      return b;
+    };
+    cv.addEventListener("touchstart", (e) => { if (hit(plot.pos(e.touches[0])) >= 0) e.preventDefault(); }, { passive: false });
+    cv.addEventListener("pointerdown", (e) => { drag = hit(plot.pos(e)); if (drag >= 0) cv.setPointerCapture(e.pointerId); });
+    cv.addEventListener("pointermove", (e) => {
+      if (drag < 0) return;
+      const p = plot.pos(e); onMove(drag, { x: Math.min(98, Math.max(2, p.x)), y: Math.min(Cluster.H - 2, Math.max(2, p.y)) });
+    });
+    ["pointerup", "pointercancel"].forEach((t) => cv.addEventListener(t, () => setTimeout(() => (drag = -1), 0)));
+    cv.addEventListener("click", (e) => { if (drag < 0 && onTap) onTap(plot.pos(e)); });
   }
 
   /* Biểu đồ đường nhỏ: ys là mảng số, có nhãn trục và giá trị */
@@ -260,6 +314,59 @@
     return game(act, idle);
   }
 
+  /* Phiếu tính tay. make() trả về {de: đề bài (HTML), items: [{id, n: tên, v: đáp số, d: số chữ số lẻ, pct?}], why}.
+     Mỗi ý được sửa một lần; đúng ngay được trọn điểm, đúng ở lần sửa được nửa điểm. */
+  function sheet(el, act, make) {
+    const num = (s, it) => { s = s.trim().replace(/\s/g, "").replace("−", "-").replace(",", "."); const pc = s.endsWith("%"); const v = parseFloat(s); return s === "" || !/^-?\d*\.?\d+%?$/.test(s) ? NaN : pc && !it.pct ? v / 100 : v; };
+    function start() {
+      const m = make(); let turn = 1; const got = m.items.map(() => 0), first = m.items.map(() => true);
+      el.innerHTML = `${m.de}<div class="scroll"><table class="sheet">${m.items.map((it, i) => `<tr><td><label for="${act}-${i}">${it.n}</label></td><td><input type="text" inputmode="decimal" autocomplete="off" id="${act}-${i}"></td><td class="num"></td></tr>`).join("")}</table></div>
+        <div class="say" aria-live="polite"><p>Làm tròn hai chữ số thập phân. Viết 0,75 hay 75% đều được.</p></div><div class="row"><button class="btn main" type="button">Kiểm tra</button></div>`;
+      const ins = $$(".sheet input", el), out = $$(".sheet td.num", el), say = $(".say", el), go = $(".btn", el);
+      go.onclick = () => {
+        const last = turn === 2; let wrong = 0;
+        m.items.forEach((it, i) => {
+          if (got[i]) return;
+          const ok = Math.abs(num(ins[i].value, it) - it.v) <= 0.6 * 10 ** -(it.d == null ? 2 : it.d);
+          if (ok) got[i] = last ? 0.5 : 1; else { wrong++; first[i] = false; }
+          ins[i].style.borderColor = ok ? "var(--ok)" : "var(--no)"; ins[i].disabled = ok || last;
+          out[i].textContent = ok ? "đúng" : last ? `đáp số ${vn(it.v, it.d == null ? 2 : it.d)}` : "chưa đúng";
+        });
+        if (wrong && !last) { turn = 2; say.className = "say no"; say.innerHTML = `<p>Còn ${wrong} ý chưa đúng. Bạn được sửa một lần, đúng ở lần này được nửa điểm.</p>`; return; }
+        const s = (got.reduce((a, b) => a + b, 0) / got.length) * 10, n = got.filter(Boolean).length;
+        say.className = "say " + (wrong ? "no" : "ok"); say.innerHTML = `<p>Đúng ${n}/${got.length} ý, đạt ${vn(s, 1)}/10 điểm.</p>${m.why}`;
+        Score.done(act, { score: s, ok: n, total: got.length, miss: m.items.filter((_, i) => !first[i]).map((it) => it.id) });
+        go.textContent = "Làm đề khác"; go.onclick = start;
+      };
+    }
+    return game(act, start);
+  }
+
+  /* Bảng điểm, trạng thái gửi và hai nút cuối trang, giống nhau ở mọi chương */
+  function chapter(n) {
+    const acts = window.KPDL[n].acts;
+    document.addEventListener("score", () => {
+      const p = Player.cur, d = Score.data;
+      $("#board").innerHTML = "<tr><th>Hoạt động</th><th>Điểm cao nhất</th><th>Số lượt</th></tr>" +
+        acts.map((a) => `<tr><td>${a.n}</td><td class="num">${d.n[a.id] ? vn(d.best[a.id], 1) : "–"}</td><td class="num">${d.n[a.id] || 0}</td></tr>`).join("") +
+        `<tr><th>Trung bình (chưa chơi tính 0)</th><th class="num">${vn(Score.total(), 1)}/10</th><th class="num">${Object.values(d.n).reduce((s, x) => s + x, 0)}</th></tr>`;
+      $("#board-who").textContent = p ? `${p.name}, ${p.sid}` : "Chưa có người chơi.";
+      $("#again").hidden = $("#swap").hidden = !p;
+    });
+    const sync = () => {
+      const k = Store.pending();
+      $("#sync").textContent = k ? `Còn ${k} lượt chơi đang giữ trên máy này, trang sẽ tự gửi khi kết nối được. Đừng xóa dữ liệu trình duyệt.` : Store.ready ? "Mọi lượt chơi đã được gửi cho giảng viên." : "";
+    };
+    document.addEventListener("sync", sync);
+    Score.init(n, acts); sync();
+    $("#again").onclick = (e) => {
+      const b = e.currentTarget;
+      if (b.dataset.sure) { delete b.dataset.sure; b.textContent = "Chơi lại từ đầu"; Score.wipe(); window.scrollTo(0, 0); }
+      else { b.dataset.sure = 1; b.textContent = "Bấm lần nữa để xóa bảng điểm và chơi lại"; }
+    };
+    $("#swap").onclick = () => { Player.clear(); askPlayer(); };
+  }
+
   document.addEventListener("DOMContentLoaded", () => {
     const who = $("#who");
     if (who) who.onclick = askPlayer;
@@ -287,5 +394,5 @@
     }
   });
 
-  window.UI = { $, $$, vn, Plot, lineChart, Score, game, deck, draw, askPlayer, shuffle, COLORS, NEUTRAL };
+  window.UI = { $, $$, vn, Plot, axes, dragging, lineChart, Score, game, deck, sheet, chapter, draw, askPlayer, shuffle, COLORS, NEUTRAL };
 })();
