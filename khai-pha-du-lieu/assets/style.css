@@ -160,6 +160,22 @@ td code,p code,li code{font:400 .88em var(--mono);background:var(--tint);border-
 td code{white-space:nowrap;line-height:1.9}
 .cmds .btn{font:400 .82rem var(--mono);min-height:0;padding:.35rem .7rem}
 
+/* Bảng săn lỗi và nối bảng */
+.only-m{display:none}
+@media (max-width:760px){.only-m{display:inline}}
+.hunt td{padding:.15rem .2rem}
+.hunt button{display:block;width:100%;min-height:2.4rem;padding:.3rem .55rem;border:1.5px solid transparent;border-radius:7px;background:none;color:var(--ink);font:400 .92rem var(--mono);text-align:left;white-space:nowrap;cursor:pointer}
+.hunt button:hover{border-color:var(--line)}
+.hunt [aria-pressed=true]{background:#dfe9fb;border-color:var(--c0)}
+.hunt .r{background:var(--ok-bg);border-color:var(--ok)}
+.hunt .m{background:#fdebd9;border:1.5px dashed var(--c1)}
+.hunt .w{background:var(--no-bg);border-color:var(--no);text-decoration:line-through}
+.say ul{margin:.4rem 0 0;padding-left:1.2rem}
+.joins{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:1rem 1.6rem;align-items:start}
+.joins h4{margin:0 0 .3rem;font-size:.95rem}
+td.na{color:var(--no);font-family:var(--mono)}
+@media (max-width:700px){.joins{grid-template-columns:1fr 1fr}.joins>:last-child{grid-column:1/-1}}
+
 /* Trang chủ */
 .facts{margin-top:.7rem}
 .facts table{margin:0}

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 3: Tiền xử lý dữ liệu</title>
+<meta name="description" content="Làm sạch, tích hợp, chuyển đổi và cắt giảm dữ liệu qua mô phỏng, bài tập và trò chơi, kèm code Python. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Khai phá dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#gioi-thieu" title="Vì sao phải tiền xử lý?">3.1</a><a href="#lam-sach" title="Làm sạch dữ liệu">3.2 Làm sạch</a><a href="#tich-hop" title="Tích hợp dữ liệu">3.3 Tích hợp</a><a href="#chuyen-doi" title="Chuyển đổi dữ liệu">3.4 Chuyển đổi</a><a href="#cat-giam" title="Cắt giảm dữ liệu">3.5 Cắt giảm</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 3"><p class="num">kivegun.github.io/khai-pha-du-lieu/chuong-3</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Dọn dữ liệu trước khi học từ nó</h1>
+    <p>Hình bên có đủ thứ thường gặp: vài giá trị vô lý, mấy ô bị thiếu và một trục bị ép dẹt vì khác đơn vị. Mỗi bước xử lý làm lộ ra thêm một chút quy luật. Chương này đi qua bốn nhóm việc: làm sạch, tích hợp, chuyển đổi và cắt giảm dữ liệu.</p>
+    <p class="who">Chương 3, học phần Khai phá dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <canvas id="hero" aria-label="Dữ liệu thô lần lượt được bỏ giá trị vô lý, điền ô thiếu và đưa về cùng thang đo"></canvas>
+</div></header>
+
+<main class="wrap">
+
+<!-- 3.1 -->
+<section class="part" id="gioi-thieu">
+  <header><div class="sec">3.1</div><h2>Vì sao phải tiền xử lý?</h2></header>
+  <p>Dữ liệu lấy từ biểu mẫu, cảm biến hay phần mềm bán hàng hiếm khi dùng được ngay. Có ô trống, có số gõ nhầm, có hai chi nhánh ghi hai đơn vị khác nhau. Thuật toán không biết những điều đó, nó học cả phần sai. Tiền xử lý là đưa dữ liệu thô về dạng sạch, thống nhất và vừa với thuật toán.</p>
+  <ol class="flow">
+    <li><b>Làm sạch</b>Điền hoặc bỏ ô thiếu, giảm nhiễu, xử lý ngoại lai, bỏ dòng trùng</li>
+    <li><b>Tích hợp</b>Ghép nhiều nguồn, thống nhất mã, đơn vị, cách ghi</li>
+    <li><b>Chuyển đổi</b>Chuẩn hóa thang đo, mã hóa chữ thành số, rời rạc hóa</li>
+    <li><b>Cắt giảm</b>Bớt số biến, bớt số dòng mà giữ phần lớn thông tin</li>
+  </ol>
+  <p>Việc đầu tiên luôn là nhìn dữ liệu và gọi đúng tên chỗ hỏng, vì mỗi loại có cách sửa riêng.</p>
+  <div class="lab" data-act="kieuloi"><header><h3>Trò chơi 1. Dữ liệu hỏng kiểu gì?</h3><span class="pts"></span></header><div class="in" id="g-kieuloi"></div></div>
+  <div class="lab" data-act="san"><header><h3>Trò chơi 2. Săn lỗi trong bảng</h3><span class="pts"></span></header><div class="in" id="g-san"></div></div>
+</section>
+
+<!-- 3.2 -->
+<section class="part" id="lam-sach">
+  <header><div class="sec">3.2</div><h2>Làm sạch dữ liệu</h2></header>
+  <h3>Giá trị thiếu</h3>
+  <p>Ô thiếu không phải lúc nào cũng trống. Nó có thể là NaN, N/A, −999, hoặc một số 0 vô lý. Tìm ra rồi thì có mấy cách xử lý:</p>
+  <div class="scroll"><table>
+    <tr><th>Cách làm</th><th>Khi nào hợp</th><th>Điểm cần dè chừng</th></tr>
+    <tr><td>Xóa dòng</td><td>Ít dòng thiếu và thiếu ngẫu nhiên</td><td>Mất dữ liệu, có thể lệch mẫu</td></tr>
+    <tr><td>Xóa cột</td><td>Cột thiếu quá nhiều và ít quan trọng</td><td>Mất luôn thông tin của cột</td></tr>
+    <tr><td>Điền thủ công</td><td>Vài ô, tra lại được nguồn</td><td>Không làm nổi khi dữ liệu lớn</td></tr>
+    <tr><td>Điền hằng số</td><td>Ô trống có nghĩa rõ ràng, ví dụ chưa mua lần nào là 0</td><td>Tạo ra giá trị giả nếu dùng tùy tiện</td></tr>
+    <tr><td>Điền trung bình, trung vị</td><td>Biến số, thiếu ít; dữ liệu lệch thì dùng trung vị</td><td>Làm dữ liệu bớt phân tán</td></tr>
+    <tr><td>Điền giá trị hay gặp nhất</td><td>Biến định danh</td><td>Làm nhóm lớn càng lớn thêm</td></tr>
+    <tr><td>Đoán bằng mô hình</td><td>Biến có liên quan với các biến khác</td><td>Phức tạp hơn, giá trị điền vào quá đều</td></tr>
+  </table></div>
+  <p>Lý do bị thiếu cũng quan trọng, như Rubin (1976) đã phân tích. Nếu người thu nhập cao hay bỏ trống câu hỏi về lương thì xóa các dòng thiếu là xóa mất nhóm thu nhập cao, và trung bình tính được sẽ thấp hơn thực tế.</p>
+  <div class="lab" id="mv-lab"><header><h3>Phòng thí nghiệm điền ô thiếu</h3></header><div class="in two"><div><canvas class="plot" id="mv-cv" aria-label="Biểu đồ điểm theo số giờ tự học, vòng tròn rỗng là giá trị thật đã bị giấu"></canvas><div class="key"><span>Xanh: có điểm</span><span>Vòng rỗng: điểm thật đã bị giấu</span><span>Cam: giá trị điền vào</span></div></div><div><label class="f" for="mv-kind">Ô thiếu xuất hiện</label><select id="mv-kind"><option value="nn">Ngẫu nhiên</option><option value="thap">Chủ yếu ở người điểm thấp</option></select><label class="f" for="mv-p">Số ô thiếu <output id="mv-po"></output></label><input type="range" id="mv-p" min="10" max="60" step="5" value="30"><label class="f" for="mv-m">Cách xử lý</label><select id="mv-m"><option value="tb">Điền trung bình</option><option value="tv">Điền trung vị</option><option value="hang">Điền số 0</option><option value="xoa">Xóa dòng</option><option value="hq">Hồi quy tuyến tính</option><option value="knn">KNN với K = 5</option></select><div class="stats"><span>Trung bình <b id="mv-tb"></b></span><span>Độ lệch chuẩn <b id="mv-sd"></b></span><span>Sai số khi điền (MAE) <b id="mv-mae"></b></span></div><div class="say" id="mv-say" aria-live="polite"></div><div class="row"><button class="btn" type="button" id="mv-new">Dữ liệu khác</button></div></div></div></div>
+  <p>Trên dữ liệu thật ta không biết giá trị đã mất, nên không đo được sai số như trong mô phỏng. Cách kiểm tra là giấu bớt vài giá trị đã biết, điền thử rồi so lại. Ví dụ dưới đây dùng bộ dữ liệu tiểu đường Pima, nơi ô thiếu bị ghi thành số 0.</p>
+  <div class="code"><pre>import pandas as pd
+from sklearn.impute import KNNImputer, SimpleImputer
+
+url = ("https://raw.githubusercontent.com/jbrownlee/Datasets/master/"
+       "pima-indians-diabetes.data.csv")
+cot = ["Pregnancies", "Glucose", "BloodPressure", "SkinThickness",
+       "Insulin", "BMI", "Pedigree", "Age", "Outcome"]
+df = pd.read_csv(url, names=cot)
+
+# Ở năm cột này số 0 là vô lý, nên coi là ô thiếu
+sai = ["Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI"]
+df[sai] = df[sai].replace(0, float("nan"))
+print(df[sai].isna().sum())
+
+print("Bỏ mọi dòng thiếu còn:", len(df.dropna()), "trên", len(df), "dòng")
+
+tv = SimpleImputer(strategy="median").fit_transform(df[sai])
+knn = KNNImputer(n_neighbors=5).fit_transform(df[sai])
+print("Độ lệch chuẩn của Insulin")
+print("  chưa điền     ", round(df["Insulin"].std(), 1))
+print("  điền trung vị ", round(pd.Series(tv[:, 3]).std(), 1))
+print("  điền bằng KNN ", round(pd.Series(knn[:, 3]).std(), 1))</pre></div>
+  <p>Nếu xóa mọi dòng thiếu thì chỉ còn 392 trong 768 dòng, mất gần một nửa. Điền trung vị giữ đủ số dòng nhưng độ lệch chuẩn của Insulin tụt từ 118,8 xuống 86,4, vì 374 bệnh nhân nhận cùng một con số. Điền bằng KNN (Troyanskaya và cộng sự, 2001) giữ được nhiều khác biệt hơn, 98,5.</p>
+  <h3>Nhiễu và làm trơn</h3>
+  <p>Nhiễu là dao động ngẫu nhiên quanh giá trị thật. Phương pháp chia giỏ (binning) sắp xếp dữ liệu, chia thành các giỏ rồi thay mỗi giá trị bằng một đại diện của giỏ: trung bình, trung vị, hoặc biên gần nhất. Hồi quy và phân cụm cũng dùng để làm trơn, bằng cách thay dữ liệu bằng giá trị trên đường hồi quy hoặc tách riêng các điểm nằm ngoài cụm.</p>
+  <p>Ví dụ quen thuộc có 9 mức giá: 4, 8, 15, 21, 21, 24, 25, 28, 34. Chia ba giỏ bằng nhau về số lượng rồi lấy trung bình, ta được 9, 9, 9, 22, 22, 22, 29, 29, 29. Làm trơn theo biên thì giỏ đầu thành 4, 4, 15, vì 8 gần 4 hơn gần 15.</p>
+  <div class="code"><pre>import pandas as pd
+
+gia = pd.Series([4, 8, 15, 21, 21, 24, 25, 28, 34])
+
+gio = pd.qcut(gia, 3, labels=False)            # 3 giỏ có số giá trị bằng nhau
+print(gia.groupby(gio).transform("mean").tolist())
+
+print(pd.cut(gia, 3).value_counts(sort=False)) # 3 khoảng rộng bằng nhau</pre></div>
+  <div class="lab" data-act="gio"><header><h3>Bài tập 1. Làm trơn theo giỏ</h3><span class="pts"></span></header><div class="in" id="g-gio"></div></div>
+  <h3>Ngoại lai</h3>
+  <p>Ngoại lai là giá trị cách xa phần còn lại. Nó có thể là lỗi, cũng có thể là chuyện có thật và đáng chú ý nhất trong bảng. Có bốn hướng phát hiện:</p>
+  <dl class="defs">
+    <dt>Thống kê</dt><dd>Giả định dữ liệu có một phân phối, điểm quá ít khả năng xảy ra là ngoại lai. Hay dùng z-score với ngưỡng 3, hoặc khoảng tứ phân vị IQR.</dd>
+    <dt>Khoảng cách</dt><dd>Điểm có quá ít hàng xóm trong một bán kính cho trước.</dd>
+    <dt>Mật độ</dt><dd>Điểm nằm ở vùng thưa hơn hẳn vùng quanh hàng xóm của nó. DBSCAN ở <a href="../chuong-5/">chương 5</a> cũng tìm ra điểm nhiễu theo hướng này.</dd>
+    <dt>Độ lệch</dt><dd>Điểm khác với đặc điểm chính của nhóm, chẳng hạn bỏ nó ra thì phương sai của nhóm giảm mạnh.</dd>
+  </dl>
+  <div class="lab" id="ol-lab"><header><h3>Phòng thí nghiệm ngoại lai</h3></header><div class="in two"><div><canvas class="plot" id="ol-cv" aria-label="Mười giá trị doanh thu, hàng trên xét bằng z-score, hàng dưới xét bằng IQR"></canvas><div class="key"><span>Nền xanh dương: trung bình ± ngưỡng × độ lệch chuẩn</span><span>Nền xanh lá: khoảng chấp nhận theo IQR, phần đậm từ Q1 đến Q3</span><span>Tam giác đỏ: bị coi là ngoại lai</span></div></div><div><label class="f" for="ol-k">Ngưỡng z-score <output id="ol-ko"></output></label><input type="range" id="ol-k" min="1.5" max="3" step="0.5" value="3"><div class="stats"><span>Trung bình <b id="ol-m"></b></span><span>Độ lệch chuẩn <b id="ol-s"></b></span><span>|z| lớn nhất <b id="ol-zx"></b></span></div><div class="say" id="ol-say" aria-live="polite"></div><div class="row"><button class="btn" type="button" id="ol-one">Một giá trị rất lớn</button><button class="btn" type="button" id="ol-two">Hai giá trị rất lớn</button><button class="btn" type="button" id="ol-reset">Dữ liệu ban đầu</button></div></div></div></div>
+  <p>Doanh thu 10 ngày của một quán (nghìn đồng), kéo điểm sang trái hoặc phải để thử. Kéo một điểm ra thật xa, z-score với ngưỡng 3 vẫn im lặng: chính điểm đó làm độ lệch chuẩn phình to. IQR dựa vào vị trí nên ít bị kéo theo. Đoạn code sau cho cùng kết luận:</p>
+  <div class="code"><pre>import pandas as pd
+
+x = pd.Series([92, 97, 101, 104, 106, 109, 113, 118, 121, 380])
+
+z = (x - x.mean()) / x.std()
+print("z lớn nhất:", round(z.abs().max(), 2))
+print("z-score, ngưỡng 3:", x[z.abs() &gt; 3].tolist())
+
+q1, q3 = x.quantile([0.25, 0.75])
+iqr = q3 - q1
+print("IQR:", x[(x &lt; q1 - 1.5 * iqr) | (x &gt; q3 + 1.5 * iqr)].tolist())</pre></div>
+  <p>Kết quả: z lớn nhất chỉ 2,83 nên không điểm nào vượt ngưỡng, còn IQR bắt được 380. Phát hiện ra rồi chưa phải là xóa. Hãy tra lại nguồn trước: sai thì sửa hoặc coi là thiếu, đúng thì giữ và ghi chú lý do.</p>
+</section>
+
+<!-- 3.3 -->
+<section class="part" id="tich-hop">
+  <header><div class="sec">3.3</div><h2>Tích hợp dữ liệu</h2></header>
+  <p>Tích hợp là ghép dữ liệu từ nhiều nguồn thành một bảng dùng được. Ba việc hay gặp:</p>
+  <dl class="defs">
+    <dt>Nhận ra cùng một đối tượng</dt><dd>Cột <code>cust_id</code> của hệ thống này là cột <code>ma_kh</code> của hệ thống kia, KH01 và kh01 là một khách.</dd>
+    <dt>Xử lý mâu thuẫn</dt><dd>Đơn vị triệu và nghìn, thang điểm 4 và 10, hai địa chỉ khác nhau cho một người. Cần quy tắc chọn nguồn nào và ghi lại quy tắc đó.</dd>
+    <dt>Bỏ phần dư thừa</dt><dd>Biến suy ra được từ biến khác, như tuổi và năm sinh. Với hai biến số xem hệ số tương quan, với hai biến định danh dùng kiểm định khi bình phương.</dd>
+  </dl>
+  <div class="lab" id="jn-lab"><header><h3>Phòng thí nghiệm nối bảng</h3></header><div class="in"><div class="joins"><div><h4>Khách hàng</h4><table id="jn-k"></table></div><div><h4>Đơn hàng</h4><table id="jn-d"></table></div><div><h4>Kết quả</h4><table id="jn-o"></table></div></div><label class="f" for="jn-how">Kiểu nối theo cột Mã</label><select id="jn-how"><option value="inner">Trong (inner): mã có ở cả hai bảng</option><option value="left">Trái (left): giữ mọi khách</option><option value="right">Phải (right): giữ mọi đơn</option><option value="outer">Ngoài (outer): giữ tất cả</option></select><div class="row"><button class="btn" type="button" id="jn-fix" aria-pressed="false">Đưa mã về chữ hoa trước khi nối</button></div><div class="say" id="jn-say" aria-live="polite"></div></div></div>
+  <div class="code"><pre>import pandas as pd
+
+khach = pd.DataFrame({"ma": ["KH01", "KH02", "KH03", "KH04"],
+                      "tinh": ["Huế", "Đà Nẵng", "Quảng Trị", "Huế"]})
+don = pd.DataFrame({"ma": ["KH01", "KH01", "kh02", "KH05"],
+                    "tien": [120, 80, 200, 150]})
+
+don["ma"] = don["ma"].str.strip().str.upper()   # thống nhất cách viết mã
+kq = khach.merge(don, on="ma", how="left", indicator=True)
+print(kq)
+print(kq.groupby("tinh")["tien"].sum())</pre></div>
+  <p>Cột <code>_merge</code> cho biết dòng nào không khớp, nên luôn xem cột này trước khi làm tiếp. Sau khi nối cũng cần đếm lại số dòng. Để ý Quảng Trị có tổng bằng 0 dù ô tiền là NaN: pandas bỏ qua ô thiếu khi cộng, nên con số 0 ấy không có nghĩa là đã ghi nhận doanh thu bằng 0.</p>
+</section>
+
+<!-- 3.4 -->
+<section class="part" id="chuyen-doi">
+  <header><div class="sec">3.4</div><h2>Chuyển đổi dữ liệu</h2></header>
+  <h3>Vì sao phải đưa về cùng thang đo?</h3>
+  <p>Nhiều thuật toán, trong đó có KNN và K-means, so các dòng bằng khoảng cách. Biến có con số lớn sẽ lấn át biến có con số nhỏ, dù chẳng quan trọng hơn. Hãy đổi đơn vị thu nhập trong mô phỏng và xem ai được coi là giống khách mới nhất.</p>
+  <div class="lab" id="sc-lab"><header><h3>Phòng thí nghiệm thang đo</h3></header><div class="in two"><div><canvas class="plot" id="sc-cv" aria-label="Chín khách hàng theo tuổi và thu nhập, hình thoi là khách mới có thể kéo"></canvas><div class="key"><span>Hình thoi: khách mới, kéo được</span><span>Cam: ba khách gần nhất</span></div></div><div><label class="f" for="sc-u">Thu nhập ghi bằng</label><select id="sc-u"><option value="trieu">Triệu đồng</option><option value="nghin">Nghìn đồng</option><option value="dong">Đồng</option></select><label class="f" for="sc-m">Chuẩn hóa</label><select id="sc-m"><option value="khong">Không</option><option value="mm">Min-max</option><option value="z">z-score</option></select><div class="say" id="sc-say" aria-live="polite"></div></div></div></div>
+  <h3>Ba cách chuẩn hóa</h3>
+  <div class="scroll"><table>
+    <tr><th>Cách</th><th>Công thức</th><th>Đặc điểm</th></tr>
+    <tr><td>Min-max</td><td><span class="num">x′ = (x − min) / (max − min)</span></td><td>Nằm trong [0; 1], một ngoại lai cũng làm các giá trị khác dồn lại</td></tr>
+    <tr><td>z-score</td><td><span class="num">z = (x − trung bình) / độ lệch chuẩn</span></td><td>Trung bình 0, độ lệch chuẩn 1, không bị chặn trong một khoảng</td></tr>
+    <tr><td>Decimal scaling</td><td><span class="num">x′ = x / 10<sup>j</sup></span></td><td>j nhỏ nhất để mọi |x′| nhỏ hơn 1</td></tr>
+  </table></div>
+  <p>Muốn đưa về đoạn [a; b] bất kỳ thì lấy kết quả min-max nhân với (b − a) rồi cộng a. Cả ba cách chỉ dời và co giãn trục số, không làm dữ liệu lệch trở thành phân phối chuẩn.</p>
+  <div class="code"><pre>import numpy as np
+from sklearn.preprocessing import MinMaxScaler, StandardScaler, normalize
+
+A = np.array([[10, 2], [3, 7], [0, 10], [7, 8]])
+print(MinMaxScaler().fit_transform(A))             # từng cột về đoạn [0, 1]
+
+b = np.array([[4], [6], [20], [12], [0], [15]])
+z = StandardScaler().fit(b)
+print("Trung bình", z.mean_, "độ lệch chuẩn", z.scale_.round(2))
+print(z.transform(b).ravel().round(2))
+
+c = np.array([[2, 3, 5, 6, 7, 4, 8, 7, 6]])
+print(normalize(c, norm="max"))                    # chia từng dòng cho số lớn nhất</pre></div>
+  <p>Dòng thứ hai của kết quả min-max là 0,3 và 0,625: ở cột đầu (3 − 0) / 10, ở cột sau (7 − 2) / 8. Với dãy 4, 6, 20, 12, 0, 15, trung bình là 9,5 và độ lệch chuẩn là 6,83.</p>
+  <div class="lab" data-act="chuan"><header><h3>Bài tập 2. Chuẩn hóa bằng tay</h3><span class="pts"></span></header><div class="in" id="g-chuan"></div></div>
+  <h3>Các phép chuyển đổi khác</h3>
+  <dl class="defs">
+    <dt>Mã hóa chữ thành số</dt><dd>Biến không có thứ tự như Tỉnh dùng one-hot, mỗi giá trị một cột 0/1. Biến có thứ tự như Kém, Vừa, Tốt dùng 0, 1, 2.</dd>
+    <dt>Rời rạc hóa</dt><dd>Đổi biến số thành vài nhóm, ví dụ tuổi thành Trẻ, Trung niên, Cao tuổi. Cần cho luật kết hợp và giúp kết quả dễ đọc.</dd>
+    <dt>Lấy logarit</dt><dd>Co phần đuôi dài của những biến như thu nhập, giá nhà.</dd>
+    <dt>Tạo biến mới</dt><dd>Tính BMI từ cân nặng và chiều cao, tính số ngày kể từ lần mua cuối.</dd>
+  </dl>
+</section>
+
+<!-- 3.5 -->
+<section class="part" id="cat-giam">
+  <header><div class="sec">3.5</div><h2>Cắt giảm dữ liệu</h2></header>
+  <h3>Giảm số biến</h3>
+  <p>Khi có quá nhiều biến, khoảng cách kém ý nghĩa, mô hình dễ quá khớp và không vẽ hình được. Có thể chọn bớt biến, hoặc tạo ra ít biến mới thay cho nhiều biến cũ.</p>
+  <dl class="defs">
+    <dt>PCA (phân tích thành phần chính)</dt><dd>Tìm hướng mà dữ liệu trải rộng nhất, rồi hướng tiếp theo vuông góc với hướng trước. Giữ vài hướng đầu là giữ phần lớn phương sai.</dd>
+    <dt>Phân tích nhân tố (Factor Analysis)</dt><dd>Giả định các biến đo được sinh ra từ vài nhân tố ẩn cộng với sai số riêng. Hay gặp khi xử lý bảng hỏi.</dd>
+    <dt>LLE (Locally Linear Embedding)</dt><dd>Giữ quan hệ giữa mỗi điểm và các láng giềng gần, hợp với dữ liệu nằm trên một mặt cong.</dd>
+  </dl>
+  <p>PCA chọn trục như thế nào? Bạn thử tự tìm bằng mắt: chiếu các điểm xuống trục và xoay đến khi bóng của chúng trải rộng nhất.</p>
+  <div class="lab" data-act="pca"><header><h3>Trò chơi 3. Xoay trục tìm phương sai</h3><span class="pts"></span></header><div class="in" id="g-pca"></div></div>
+  <div class="code"><pre>from sklearn.datasets import load_wine
+from sklearn.decomposition import PCA
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+X, y = load_wine(return_X_y=True)
+print("Dữ liệu gốc:", X.shape)
+
+tho = PCA().fit(X)
+print("Không chuẩn hóa, PC1 giữ", round(tho.explained_variance_ratio_[0], 4))
+
+pca = PCA().fit(StandardScaler().fit_transform(X))
+print("Có chuẩn hóa, cộng dồn  ", pca.explained_variance_ratio_.cumsum().round(2))
+
+giam = make_pipeline(StandardScaler(), PCA(n_components=0.90))
+print("Giữ 90% phương sai:", giam.fit_transform(X).shape)</pre></div>
+  <p>Bộ dữ liệu rượu vang có 13 biến đo bằng nhiều đơn vị. Không chuẩn hóa, thành phần đầu giữ tới 99,81% phương sai, nghe rất tốt nhưng thật ra nó chỉ chép lại biến proline, biến có con số lớn nhất. Chuẩn hóa rồi, thành phần đầu giữ 36%, và cần 8 thành phần để giữ từ 90% trở lên.</p>
+  <h3>Giảm số dòng</h3>
+  <p>Khi dữ liệu quá lớn, có thể làm việc trên một mẫu. Lấy mẫu ngẫu nhiên đơn giản nhất. Lấy mẫu phân tầng giữ đúng tỉ lệ của từng nhóm, cần khi có nhóm rất nhỏ. Lấy mẫu theo cụm thì chọn vài cụm rồi dùng toàn bộ dòng trong đó, ví dụ chọn vài cửa hàng. Cũng có thể gộp lại, như thay số liệu từng giờ bằng tổng theo ngày.</p>
+  <h3>Thứ tự làm và rò rỉ dữ liệu</h3>
+  <p>Trung bình, trung vị, min, max, trục PCA đều là con số học từ dữ liệu. Nếu tính chúng trên toàn bộ bảng rồi mới chia tập kiểm tra thì tập kiểm tra đã góp phần vào mô hình, và điểm đánh giá sẽ đẹp hơn thực tế. Lỗi này gọi là rò rỉ dữ liệu (data leakage), được Kaufman và cộng sự (2012) phân tích kỹ. Cách tránh: chia tập trước, sau đó gói mọi bước vào một Pipeline.</p>
+  <div class="code"><pre>import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.impute import SimpleImputer
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/titanic.csv"
+df = pd.read_csv(url)
+so = ["age", "fare", "sibsp", "parch"]
+chu = ["sex", "embarked", "class"]
+print(df[so + chu].isna().sum().loc[lambda s: s &gt; 0])
+
+X_train, X_test, y_train, y_test = train_test_split(
+    df[so + chu], df["survived"], test_size=0.2, stratify=df["survived"], random_state=42)
+
+xu_ly = ColumnTransformer([
+    ("so", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), so),
+    ("chu", make_pipeline(SimpleImputer(strategy="most_frequent"),
+                          OneHotEncoder(handle_unknown="ignore")), chu)])
+mo_hinh = make_pipeline(xu_ly, LogisticRegression(max_iter=1000))
+mo_hinh.fit(X_train, y_train)          # trung vị, trung bình... chỉ học từ X_train
+
+print("Số cột sau xử lý:", mo_hinh[0].transform(X_test).shape[1])
+print("Độ chính xác trên tập kiểm tra:", round(mo_hinh.score(X_test, y_test), 3))</pre></div>
+  <p>Dữ liệu là danh sách hành khách tàu Titanic, 177 người không rõ tuổi. Pipeline điền tuổi bằng trung vị, chuẩn hóa các biến số, đổi biến chữ thành one-hot, tất cả chỉ học từ 712 dòng huấn luyện, rồi áp dụng y hệt cho 179 dòng kiểm tra. Mô hình đoán đúng khoảng 80%.</p>
+  <div class="lab" data-act="xuly"><header><h3>Trò chơi 4. Nên xử lý thế nào?</h3><span class="pts"></span></header><div class="in" id="g-xuly"></div></div>
+  <h3>Việc cần làm trước buổi sau</h3>
+  <p>Đọc và chạy mục "Prepare the Data for Machine Learning Algorithms" trong <a href="https://github.com/ageron/handson-ml2/blob/master/02_end_to_end_machine_learning_project.ipynb">notebook chương 2 của Géron</a>. Vừa đọc vừa ghi lại: tác giả điền ô thiếu bằng gì, mã hóa cột chữ ra sao, chuẩn hóa ở bước nào.</p>
+</section>
+
+<!-- Ôn tập -->
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Khai phá dữ liệu, chương Tiền xử lý dữ liệu.</li>
+    <li>Han, J., Pei, J., Tong, H. (2022). Data Mining: Concepts and Techniques. Morgan Kaufmann.</li>
+    <li>Rubin, D. B. (1976). Inference and missing data. Biometrika, 63(3), 581–592. <a href="https://doi.org/10.1093/biomet/63.3.581">doi:10.1093/biomet/63.3.581</a></li>
+    <li>Troyanskaya, O. và cộng sự (2001). Missing value estimation methods for DNA microarrays. Bioinformatics, 17(6), 520–525. <a href="https://doi.org/10.1093/bioinformatics/17.6.520">doi:10.1093/bioinformatics/17.6.520</a></li>
+    <li>Kaufman, S., Rosset, S., Perlich, C., Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. ACM Transactions on Knowledge Discovery from Data, 6(4). <a href="https://doi.org/10.1145/2382577.2382579">doi:10.1145/2382577.2382579</a></li>
+    <li>Jolliffe, I. T., Cadima, J. (2016). Principal component analysis: a review and recent developments. Philosophical Transactions of the Royal Society A, 374. <a href="https://doi.org/10.1098/rsta.2015.0202">doi:10.1098/rsta.2015.0202</a></li>
+    <li>Géron, A. (2022). Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow. O'Reilly Media.</li>
+    <li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/preprocessing.html">Preprocessing data</a>.</li>
+  </ul>
+</div></footer>
+<script src="../assets/cluster.js"></script><script src="../assets/supervised.js"></script><script src="../assets/config.js"></script><script src="../assets/store.js"></script><script src="../assets/ui.js"></script><script src="nganhang.js"></script><script src="chuong3.js"></script>
+</body>
+</html>
