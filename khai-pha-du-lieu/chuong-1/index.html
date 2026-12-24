@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 1: Giới thiệu về khai phá dữ liệu</title>
+<meta name="description" content="Khái niệm khai phá dữ liệu, quy trình khám phá tri thức, ứng dụng, các kiểu học máy và nguồn dữ liệu miễn phí, qua mô phỏng và trò chơi. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Khai phá dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#khai-niem">1.1 Khái niệm</a><a href="#kdd" title="Một bước trong khám phá tri thức">1.2 KDD</a><a href="#nganh" title="Các ngành liên quan">1.3</a><a href="#ung-dung" title="Ứng dụng">1.4</a><a href="#phan-loai" title="Phân loại học máy">1.5 Kiểu học</a><a href="#nguon-du-lieu" title="Các nguồn dữ liệu miễn phí">1.6 Dữ liệu</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 1"><p class="num">kivegun.github.io/khai-pha-du-lieu/chuong-1</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Từ dữ liệu thô đến điều chưa ai biết</h1>
+    <p>Hình bên bắt đầu với vài điểm rời rạc. Càng thêm điểm, đường cong ẩn phía sau càng hiện rõ. Khai phá dữ liệu làm đúng việc đó: tìm quy luật mà không cột nào trong bảng ghi sẵn. Chương này trả lời khai phá dữ liệu là gì, nằm ở đâu trong một dự án, máy học theo những kiểu nào và lấy dữ liệu ở đâu để bắt đầu.</p>
+    <p class="who">Chương 1, học phần Khai phá dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <canvas id="hero" aria-label="Các điểm dữ liệu xuất hiện dần và đường xu hướng hiện rõ dần"></canvas>
+</div></header>
+
+<main class="wrap">
+
+<!-- 1.1 -->
+<section class="part" id="khai-niem">
+  <header><div class="sec">1.1</div><h2>Khái niệm khai phá dữ liệu</h2></header>
+  <p>Khai phá là làm cho thứ đang còn tiềm ẩn trở thành dùng được. Khai phá dữ liệu (data mining) là quá trình tự động tìm các mẫu, quy luật hoặc tri thức mới ẩn trong những tập dữ liệu lớn.</p>
+  <p>Điểm mấu chốt là chữ "ẩn". Hỏi "tháng 11 bán được bao nhiêu" thì câu trả lời đã nằm sẵn trong bảng, chỉ cần cộng. Hỏi "khách nào sắp bỏ mình đi" thì không cột nào ghi sẵn đáp án, phải tìm quy luật từ những khách đã rời đi trước đó.</p>
+  <div class="lab" data-act="loai"><header><h3>Trò chơi 1. Khai phá hay tra cứu?</h3><span class="pts"></span></header><div class="in" id="g-loai"></div></div>
+  <h3>Học máy</h3>
+  <p>Phần lớn công cụ của khai phá dữ liệu đến từ học máy (machine learning). Câu mô tả quen thuộc nhất, thường được dẫn là của Arthur Samuel (1959), nói rằng học máy là lĩnh vực giúp máy tính có khả năng học mà không cần lập trình tường minh cho từng trường hợp. Samuel khi ấy viết chương trình chơi cờ đam, và chương trình chơi hay hơn sau nhiều ván.</p>
+  <p>Tom Mitchell (1997) đưa ra định nghĩa dễ kiểm tra hơn: một chương trình được gọi là học từ kinh nghiệm E đối với nhiệm vụ T và phép đo hiệu năng P, nếu hiệu năng của nó trên T, đo bằng P, tăng lên theo kinh nghiệm E.</p>
+  <dl class="defs">
+    <dt>Nhiệm vụ T (task)</dt><dd>Việc hệ thống phải làm với một điểm dữ liệu, ví dụ gán nhãn cho một bức thư. Mỗi điểm dữ liệu được mô tả bằng các đặc trưng (feature).</dd>
+    <dt>Phép đo P (performance)</dt><dd>Con số cho biết làm tốt đến đâu, ví dụ tỉ lệ thư gán đúng. Phải đo trên tập kiểm tra, là phần dữ liệu mô hình chưa thấy.</dd>
+    <dt>Kinh nghiệm E (experience)</dt><dd>Dữ liệu dùng để học, tức tập huấn luyện. Dữ liệu kém thì mô hình kém theo.</dd>
+  </dl>
+  <div class="lab" data-act="tpe"><header><h3>Trò chơi 2. Tìm T, P, E</h3><span class="pts"></span></header><div class="in" id="g-tpe"></div></div>
+</section>
+
+<!-- 1.2 -->
+<section class="part" id="kdd">
+  <header><div class="sec">1.2</div><h2>Một bước trong khám phá tri thức</h2></header>
+  <p>Khai phá dữ liệu hiếm khi đứng một mình. Nó là một bước trong quá trình khám phá tri thức từ dữ liệu (Knowledge Discovery in Databases, KDD), được Fayyad và cộng sự (1996) mô tả là quá trình nhận ra các mẫu hợp lệ, mới, có thể hữu ích và cuối cùng là hiểu được.</p>
+  <ol class="flow">
+    <li><b>Làm sạch</b>Bỏ dữ liệu nhiễu, trùng, sai; xử lý ô thiếu</li>
+    <li><b>Tích hợp</b>Ghép nhiều nguồn thành một</li>
+    <li><b>Biến đổi</b>Tổng hợp, chuẩn hóa, đổi sang dạng thuật toán đọc được</li>
+    <li><b>Lựa chọn</b>Lấy phần dữ liệu liên quan đến câu hỏi</li>
+    <li class="on"><b>Khai phá</b>Áp dụng thuật toán để rút ra mẫu hoặc mô hình</li>
+    <li><b>Đánh giá mẫu</b>Giữ lại mẫu thật sự đáng tin và có ích</li>
+    <li><b>Biểu diễn tri thức</b>Trình bày kết quả cho người dùng</li>
+  </ol>
+  <p>Bốn bước đầu gọi chung là chuẩn bị dữ liệu, học ở chương 3. Thứ tự này không cứng: có sách đặt lựa chọn trước biến đổi, và khi đánh giá thấy kết quả kém, người làm quay lại các bước trước.</p>
+  <div class="lab" data-act="buoc"><header><h3>Trò chơi 3. Đang ở bước nào?</h3><span class="pts"></span></header><div class="in" id="g-buoc"></div></div>
+  <h3>Viết luật bằng tay hay để máy học</h3>
+  <p>Theo cách truyền thống, người lập trình nghĩ ra luật rồi viết vào chương trình. Theo cách học máy, ta đưa cho máy các ví dụ đã có đáp án và để máy tự rút ra luật. Thử cả hai cách với bài toán lọc tin nhắn rác dưới đây.</p>
+  <div class="lab" id="sp-lab"><header><h3>Phòng thí nghiệm lọc tin nhắn rác</h3></header><div class="in"><p>Tin nào chứa một trong các từ bạn chọn sẽ bị coi là tin rác. Chọn sao cho đoán đúng nhiều nhất.</p><div class="row" id="sp-kw"></div><div class="scroll"><table id="sp-tb"></table></div><div class="say" id="sp-say" aria-live="polite"></div><div class="row"><button class="btn" type="button" id="sp-more" aria-pressed="false">Cho máy học thêm 8 tin viết kiểu mới</button></div></div></div>
+  <p>Tin nhắn trong mô phỏng do giảng viên soạn, máy dùng phương pháp Naive Bayes đếm từ. Khi kẻ gửi đổi cách viết, luật tay và mô hình cũ đều hụt. Khác nhau ở cách sửa: với luật tay, người phải ngồi nghĩ luật mới; với học máy, chỉ cần thêm tin mới đã gán nhãn rồi cho học lại.</p>
+</section>
+
+<!-- 1.3 -->
+<section class="part" id="nganh">
+  <header><div class="sec">1.3</div><h2>Khai phá dữ liệu và các ngành liên quan</h2></header>
+  <p>Khai phá dữ liệu nằm ở chỗ giao nhau của nhiều ngành. Mỗi ngành góp một phần:</p>
+  <div class="scroll"><table>
+    <tr><th>Ngành</th><th>Đóng góp</th><th>Ví dụ trong học phần này</th></tr>
+    <tr><td>Thống kê</td><td>Ước lượng, kiểm định, đo độ bất định</td><td>Trung bình, độ lệch chuẩn, tương quan</td></tr>
+    <tr><td>Học máy</td><td>Thuật toán học từ dữ liệu</td><td>Hồi quy, KNN, SVM, K-means</td></tr>
+    <tr><td>Cơ sở dữ liệu</td><td>Lưu trữ và truy vấn dữ liệu lớn</td><td>Nối bảng, kho dữ liệu</td></tr>
+    <tr><td>Trực quan hóa</td><td>Nhìn ra xu hướng, trình bày kết quả</td><td>Biểu đồ phân tán, ma trận nhầm lẫn</td></tr>
+    <tr><td>Kiến thức chuyên ngành</td><td>Đặt câu hỏi đúng, hiểu ý nghĩa của mẫu</td><td>Kinh doanh, y tế, giáo dục</td></tr>
+  </table></div>
+  <p>Mấy khái niệm hay bị lẫn với nhau xếp như sau. Trí tuệ nhân tạo là phạm vi rộng nhất, gồm mọi cách làm cho máy thực hiện việc cần đến trí tuệ. Học máy là một phần của trí tuệ nhân tạo, ở đó máy học từ dữ liệu. Học sâu là một phần của học máy, dùng mạng nơ-ron nhiều lớp. Khai phá dữ liệu mượn công cụ của học máy và thống kê để trả lời câu hỏi về dữ liệu, còn khoa học dữ liệu bao quát cả thu thập, phân tích lẫn hỗ trợ ra quyết định.</p>
+  <p>Một hệ thống dùng luật "sốt trên 39 độ thì cảnh báo" có thể gọi là hệ thống dựa trên luật, nhưng không phải học máy, vì con số 39 do người đặt ra.</p>
+</section>
+
+<!-- 1.4 -->
+<section class="part" id="ung-dung">
+  <header><div class="sec">1.4</div><h2>Ứng dụng của khai phá dữ liệu</h2></header>
+  <div class="scroll"><table>
+    <tr><th>Lĩnh vực</th><th>Câu hỏi thường gặp</th><th>Dữ liệu dùng để trả lời</th></tr>
+    <tr><td>Bán lẻ</td><td>Những món nào hay được mua cùng nhau?</td><td>Hóa đơn bán hàng</td></tr>
+    <tr><td>Ngân hàng, tài chính</td><td>Giao dịch nào có dấu hiệu gian lận?</td><td>Lịch sử giao dịch của từng thẻ</td></tr>
+    <tr><td>Y tế</td><td>Ảnh chụp này có tổn thương hay không?</td><td>Ảnh đã có kết luận của bác sĩ</td></tr>
+    <tr><td>Giáo dục</td><td>Sinh viên nào cần được hỗ trợ sớm?</td><td>Điểm, chuyên cần, hoạt động trên lớp học số</td></tr>
+    <tr><td>Du lịch</td><td>Tuần sau có bao nhiêu khách?</td><td>Lượt khách nhiều năm, lịch lễ hội, thời tiết</td></tr>
+    <tr><td>Hình ảnh và video</td><td>Có bao nhiêu xe qua cầu trong một giờ?</td><td>Camera giao thông</td></tr>
+    <tr><td>Ngôn ngữ</td><td>Khách đang khen hay chê?</td><td>Bình luận, tin nhắn hỗ trợ</td></tr>
+    <tr><td>Giao thông</td><td>Xe nên rẽ, phanh hay đi tiếp?</td><td>Camera, ra-đa và lệnh lái của tài xế</td></tr>
+  </table></div>
+  <p>Mô hình trong các ví dụ này đưa ra gợi ý, người dùng vẫn là bên quyết định. Với chẩn đoán bệnh hay xét duyệt khoản vay, một lần đoán sai ảnh hưởng trực tiếp đến một con người, nên phải có người xem lại. Dữ liệu cá nhân cũng cần được thu thập và sử dụng theo đúng quy định của pháp luật.</p>
+</section>
+
+<!-- 1.5 -->
+<section class="part" id="phan-loai">
+  <header><div class="sec">1.5</div><h2>Phân loại học máy</h2></header>
+  <p>Có ba kiểu học chính, khác nhau ở thứ mà máy nhận được để học.</p>
+  <div class="scroll"><table>
+    <tr><th>Kiểu</th><th>Máy nhận được gì</th><th>Bài toán tiêu biểu</th><th>Học ở đâu</th></tr>
+    <tr><td>Có giám sát (supervised)</td><td>Đầu vào x kèm nhãn y</td><td>Phân loại, hồi quy</td><td><a href="../chuong-4/">Chương 4</a></td></tr>
+    <tr><td>Không giám sát (unsupervised)</td><td>Chỉ có đầu vào x</td><td>Phân cụm, luật kết hợp, giảm chiều</td><td><a href="../chuong-5/">Chương 5</a></td></tr>
+    <tr><td>Củng cố (reinforcement)</td><td>Thưởng, phạt sau mỗi hành động</td><td>Chơi cờ, điều khiển robot</td><td>Ngay bên dưới</td></tr>
+  </table></div>
+  <p>Học có giám sát cần dữ liệu đã gán nhãn. Trong thực tế, gán nhãn cho tốt thường tốn công hơn cả việc chọn thuật toán. Học không giám sát bỏ qua được khâu này, đổi lại không có đáp án để biết kết quả đúng hay sai. Nó dựa vào mức giống nhau giữa các mẫu (phân cụm), tần suất xuất hiện cùng nhau (luật kết hợp), hoặc phép biến đổi ma trận (PCA, SVD).</p>
+  <div class="lab" data-act="kieu"><header><h3>Trò chơi 4. Máy học theo kiểu nào?</h3><span class="pts"></span></header><div class="in" id="g-kieu"></div></div>
+  <h3>Học củng cố</h3>
+  <p>Trong học củng cố, một tác tử (agent) hành động trong một môi trường và nhận phần thưởng hoặc hình phạt. Không ai chỉ cho nó hành động nào đúng. Mục tiêu là học cách chọn hành động để tổng phần thưởng về lâu dài lớn nhất.</p>
+  <p>Tác tử màu xanh dưới đây phải tìm đường tới ô đích. Mỗi bước mất 1 điểm, rơi hố mất 20, tới đích được 20. Nó bắt đầu mà không biết bản đồ.</p>
+  <div class="lab" id="rl-lab"><header><h3>Phòng thí nghiệm học củng cố</h3></header><div class="in two"><div><canvas class="plot" id="rl-cv" aria-label="Bản đồ ô vuông có tường, hố và đích"></canvas><div class="key"><span>Ô sẫm: tường</span><span>Mũi tên: hành động đang được đánh giá cao nhất</span><span>Nền lục: ô có giá trị dương</span></div></div><div><div class="row"><button class="btn main" id="rl-one" type="button">Chạy 1 lượt</button><button class="btn" id="rl-many" type="button">Học nhanh 50 lượt</button><button class="btn" id="rl-test" type="button">Đi theo mũi tên</button><button class="btn" id="rl-reset" type="button">Xóa trí nhớ</button></div><label class="f" for="rl-e">Tỉ lệ thử hành động bất kỳ <output id="rl-eo"></output></label><input type="range" id="rl-e" min="0" max="1" step="0.05" value="0.2"><div class="stats"><span>Số lượt đã học <b id="rl-n"></b></span><span>Tới đích, 20 lượt gần nhất <b id="rl-w"></b></span></div><div class="say" id="rl-say" aria-live="polite"></div><canvas class="plot" id="rl-ch" aria-label="Số bước mỗi lượt theo số lượt học"></canvas></div></div></div>
+  <p>Chạy vài lượt đầu, tác tử đi lang thang. Học khoảng 100 lượt rồi bấm "Đi theo mũi tên" để xem nó đã nhớ được gì. Mô phỏng dùng thuật toán Q-learning.</p>
+  <p>Thanh trượt cho thấy một khó khăn riêng của học củng cố. Tác tử phải chọn giữa khai thác điều đã biết và thăm dò điều chưa biết. Bạn thử tự giải bài toán đó trong trò chơi sau.</p>
+  <div class="lab" data-act="bunbo"><header><h3>Trò chơi 5. Ba quán bún bò</h3><span class="pts"></span></header><div class="in" id="g-bunbo"></div></div>
+</section>
+
+<!-- 1.6 -->
+<section class="part" id="nguon-du-lieu">
+  <header><div class="sec">1.6</div><h2>Các nguồn dữ liệu miễn phí</h2></header>
+  <p>Muốn làm bài tập lớn thì cần dữ liệu. Các nguồn sau cho dùng miễn phí:</p>
+  <div class="scroll"><table>
+    <tr><th>Nguồn</th><th>Có gì</th></tr>
+    <tr><td><a href="https://archive.ics.uci.edu/">UCI Machine Learning Repository</a></td><td>690 bộ dữ liệu đã dùng nhiều trong nghiên cứu, có mô tả rõ ràng, hợp cho người mới</td></tr>
+    <tr><td><a href="https://www.kaggle.com/datasets">Kaggle Datasets</a></td><td>Rất nhiều bộ dữ liệu, kèm mã nguồn của người khác và các cuộc thi. Cần tài khoản để tải</td></tr>
+    <tr><td><a href="https://registry.opendata.aws/">Registry of Open Data on AWS</a></td><td>Dữ liệu lớn về vệ tinh, gen, khí hậu</td></tr>
+    <tr><td><a href="https://data.gov/">data.gov</a></td><td>Cổng dữ liệu mở của chính phủ Mỹ, khoảng 525.000 bộ</td></tr>
+    <tr><td><a href="https://dataportals.org/">Data Portals</a></td><td>Danh mục khoảng 700 cổng dữ liệu mở trên thế giới</td></tr>
+    <tr><td><a href="https://data.nasdaq.com/">Nasdaq Data Link</a></td><td>Dữ liệu tài chính, trước năm 2021 tên là Quandl. Chỉ một phần miễn phí</td></tr>
+    <tr><td><a href="https://datasetsearch.research.google.com/">Google Dataset Search</a></td><td>Công cụ tìm bộ dữ liệu do nhiều nơi công bố</td></tr>
+    <tr><td><a href="https://en.wikipedia.org/wiki/List_of_datasets_for_machine-learning_research">Danh sách trên Wikipedia</a></td><td>Các bộ dữ liệu cho nghiên cứu học máy, xếp theo loại</td></tr>
+  </table></div>
+  <p>Các con số trong bảng xem ngày 24/12/2026. Trước khi dùng một bộ dữ liệu, hãy đọc ba thứ: dữ liệu do ai thu thập và thu thập thế nào, mỗi cột nghĩa là gì và đơn vị ra sao, giấy phép có cho dùng vào việc của bạn hay không.</p>
+  <h3>Mở dữ liệu ra xem lần đầu</h3>
+  <p>Đoạn code sau dùng bộ dữ liệu hoa iris có sẵn trong scikit-learn. Năm câu lệnh này nên chạy với mọi bộ dữ liệu mới. Chưa cài Python thì xem chương 2.</p>
+  <div class="code"><pre>from sklearn.datasets import load_iris
+
+df = load_iris(as_frame=True).frame       # với tệp riêng: df = pd.read_csv("ten_tep.csv")
+
+print(df.shape)                           # số dòng, số cột
+print(df.head(3))                         # nhìn vài dòng đầu
+print(df.isna().sum().sum())              # số ô bị thiếu
+print(df["target"].value_counts())        # mỗi lớp có bao nhiêu mẫu
+print(df.duplicated().sum())              # số dòng trùng</pre></div>
+  <p>Kết quả: 150 dòng, 5 cột, không ô nào thiếu, mỗi lớp có 50 mẫu, và có 1 dòng trùng. Một bộ dữ liệu nổi tiếng như iris cũng có dòng trùng, nên đừng bỏ qua bước kiểm tra.</p>
+</section>
+
+<!-- Ôn tập -->
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Khai phá dữ liệu, chương Giới thiệu về khai phá dữ liệu.</li>
+    <li>Han, J., Pei, J., Tong, H. (2022). Data Mining: Concepts and Techniques. Morgan Kaufmann.</li>
+    <li>Fayyad, U., Piatetsky-Shapiro, G., Smyth, P. (1996). From data mining to knowledge discovery in databases. AI Magazine, 17(3). <a href="https://doi.org/10.1609/aimag.v17i3.1230">doi:10.1609/aimag.v17i3.1230</a></li>
+    <li>Samuel, A. L. (1959). Some studies in machine learning using the game of checkers. IBM Journal of Research and Development. <a href="https://doi.org/10.1147/rd.33.0210">doi:10.1147/rd.33.0210</a></li>
+    <li>Mitchell, T. M. (1997). Machine Learning. McGraw-Hill.</li>
+    <li>Sutton, R. S., Barto, A. G. (2018). Reinforcement Learning: An Introduction. MIT Press.</li>
+    <li>Géron, A. (2022). Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow. O'Reilly Media.</li>
+  </ul>
+</div></footer>
+<script src="../assets/cluster.js"></script><script src="../assets/config.js"></script><script src="../assets/store.js"></script><script src="../assets/ui.js"></script><script src="nganhang.js"></script><script src="chuong1.js"></script>
+</body>
+</html>

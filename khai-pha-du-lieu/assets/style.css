@@ -121,6 +121,18 @@ td input[type=number]{width:6.2rem}
 footer.end{margin-top:3rem;padding:2rem 0 3rem;border-top:1px solid var(--line);font-size:.92rem;color:var(--ink-2)}
 footer.end li{overflow-wrap:anywhere}
 
+.stalls{display:grid;grid-template-columns:repeat(auto-fit,minmax(10rem,1fr));gap:1rem;margin:1rem 0}
+.stalls .btn{width:100%}
+.stalls p{margin:.4rem 0}
+.dots{display:flex;flex-wrap:wrap;gap:4px;min-height:14px}
+.dots i{width:14px;height:14px;border-radius:50%;background:var(--ok)}
+.dots i.w{background:none;border:2px solid var(--no)}
+.flow{list-style:none;padding:0;max-width:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5rem,1fr));gap:.6rem;counter-reset:b}
+.flow li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem;margin:0;font-size:.92rem;line-height:1.5;counter-increment:b}
+.flow li.on{border:2px solid var(--c0)}
+.flow b{display:block;font-weight:600;font-size:1rem}
+.flow b::before{content:counter(b) ". ";font-family:var(--mono);color:var(--c0)}
+
 /* Trang chủ */
 .facts{margin-top:.7rem}
 .facts table{margin:0}
