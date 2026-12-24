@@ -1,0 +1,219 @@
+/* Phần dùng chung cho mọi chương: vẽ dữ liệu, lưu điểm, thẻ câu hỏi. */
+(function () {
+  "use strict";
+  const COLORS = ["#2563c9", "#d9701a", "#178a66", "#b23a8e", "#7a6200", "#5b4bc4", "#0c8599", "#c2255c"];
+  const NEUTRAL = "#64728f";
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
+  const vn = (x, d) => Number(x).toLocaleString("vi-VN", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 });
+
+  /* ---------- Khung vẽ ---------- */
+  class Plot {
+    constructor(canvas, draw, ratio) {
+      this.cv = canvas; this.g = canvas.getContext("2d"); this.fn = draw;
+      this.ratio = ratio || Cluster.H / Cluster.W;
+      new ResizeObserver(() => this.draw()).observe(canvas);
+    }
+    draw() {
+      const w = this.cv.clientWidth;
+      if (!w) return;
+      const h = w * this.ratio, dpr = window.devicePixelRatio || 1;
+      if (this.cv.width !== Math.round(w * dpr)) {
+        this.cv.width = Math.round(w * dpr); this.cv.height = Math.round(h * dpr);
+        this.cv.style.height = h + "px";
+      }
+      this.w = w; this.h = h; this.s = w / Cluster.W;
+      this.g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.g.clearRect(0, 0, w, h);
+      this.r = Math.max(3.6, Math.min(6.5, w / 105));
+      this.fn(this);
+    }
+    pos(e) {
+      const b = this.cv.getBoundingClientRect();
+      return { x: ((e.clientX - b.left) / b.width) * Cluster.W, y: ((e.clientY - b.top) / b.height) * Cluster.H };
+    }
+    dot(p, color, o) {
+      o = o || {}; const g = this.g, r = o.r || this.r;
+      g.beginPath(); g.arc(p.x * this.s, p.y * this.s, r, 0, 7);
+      if (o.hollow) { g.fillStyle = "#fff"; g.fill(); g.lineWidth = 2.2; g.strokeStyle = color; g.stroke(); }
+      else { g.fillStyle = color; g.fill(); g.lineWidth = 1; g.strokeStyle = "#fff"; g.stroke(); }
+    }
+    cross(p, color) {
+      const g = this.g, r = this.r * 0.85, x = p.x * this.s, y = p.y * this.s;
+      g.strokeStyle = color || NEUTRAL; g.lineWidth = 2.2; g.beginPath();
+      g.moveTo(x - r, y - r); g.lineTo(x + r, y + r); g.moveTo(x + r, y - r); g.lineTo(x - r, y + r); g.stroke();
+    }
+    centroid(p, color, label) {
+      const g = this.g, r = this.r * 2.1, x = p.x * this.s, y = p.y * this.s;
+      g.beginPath(); g.moveTo(x, y - r); g.lineTo(x + r, y); g.lineTo(x, y + r); g.lineTo(x - r, y); g.closePath();
+      g.fillStyle = color; g.fill(); g.lineWidth = 3; g.strokeStyle = "#16233f"; g.stroke();
+      if (label != null) {
+        g.fillStyle = "#fff"; g.font = `600 ${r}px "Be Vietnam Pro",sans-serif`;
+        g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, x, y + 1);
+      }
+    }
+    ring(p, rad, color, fill, dash) {
+      const g = this.g;
+      g.save(); g.beginPath(); g.arc(p.x * this.s, p.y * this.s, rad * this.s, 0, 7);
+      if (fill) { g.globalAlpha = 0.12; g.fillStyle = color; g.fill(); g.globalAlpha = 1; }
+      g.setLineDash(dash || []); g.lineWidth = 1.8; g.strokeStyle = color; g.stroke(); g.restore();
+    }
+    line(a, b, color, width) {
+      const g = this.g; g.beginPath(); g.moveTo(a.x * this.s, a.y * this.s); g.lineTo(b.x * this.s, b.y * this.s);
+      g.strokeStyle = color; g.lineWidth = width || 1; g.stroke();
+    }
+    /* Tô nền theo tâm gần nhất */
+    regions(cents) {
+      const n = 120, m = Math.round(n * this.ratio), o = this.off || (this.off = document.createElement("canvas"));
+      o.width = n; o.height = m;
+      const g = o.getContext("2d");
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) {
+        const k = Cluster.nearest({ x: ((i + 0.5) / n) * Cluster.W, y: ((j + 0.5) / m) * Cluster.H }, cents);
+        g.fillStyle = COLORS[k % 8]; g.fillRect(i, j, 1, 1);
+      }
+      this.g.save(); this.g.globalAlpha = 0.1; this.g.imageSmoothingEnabled = false;
+      this.g.drawImage(o, 0, 0, this.w, this.h); this.g.restore();
+    }
+    dbscan(pts, r) {
+      pts.forEach((p, i) => {
+        const l = r.labels[i];
+        if (l < 0) this.cross(p); else this.dot(p, COLORS[l % 8], { hollow: r.type[i] === "border" });
+      });
+    }
+  }
+
+  /* Biểu đồ đường nhỏ: ys là mảng số, có nhãn trục và giá trị */
+  function lineChart(canvas, get) {
+    const p = new Plot(canvas, () => {
+      const { ys, xs, xlab, ylab, mark, hline, dots, color } = get();
+      const g = p.g, L = 46, R = 14, T = 24, B = 44, w = p.w - L - R, h = p.h - T - B;
+      const fs = Math.min(13, Math.max(11, p.w / 32));
+      g.font = `400 ${fs}px "Be Vietnam Pro",sans-serif`; g.fillStyle = "#4a5875"; g.textBaseline = "alphabetic";
+      g.textAlign = "left"; g.fillText(ylab, 8, 15);
+      g.textAlign = "right"; g.fillText(xlab, p.w - R, p.h - 6);
+      if (!ys.length) return;
+      const max = Math.max(...ys) * 1.05 || 1, n = Math.max(ys.length - 1, 1);
+      const X = (i) => L + (w * i) / n, Y = (v) => T + h - (h * v) / max;
+      g.strokeStyle = "#d3dbe8"; g.lineWidth = 1;
+      const raw = max / 3, mag = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].map((k) => k * mag).find((v) => v >= raw);
+      for (let v = 0; v <= max; v += step) {
+        g.beginPath(); g.moveTo(L, Y(v)); g.lineTo(p.w - R, Y(v)); g.stroke();
+        g.textAlign = "right"; g.fillText(v >= 10000 ? vn(v / 1000) + "k" : vn(v, v % 1 ? 1 : 0), L - 6, Y(v) + 4);
+      }
+      if (hline != null && hline <= max) {
+        g.save(); g.strokeStyle = "#d9701a"; g.lineWidth = 2; g.setLineDash([6, 4]);
+        g.beginPath(); g.moveTo(L, Y(hline)); g.lineTo(p.w - R, Y(hline)); g.stroke(); g.restore();
+      }
+      g.strokeStyle = color || COLORS[0]; g.lineWidth = 2.4; g.beginPath();
+      ys.forEach((v, i) => (i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v)))); g.stroke();
+      if (dots) ys.forEach((v, i) => {
+        g.beginPath(); g.arc(X(i), Y(v), i === mark ? 6.5 : 3.6, 0, 7);
+        g.fillStyle = i === mark ? COLORS[1] : COLORS[0]; g.fill();
+      });
+      g.fillStyle = "#4a5875"; g.textAlign = "center";
+      const every = Math.ceil(ys.length / 10);
+      if (xs) xs.forEach((v, i) => { if (i % every === 0) g.fillText(v, X(i), T + h + 16); });
+    }, 0.6);
+    return p;
+  }
+
+  /* ---------- Điểm ---------- */
+  const Score = {
+    key: "kpdl", acts: [], data: {},
+    init(key, acts) {
+      this.key = key; this.acts = acts;
+      try { this.data = JSON.parse(localStorage.getItem(key)) || {}; } catch (e) { this.data = {}; }
+      this.paint();
+    },
+    set(id, v) {
+      v = Math.round(v * 10) / 10;
+      if (!(this.data[id] >= v)) this.data[id] = v;
+      this.save();
+    },
+    save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) {} this.paint(); },
+    paint() {
+      this.acts.forEach((a) => {
+        const el = $(`[data-pts="${a.id}"]`);
+        if (el) el.textContent = this.data[a.id] == null ? "Chưa làm" : `Điểm cao nhất ${vn(this.data[a.id], 1)}/10`;
+      });
+      document.dispatchEvent(new Event("score"));
+    },
+    total() { return this.acts.reduce((s, a) => s + (this.data[a.id] || 0), 0) / this.acts.length; },
+  };
+
+  function shuffle(a) {
+    a = a.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  /* Bộ câu hỏi từng thẻ. items: {q, a, why, o?}; opts: nhãn chung nếu mọi thẻ cùng lựa chọn */
+  function deck(el, id, items, opts, hooks) {
+    hooks = hooks || {};
+    let order, at, hits, marks;
+    const start = () => { order = hooks.keep ? items.slice() : shuffle(items); at = 0; hits = 0; marks = []; show(); };
+    const track = () => `<div class="track" aria-hidden="true">${order.map((_, i) => `<i class="${marks[i] || (i === at ? "c" : "")}"></i>`).join("")}</div>`;
+    function show() {
+      const it = order[at], os = opts || shuffle(it.o);
+      el.innerHTML = `${track()}<p class="num">Câu ${at + 1}/${order.length}</p><p class="card-q">${it.q}</p>
+        <div class="opts ${opts ? "inline" : ""}">${os.map(() => `<button class="btn" type="button"></button>`).join("")}</div>
+        <div class="say" aria-live="polite" hidden></div><div class="row"><button class="btn main next" type="button" hidden></button></div>`;
+      const bs = $$(".opts .btn", el);
+      bs.forEach((b, i) => { b.innerHTML = os[i]; b.onclick = () => pick(b, os[i]); });
+      if (hooks.show) hooks.show(it);
+    }
+    function pick(btn, val) {
+      const it = order[at], ok = val === it.a;
+      hits += ok; marks[at] = ok ? "r" : "w";
+      $$(".opts .btn", el).forEach((b) => { b.disabled = true; if (b.innerHTML === it.a || b === btn && ok) b.classList.add("right"); });
+      if (!ok) btn.classList.add("wrong");
+      const s = $(".say", el); s.hidden = false; s.className = "say " + (ok ? "ok" : "no");
+      s.innerHTML = `<p>${ok ? "Đúng." : `Chưa đúng. Đáp án: ${it.a}.`} ${it.why}</p>`;
+      $(".track", el).outerHTML = track();
+      const n = $(".next", el); n.hidden = false; n.textContent = at + 1 < order.length ? "Câu tiếp" : "Xem kết quả";
+      n.onclick = () => { if (++at < order.length) show(); else end(); };
+      n.focus({ preventScroll: true });
+      if (hooks.pick) hooks.pick(it, ok);
+    }
+    function end() {
+      const sc = (hits / order.length) * 10; Score.set(id, sc); at = order.length;
+      el.innerHTML = `${track()}<p class="card-q">Bạn đúng ${hits}/${order.length} câu, đạt ${vn(sc, 1)}/10 điểm.</p>
+        <button class="btn" type="button">Làm lại</button>`;
+      $(".btn", el).onclick = start;
+      if (hooks.end) hooks.end();
+    }
+    start();
+  }
+
+  /* Chọn một trong nhóm nút */
+  function toggles(el, cb) {
+    const bs = $$("[data-v]", el);
+    bs.forEach((b) => (b.onclick = () => { bs.forEach((x) => x.setAttribute("aria-pressed", x === b)); cb(b.dataset.v); }));
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const big = $("#big");
+    if (big) big.onclick = () => big.setAttribute("aria-pressed", document.documentElement.classList.toggle("big"));
+    const qr = $("#qr"), dlg = $("#qrbox");
+    if (qr && dlg) { qr.onclick = () => dlg.showModal(); dlg.onclick = (e) => { if (e.target === dlg || e.target.matches("button")) dlg.close(); }; }
+    $$(".code").forEach((c) => {
+      const b = document.createElement("button"); b.type = "button"; b.className = "btn"; b.textContent = "Chép mã";
+      b.onclick = async () => {
+        const text = $("pre", c).textContent;
+        try { await navigator.clipboard.writeText(text); b.textContent = "Đã chép"; }
+        catch (e) { getSelection().selectAllChildren($("pre", c)); b.textContent = "Nhấn Ctrl+C"; }
+        setTimeout(() => (b.textContent = "Chép mã"), 1800);
+      };
+      c.append(b);
+    });
+    const links = $$(".bar nav a[href^='#']");
+    if (links.length) {
+      const seen = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.hash === "#" + e.target.id));
+      }), { rootMargin: "-30% 0px -65% 0px" });
+      links.forEach((a) => { const t = $(a.hash); if (t) seen.observe(t); });
+    }
+  });
+
+  window.UI = { $, $$, vn, Plot, lineChart, Score, deck, toggles, shuffle, COLORS, NEUTRAL };
+})();

@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 6: Học không giám sát, K-means và DBSCAN</title>
+<meta name="description" content="Học K-means và DBSCAN qua mô phỏng từng bước và trò chơi. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Khai phá dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#gioi-thieu">6.1 Giới thiệu</a><a href="#ung-dung">6.2 Ứng dụng</a><a href="#kmeans">6.3 K-means</a><a href="#dbscan">6.4 DBSCAN</a><a href="#so-sanh">So sánh</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 6"><p class="num">kivegun.github.io/khai-pha-du-lieu/chuong-6</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Học không giám sát: K-means và DBSCAN</h1>
+    <p>Hình bên là K-means đang chia 110 điểm thành năm cụm, không có ai cho nó biết điểm nào thuộc nhóm nào. Hết chương này, bạn tự chạy được thuật toán bằng tay, đọc được kết quả của nó và biết khi nào nên đổi sang DBSCAN.</p>
+    <p class="who">Chương 6, học phần Khai phá dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <canvas id="hero" aria-label="Minh họa K-means đang chia dữ liệu thành năm cụm"></canvas>
+</div></header>
+
+<main class="wrap">
+
+<!-- 6.1 -->
+<section class="part" id="gioi-thieu">
+  <header><div class="sec">6.1</div><h2>Giới thiệu học không giám sát</h2></header>
+  <p>Ở chương 4, mỗi mẫu dữ liệu đi kèm một nhãn: email này là spam, căn nhà kia giá 3 tỷ. Mô hình học cách đi từ đầu vào x đến nhãn y. Học không giám sát (unsupervised learning) làm việc với dữ liệu chỉ có x. Thuật toán phải tự tìm cấu trúc ẩn, nên kết quả là một mô tả về dữ liệu, không phải một dự đoán có thể chấm đúng sai theo đáp án.</p>
+  <p>Các thuật toán trong nhóm này thường khai thác một trong ba loại thông tin:</p>
+  <div class="scroll"><table>
+    <tr><th>Thông tin</th><th>Câu hỏi đặt ra</th><th>Thuật toán</th></tr>
+    <tr><td>Độ tương tự giữa các mẫu</td><td>Những mẫu nào giống nhau?</td><td>Phân cụm: K-means, DBSCAN</td></tr>
+    <tr><td>Xác suất đồng xuất hiện</td><td>Những món nào hay đi cùng nhau?</td><td>Khai phá luật kết hợp</td></tr>
+    <tr><td>Biến đổi ma trận</td><td>Có thể mô tả dữ liệu bằng ít chiều hơn không?</td><td>PCA, SVD</td></tr>
+  </table></div>
+  <div class="lab"><header><h3>Trò chơi 1. Có nhãn hay không có nhãn?</h3><span class="pts" data-pts="nhan"></span></header><div class="in" id="g-nhan"></div></div>
+</section>
+
+<!-- 6.2 -->
+<section class="part" id="ung-dung">
+  <header><div class="sec">6.2</div><h2>Ứng dụng của học không giám sát</h2></header>
+  <dl class="defs">
+    <dt>Phân cụm (clustering)</dt><dd>Chia khách hàng thành nhóm có hành vi mua giống nhau để tiếp thị, nhóm bệnh nhân theo biểu hiện lâm sàng, gom văn bản theo chủ đề, tách vùng trong ảnh.</dd>
+    <dt>Giảm chiều dữ liệu (dimensionality reduction)</dt><dd>Nén hàng trăm biến còn vài biến để huấn luyện nhanh hơn hoặc vẽ được dữ liệu lên mặt phẳng.</dd>
+    <dt>Phát hiện bất thường (anomaly detection)</dt><dd>Tìm giao dịch ngân hàng khác thường, lưu lượng mạng có dấu hiệu tấn công.</dd>
+    <dt>Học biểu diễn (representation learning)</dt><dd>Tự rút trích đặc trưng từ dữ liệu thô, ví dụ biến mỗi từ thành một vectơ số để dùng cho bước xử lý sau.</dd>
+  </dl>
+  <div class="lab"><header><h3>Trò chơi 2. Bài toán này cần kỹ thuật nào?</h3><span class="pts" data-pts="ungdung"></span></header><div class="in" id="g-ungdung"></div></div>
+</section>
+
+<!-- 6.3 -->
+<section class="part" id="kmeans">
+  <header><div class="sec">6.3</div><h2>Thuật toán K-means</h2></header>
+  <p>MacQueen giới thiệu tên gọi K-means năm 1967. Thuật toán chia dữ liệu thành k cụm không chồng lấn. Mỗi cụm có một tâm (centroid), bằng trung bình cộng của các điểm trong cụm, và mỗi điểm thuộc về cụm có tâm gần nó nhất.</p>
+  <ol>
+    <li>Chọn số cụm k.</li>
+    <li>Khởi tạo: lấy ngẫu nhiên k điểm dữ liệu làm tâm ban đầu.</li>
+    <li>Gán nhãn: đưa mỗi điểm về tâm gần nhất, thường theo khoảng cách Euclid.</li>
+    <li>Cập nhật: dời mỗi tâm về trung bình của các điểm vừa được gán cho nó.</li>
+    <li>Lặp lại bước 3 và 4 đến khi không điểm nào đổi cụm, hoặc đạt số vòng lặp tối đa.</li>
+  </ol>
+  <p>Hai bước 3 và 4 đều làm giảm hoặc giữ nguyên tổng bình phương khoảng cách từ điểm đến tâm cụm của nó, gọi là SSE (scikit-learn gọi là <span class="num">inertia_</span>). Vì vậy thuật toán luôn dừng, nhưng có thể dừng ở một nghiệm chưa tốt.</p>
+  <p class="math">SSE = Σ<sub>j=1..k</sub> Σ<sub>x ∈ C<sub>j</sub></sub> ‖x − μ<sub>j</sub>‖²</p>
+
+  <div class="lab" id="km-lab"><header><h3>Phòng thí nghiệm K-means</h3></header><div class="in two">
+    <div>
+      <canvas class="plot tap" id="km-cv" aria-label="Vùng vẽ dữ liệu K-means"></canvas>
+      <div class="key"><span>Hình tròn: điểm dữ liệu</span><span>Hình thoi: tâm cụm, kéo được</span><span>Màu nền: vùng gần tâm nào nhất</span></div>
+    </div>
+    <div>
+      <div class="row">
+        <button class="btn main" id="km-step" type="button">Khởi tạo tâm</button>
+        <button class="btn" id="km-run" type="button">Chạy đến hết</button>
+        <button class="btn" id="km-reset" type="button">Làm lại</button>
+      </div>
+      <div class="say" id="km-say" aria-live="polite"></div>
+      <div class="stats"><span>Vòng lặp <b id="km-it">0</b></span><span>SSE <b id="km-sse">chưa có</b></span></div>
+      <canvas id="km-chart" aria-label="SSE sau từng bước"></canvas>
+      <label class="f" for="km-data">Dữ liệu</label>
+      <select id="km-data"><option value="blobs">Ba cụm tròn</option><option value="five">Năm cụm tròn</option><option value="moons">Hai vầng trăng</option><option value="rings">Vòng tròn lồng nhau</option><option value="noisy">Hai cụm có điểm ngoại lai</option><option value="uniform">Rải đều, không có cụm</option></select>
+      <label class="f" for="km-k">Số cụm k <output id="km-ko">3</output></label><input type="range" id="km-k" min="1" max="8" value="3">
+      <label class="f" for="km-init">Cách khởi tạo</label>
+      <select id="km-init"><option value="random">Ngẫu nhiên k điểm</option><option value="plus">k-means++</option></select>
+      <div class="row"><button class="btn" id="km-add" type="button" aria-pressed="false">Chạm để thêm điểm</button></div>
+    </div>
+  </div></div>
+
+  <h3>Tính tay một lần</h3>
+  <p>Sáu điểm A(1; 1), B(2; 1), C(1; 3), D(6; 5), E(7; 7), F(8; 6), k = 2. Tâm ban đầu đặt tại A và B. Làm được bài này nghĩa là bạn đã hiểu đủ hai bước gán nhãn và cập nhật.</p>
+  <div class="lab"><header><h3>Bài tập. K-means trên giấy</h3><span class="pts" data-pts="tinhtay"></span></header><div class="in" id="g-tinhtay"></div></div>
+
+  <h3>Chọn k bằng phương pháp khuỷu tay</h3>
+  <p>SSE tốt nhất luôn giảm khi tăng k, và bằng 0 khi mỗi điểm là một cụm. Vì thế không thể chọn k có SSE nhỏ nhất. Phương pháp khuỷu tay (elbow) tìm chỗ đường cong gãy: trước đó thêm một cụm giảm SSE rất nhiều, sau đó giảm không đáng kể.</p>
+  <div class="lab"><header><h3>Tìm khuỷu tay</h3></header><div class="in two">
+    <canvas id="el-chart" class="tap" aria-label="Đường cong SSE theo k"></canvas>
+    <div>
+      <label class="f" for="el-data">Dữ liệu</label>
+      <select id="el-data"><option value="blobs">Ba cụm tròn</option><option value="five">Năm cụm tròn</option><option value="uniform">Rải đều, không có cụm</option></select>
+      <label class="f" for="el-k">Xem kết quả với k <output id="el-ko">2</output></label><input type="range" id="el-k" min="1" max="8" value="2">
+      <canvas class="plot" id="el-cv" aria-label="Kết quả phân cụm với k đã chọn"></canvas>
+      <div class="say" id="el-say" aria-live="polite"></div>
+    </div>
+  </div></div>
+
+  <div class="lab"><header><h3>Trò chơi 3. Đặt tâm cụm bằng mắt</h3><span class="pts" data-pts="dattam"></span></header><div class="in two">
+    <canvas class="plot tap" id="g3-cv" aria-label="Vùng đặt tâm cụm"></canvas>
+    <div><p>Chạm vào hình để đặt tâm, kéo để chỉnh. Điểm tính bằng SSE tốt nhất chia cho SSE của bạn, nên càng sát 100% càng tốt.</p>
+      <div class="say" id="g3-say" aria-live="polite"></div>
+      <div class="row"><button class="btn main" id="g3-go" type="button" disabled>Chấm điểm</button><button class="btn" id="g3-clear" type="button">Xóa tâm</button></div></div>
+  </div></div>
+
+  <h3>Ba điểm yếu cần nhớ</h3>
+  <p>Mỗi nút dưới đây nạp sẵn một tình huống vào phòng thí nghiệm K-means ở trên. Hãy đoán kết quả trước khi bấm chạy.</p>
+  <div class="row"><button class="btn" data-weak="init" type="button">Tâm ban đầu xấu</button><button class="btn" data-weak="outlier" type="button">Có điểm ngoại lai</button><button class="btn" data-weak="shape" type="button">Cụm không tròn</button></div>
+  <div class="lab"><header><h3>Khởi tạo ảnh hưởng đến mức nào?</h3></header><div class="in">
+    <p>Chạy K-means 200 lần trên dữ liệu năm cụm với mỗi cách khởi tạo, rồi đếm số lần dừng ở nghiệm có SSE cao hơn 1,5 lần nghiệm tốt nhất. k-means++ chọn các tâm ban đầu cách xa nhau hơn.</p>
+    <button class="btn main" id="init-go" type="button">Chạy 200 lần mỗi cách</button>
+    <div class="say" id="init-say" aria-live="polite">Chưa chạy.</div>
+  </div></div>
+
+  <h3>K-means trong Python</h3>
+  <div class="code"><pre>import matplotlib.pyplot as plt
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_blobs
+
+# Tạo dữ liệu giả định với 3 cụm
+data, _ = make_blobs(n_samples=300, centers=3, cluster_std=1.0, random_state=42)
+
+# n_init=10: khởi tạo 10 lần, giữ lần có SSE nhỏ nhất
+kmeans = KMeans(n_clusters=3, n_init=10, random_state=42)
+kmeans.fit(data)
+labels = kmeans.labels_
+centers = kmeans.cluster_centers_
+print("SSE:", kmeans.inertia_)
+
+plt.scatter(data[:, 0], data[:, 1], c=labels, cmap="viridis", edgecolors="k")
+plt.scatter(centers[:, 0], centers[:, 1], c="red", marker="X", s=200)
+plt.title("K-Means Clustering")
+plt.xlabel("Feature 1")
+plt.ylabel("Feature 2")
+plt.show()</pre></div>
+  <p>Dán vào <a href="https://colab.research.google.com/#create=true" target="_blank" rel="noopener">một sổ tay Colab mới</a> để chạy, không cần cài đặt. SSE in ra khoảng 566,86. Thử đổi <span class="num">n_clusters</span> thành 2 rồi 4: SSE khoảng 5.763 và 496, vậy khuỷu tay nằm ở k = 3.</p>
+</section>
+
+<!-- 6.4 -->
+<section class="part" id="dbscan">
+  <header><div class="sec">6.4</div><h2>Thuật toán DBSCAN</h2></header>
+  <p>K-means bắt mọi điểm phải thuộc một cụm, kể cả điểm nhiễu, và các điểm nhiễu đó kéo lệch tâm. DBSCAN (Density-Based Spatial Clustering of Applications with Noise, Ester và cộng sự, 1996) nhìn dữ liệu theo mật độ: cụm là vùng đông điểm, các vùng này ngăn cách nhau bởi vùng thưa. Điểm nằm ở vùng thưa được xếp riêng thành nhiễu. Người dùng không khai báo số cụm mà khai báo hai tham số.</p>
+  <dl class="defs">
+    <dt>Epsilon (ε)</dt><dd>Bán kính vùng lân cận quanh mỗi điểm.</dd>
+    <dt>MinPts</dt><dd>Số điểm tối thiểu trong vùng lân cận để một điểm được gọi là điểm lõi. Trang này đếm cả chính điểm đang xét, giống <span class="num">min_samples</span> của scikit-learn.</dd>
+    <dt>Điểm lõi (core point)</dt><dd>Có ít nhất MinPts điểm trong bán kính ε.</dd>
+    <dt>Điểm biên (border point)</dt><dd>Không đủ MinPts điểm, nhưng nằm trong bán kính ε của một điểm lõi.</dd>
+    <dt>Nhiễu (noise)</dt><dd>Không phải điểm lõi và cũng không nằm gần điểm lõi nào.</dd>
+    <dt>Đạt được theo mật độ (density-reachable)</dt><dd>Điểm P đạt được từ Q nếu có một chuỗi điểm đi từ Q đến P, mỗi điểm nằm trong bán kính ε của điểm đứng trước, và mọi điểm trong chuỗi trừ P đều là điểm lõi. Một cụm gồm tất cả các điểm nối được với nhau theo cách này.</dd>
+  </dl>
+  <ol>
+    <li>Lấy một điểm chưa xét, đếm số điểm trong bán kính ε.</li>
+    <li>Nếu là điểm lõi thì mở cụm mới và đưa các điểm lân cận vào cụm. Nếu không thì tạm coi là nhiễu.</li>
+    <li>Với mỗi điểm vừa thêm, nếu nó cũng là điểm lõi thì thêm tiếp lân cận của nó. Cụm lan dần đến khi gặp vùng thưa.</li>
+    <li>Quay lại bước 1 đến khi xét hết dữ liệu. Điểm tạm coi là nhiễu có thể trở thành điểm biên nếu về sau một cụm lan tới.</li>
+  </ol>
+
+  <div class="lab"><header><h3>Phòng thí nghiệm DBSCAN</h3></header><div class="in two">
+    <div>
+      <canvas class="plot tap" id="db-cv" aria-label="Vùng vẽ dữ liệu DBSCAN"></canvas>
+      <div class="key"><span>Tròn đặc: điểm lõi</span><span>Tròn rỗng: điểm biên</span><span>Dấu x: nhiễu</span><span>Chạm một điểm để xem vùng ε</span></div>
+    </div>
+    <div>
+      <div class="row">
+        <button class="btn main" id="db-play" type="button">Xem cụm lan dần</button>
+        <button class="btn" id="db-step" type="button">Từng bước</button>
+        <button class="btn" id="db-all" type="button">Kết quả cuối</button>
+      </div>
+      <div class="say" id="db-say" aria-live="polite"></div>
+      <div class="stats"><span>Cụm <b id="db-k"></b></span><span>Lõi <b id="db-c"></b></span><span>Biên <b id="db-b"></b></span><span>Nhiễu <b id="db-n"></b></span></div>
+      <label class="f" for="db-data">Dữ liệu</label>
+      <select id="db-data"><option value="moons">Hai vầng trăng</option><option value="rings">Vòng tròn lồng nhau</option><option value="noisy">Hai cụm có điểm ngoại lai</option><option value="blobs">Ba cụm tròn</option><option value="density">Hai cụm dày, một cụm thưa</option></select>
+      <label class="f" for="db-e">Epsilon <output id="db-eo"></output></label><input type="range" id="db-e" min="1" max="15" step="0.25" value="5.5">
+      <label class="f" for="db-m">MinPts <output id="db-mo"></output></label><input type="range" id="db-m" min="2" max="10" value="4">
+      <canvas id="kd-chart" aria-label="Đồ thị k-distance"></canvas>
+    </div>
+  </div></div>
+
+  <h3>Chọn epsilon và MinPts</h3>
+  <p>Đồ thị trong phòng thí nghiệm trên là đồ thị k-distance: tính khoảng cách từ mỗi điểm đến láng giềng thứ k = MinPts − 1, rồi xếp giảm dần. Nhiễu nằm ở phần dốc bên trái, điểm trong cụm nằm ở phần thoải. Chỗ gãy là gợi ý cho ε. Vạch cam là ε bạn đang chọn, hãy kéo thanh trượt đưa vạch về gần chỗ gãy. Với dữ liệu hai chiều, bài báo gốc dùng MinPts = 4. Một quy tắc khác là lấy MinPts bằng hai lần số chiều (Schubert và cộng sự, 2017).</p>
+
+  <div class="lab"><header><h3>Trò chơi 4. Lõi, biên hay nhiễu?</h3><span class="pts" data-pts="loibien"></span></header><div class="in two">
+    <div><canvas class="plot tap" id="g4-cv" aria-label="Điểm cần xác định loại"></canvas><p class="num" id="g4-par"></p></div>
+    <div><p>Vòng tròn cam là vùng ε của điểm cần xét, điểm đó cũng được đếm. Chạm vào điểm khác để xem vùng ε của nó.</p><div id="g-loibien"></div></div>
+  </div></div>
+
+  <div class="lab"><header><h3>Trò chơi 5. Dò tham số</h3><span class="pts" data-pts="thamso"></span></header><div class="in two">
+    <canvas class="plot" id="g5-cv" aria-label="Kết quả DBSCAN theo tham số đang chọn"></canvas>
+    <div>
+      <div class="say" id="g5-say" aria-live="polite"></div>
+      <label class="f" for="g5-e">Epsilon <output id="g5-eo"></output></label><input type="range" id="g5-e" min="1" max="20" step="0.25" value="2">
+      <label class="f" for="g5-m">MinPts <output id="g5-mo"></output></label><input type="range" id="g5-m" min="2" max="10" value="2">
+      <div class="stats"><span>Cụm <b id="g5-k"></b></span><span>Nhiễu <b id="g5-n"></b></span><span>Lượt chốt còn <b id="g5-t"></b></span></div>
+      <div class="row"><button class="btn main" id="g5-go" type="button">Chốt tham số</button></div>
+    </div>
+  </div></div>
+
+  <h3>Hạn chế của DBSCAN</h3>
+  <p>Kết quả phụ thuộc mạnh vào ε và MinPts. Thuật toán còn gặp khó khi các cụm có mật độ khác nhau: ε đủ nhỏ để tách hai cụm dày thì cụm thưa bị coi là nhiễu, ε đủ lớn để giữ cụm thưa thì hai cụm dày dính vào nhau. Hãy chọn dữ liệu "Hai cụm dày, một cụm thưa" trong phòng thí nghiệm và thử tìm một ε cho cả ba cụm.</p>
+
+  <h3>DBSCAN trong Python</h3>
+  <div class="code"><pre>import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.cluster import DBSCAN
+from sklearn.datasets import make_blobs
+
+# Hai cụm và bốn điểm thêm vào ở hàng dưới
+data, _ = make_blobs(n_samples=16, centers=2, cluster_std=0.60, random_state=0)
+data = np.concatenate([data, np.array([[3, 0], [4, 0], [5, 0], [6, 0]])])
+
+dbscan = DBSCAN(eps=1.0, min_samples=3)
+labels = dbscan.fit_predict(data)
+
+core = np.zeros_like(labels, dtype=bool)
+core[dbscan.core_sample_indices_] = True
+noise = labels == -1
+border = ~core & ~noise
+
+plt.scatter(*data[core].T, c="blue", edgecolors="k", s=100, label="Core points")
+plt.scatter(*data[border].T, c="orange", edgecolors="k", s=100, label="Border points")
+plt.scatter(*data[noise].T, c="gray", marker="x", s=100, label="Noise")
+for i, (x, y) in enumerate(data):
+    plt.gca().add_patch(plt.Circle((x, y), dbscan.eps, color="gray",
+                                   fill=False, linestyle="dotted", alpha=0.5))
+    plt.text(x, y, str(i + 1), color="red", ha="center", va="center")
+plt.title(f"DBSCAN Clustering with eps={dbscan.eps}")
+plt.legend()
+plt.axis("equal")
+plt.show()
+print("Nhãn:", labels)</pre></div>
+  <p>Câu hỏi thảo luận: bốn điểm (3; 0), (4; 0), (5; 0), (6; 0) có bị coi là nhiễu không? Đoán trước, rồi chạy mã và nhìn nhãn của bốn phần tử cuối.</p>
+  <details><summary>Xem lời giải</summary><p>Không. Khoảng cách giữa hai điểm liền nhau đúng bằng 1,0, tức bằng ε, nên vẫn được tính là lân cận. Ba điểm đầu là điểm lõi, điểm (6; 0) là điểm biên. Chuỗi này nối vào cụm phía trên nên cả bốn mang nhãn 0. Nhiễu trong ví dụ là ba điểm khác, có nhãn −1.</p></details>
+</section>
+
+<!-- So sánh -->
+<section class="part" id="so-sanh">
+  <header><h2>Chọn K-means hay DBSCAN?</h2></header>
+  <div class="lab"><header><h3>Trò chơi 6. Dự đoán trước, chạy sau</h3><span class="pts" data-pts="dudoan"></span></header><div class="in">
+    <div class="pair"><div><canvas class="plot" id="g6-a" aria-label="Dữ liệu và kết quả K-means"></canvas><p id="g6-al">Dữ liệu</p></div><div><canvas class="plot" id="g6-b" aria-label="Kết quả DBSCAN"></canvas><p id="g6-bl">Kết quả hiện sau khi trả lời</p></div></div>
+    <div id="g-dudoan"></div>
+  </div></div>
+  <div class="scroll"><table>
+    <tr><th></th><th>K-means</th><th>DBSCAN</th></tr>
+    <tr><td>Phải khai báo</td><td>Số cụm k</td><td>ε và MinPts</td></tr>
+    <tr><td>Hình dạng cụm hợp nhất</td><td>Tròn, kích thước gần nhau</td><td>Bất kỳ, miễn mật độ tương đồng</td></tr>
+    <tr><td>Điểm ngoại lai</td><td>Vẫn bị gán vào cụm và kéo lệch tâm</td><td>Tách riêng thành nhiễu, nhãn −1</td></tr>
+    <tr><td>Chạy lại có đổi kết quả?</td><td>Có thể, do tâm ban đầu ngẫu nhiên</td><td>Không, nếu giữ nguyên thứ tự dữ liệu</td></tr>
+    <tr><td>Gán điểm mới vào cụm</td><td>Dễ, so với các tâm</td><td>Không có sẵn trong thuật toán gốc</td></tr>
+  </table></div>
+  <p>Cả hai đều dựa vào khoảng cách, nên các biến khác đơn vị phải được chuẩn hóa trước. Nếu không, biến thu nhập tính bằng đồng sẽ lấn át hoàn toàn biến tuổi.</p>
+</section>
+
+<!-- Ôn tập -->
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab"><header><h3>12 câu hỏi</h3><span class="pts" data-pts="ontap"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <label class="f" for="name">Họ tên và mã sinh viên</label><input type="text" id="name" autocomplete="name" style="max-width:26rem">
+    <div class="scroll"><table id="board"></table></div>
+    <p>Điểm chỉ lưu trong trình duyệt trên máy này, không gửi đi đâu. Nếu giảng viên yêu cầu nộp, hãy chụp màn hình bảng này.</p>
+    <button class="btn" id="wipe" type="button">Xóa điểm, làm lại từ đầu</button>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Khai phá dữ liệu, Chương VI: Các thuật toán học tập không giám sát.</li>
+    <li>MacQueen, J. (1967). Some methods for classification and analysis of multivariate observations. Proceedings of the Fifth Berkeley Symposium on Mathematical Statistics and Probability.</li>
+    <li>Lloyd, S. (1982). Least squares quantization in PCM. IEEE Transactions on Information Theory, 28(2), 129–137. <a href="https://doi.org/10.1109/TIT.1982.1056489">doi:10.1109/TIT.1982.1056489</a></li>
+    <li>Ester, M., Kriegel, H.-P., Sander, J., Xu, X. (1996). <a href="https://aaai.org/papers/kdd96-037-a-density-based-algorithm-for-discovering-clusters-in-large-spatial-databases-with-noise/">A density-based algorithm for discovering clusters in large spatial databases with noise</a>. KDD-96.</li>
+    <li>Schubert, E., Sander, J., Ester, M., Kriegel, H.-P., Xu, X. (2017). DBSCAN revisited, revisited: Why and how you should (still) use DBSCAN. ACM Transactions on Database Systems, 42(3), 19. <a href="https://doi.org/10.1145/3068335">doi:10.1145/3068335</a></li>
+    <li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html">Tài liệu lớp DBSCAN</a>.</li>
+  </ul>
+</div></footer>
+<script src="../assets/cluster.js"></script><script src="../assets/ui.js"></script><script src="../assets/hero.js"></script><script src="chuong6.js"></script>
+</body>
+</html>
