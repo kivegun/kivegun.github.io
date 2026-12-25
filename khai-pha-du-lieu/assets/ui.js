@@ -388,7 +388,11 @@
     const links = $$(".bar nav a[href^='#']");
     if (links.length) {
       const seen = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting) links.forEach((a) => a.classList.toggle("on", a.hash === "#" + e.target.id));
+        if (!e.isIntersecting) return;
+        links.forEach((a) => a.classList.toggle("on", a.hash === "#" + e.target.id));
+        /* Thanh mục dài hơn màn hình thì cuộn ngang tới mục đang đọc */
+        const on = links.find((a) => a.classList.contains("on")), nav = on && on.closest("nav");
+        if (nav) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - on.offsetWidth) / 2;
       }), { rootMargin: "-30% 0px -65% 0px" });
       links.forEach((a) => { const t = $(a.hash); if (t) seen.observe(t); });
     }

@@ -5,7 +5,8 @@
   const ACTS = [
     { id: "kieuloi", n: "Trò chơi 1. Dữ liệu hỏng kiểu gì?" }, { id: "san", n: "Trò chơi 2. Săn lỗi trong bảng" },
     { id: "gio", n: "Bài tập 1. Làm trơn theo giỏ" }, { id: "chuan", n: "Bài tập 2. Chuẩn hóa bằng tay" },
-    { id: "pca", n: "Trò chơi 3. Xoay trục tìm phương sai" }, { id: "xuly", n: "Trò chơi 4. Nên xử lý thế nào?" },
+    { id: "thang", n: "Trò chơi 3. Cột này chuẩn hóa thế nào?" }, { id: "pca", n: "Trò chơi 4. Xoay trục tìm phương sai" },
+    { id: "rori", n: "Trò chơi 5. Rò rỉ ở đâu?" }, { id: "xuly", n: "Trò chơi 6. Nên xử lý thế nào?" }, { id: "veth", n: "Bài tập 3. Đổi về giá trị thật" },
     { id: "ontap", n: "Ôn tập cuối chương" }];
 
   const TH = "Thiếu", NH = "Nhiễu, ngoại lai", KN = "Không nhất quán", TR = "Trùng lặp";
@@ -69,7 +70,74 @@
     ["Tỉ lệ thiếu ở nhóm thu nhập cao nhiều hơn hẳn nhóm khác. Điều gì đáng lo?", ["Kết quả bị lệch nếu chỉ xóa dòng", "Tệp dữ liệu sẽ không mở được", "Mô hình không chạy được nữa", "Không có gì đáng lo"], "Xóa dòng làm nhóm thu nhập cao biến mất khỏi mẫu."],
   ].map((r, i) => ({ id: "k-xuly-" + (i + 1), q: r[0], o: r[1], a: r[1][0], why: r[2] }));
 
-  /* G giới thiệu, S làm sạch, T tích hợp, C chuyển đổi, R cắt giảm */
+  /* Chọn cách chuẩn hóa nên thử trước, theo bảng ở mục 3.4 */
+  const CZ = "z-score", CM = "Min-max", CR = "Robust", CL = "Log rồi z-score", CN = "Để nguyên";
+  const thang = [
+    [CZ, "Chiều cao của 500 sinh viên, histogram hình chuông, dùng cho KNN.", "Cột đối xứng, không có hai đầu cố định thì trung bình và độ lệch chuẩn mô tả tốt nhất."],
+    [CZ, "Khối lượng gói đường đóng máy, dao động đều hai phía quanh 500 g, dùng cho K-means.", "Dữ liệu cân đối quanh trung bình, không có ngoại lai."],
+    [CZ, "Mười biến số gần đối xứng nhưng khác đơn vị, sắp chạy PCA.", "PCA so phương sai giữa các biến, z-score cho mỗi biến phương sai bằng 1."],
+    [CZ, "Huyết áp tâm thu của người trưởng thành, phân phối cân đối, dùng cho SVM.", "Không có giới hạn trên, dưới cố định, cũng không lệch."],
+    [CZ, "Thời gian chạy 100 m của nam sinh, histogram cân đối, dùng cho hồi quy logistic có điều chuẩn.", "Mức phạt hệ số chỉ công bằng khi các biến cùng thang đo."],
+    [CZ, "Nhiệt độ trung bình ngày ở Huế trong tháng 5, gần đối xứng, dùng cho DBSCAN.", "DBSCAN dựa vào khoảng cách, cột lại không lệch."],
+    [CM, "Độ sáng điểm ảnh từ 0 đến 255, đưa vào mạng nơ-ron.", "Hai đầu 0 và 255 cố định, chia cho 255 là xong."],
+    [CM, "Điểm thi thang 0 đến 10, dùng cho KNN.", "Lấy min = 0 và max = 10 của thang điểm, khóa sau vẫn dùng được."],
+    [CM, "Mức pin còn lại, tính từ 0 đến 100%.", "Cột có hai đầu cố định, biết trước."],
+    [CM, "Câu trả lời khảo sát từ 1 (rất không đồng ý) đến 5 (rất đồng ý), dùng cho K-means.", "Thang đo chỉ chạy từ 1 đến 5."],
+    [CM, "Độ ẩm tương đối của không khí, từ 0 đến 100%.", "Không giá trị nào vượt ra ngoài hai đầu này."],
+    [CM, "Điểm rèn luyện thang 100, mô hình yêu cầu đầu vào nằm trong đoạn từ 0 đến 1.", "Min-max là cách đưa về đúng đoạn cần có."],
+    [CR, "Lãi lỗ tháng của các cửa hàng, có số âm, vài cửa hàng lãi rất lớn và số liệu đúng.", "Log không dùng được với số âm. Trung vị và IQR ít bị vài cửa hàng kia kéo đi."],
+    [CR, "Phần trăm tăng giảm giá cổ phiếu mỗi ngày, có vài phiên biến động rất mạnh.", "Có cả âm lẫn dương, lại có ngoại lai thật."],
+    [CR, "Số phút tàu đến lệch so với lịch, có chuyến sớm, có vài chuyến trễ hơn 10 giờ.", "Đến sớm là số âm, còn vài chuyến trễ nặng là ngoại lai có thật."],
+    [CR, "Chênh lệch lượng khách so với tuần trước, có âm có dương, hai tuần lễ hội vọt lên rất cao.", "Hai tuần đó sẽ làm độ lệch chuẩn phình ra nếu dùng z-score."],
+    [CR, "Sai số của cảm biến quanh 0, thỉnh thoảng có đỉnh rất cao ở cả hai phía và phải giữ lại.", "Ngoại lai nằm ở cả hai phía nên log không giúp được."],
+    [CR, "Số dư tài khoản thay đổi trong ngày, có âm có dương, vài giao dịch lớn gấp nghìn lần.", "Trung vị và IQR bám theo phần đông khách hàng."],
+    [CL, "Thu nhập hộ gia đình: đa số từ 5 đến 20 triệu, vài hộ hàng trăm triệu.", "Số dương, đuôi dài bên phải."],
+    [CL, "Số lượt xem của video, từ vài chục đến hàng triệu.", "Giá trị trải qua nhiều bậc độ lớn thì log rất hợp."],
+    [CL, "Giá nhà trong thành phố, toàn số dương, đuôi phải rất dài, dùng cho Ridge.", "Log co phần đuôi, sau đó z-score đưa về cùng thang."],
+    [CL, "Dân số các thành phố, từ vài chục nghìn đến hơn chục triệu người.", "Chênh nhau hàng trăm lần và đều là số dương."],
+    [CL, "Khối lượng đơn hàng: phần lớn dưới 2 kg, một số ít tới 500 kg.", "Số dương, lệch phải mạnh."],
+    [CL, "Giá vé tàu Titanic: trung vị 14,45, lớn nhất 512,33, không có số âm, dùng cho KNN.", "Có vé giá 0 nên dùng log(1 + x). Độ lệch giảm từ 4,79 xuống 0,39."],
+    [CN, "Cột Có thẻ thành viên ghi 0 hoặc 1.", "Cột 0/1 đã nằm trong đoạn từ 0 đến 1 và dễ đọc."],
+    [CN, "Bốn cột one-hot của biến Tỉnh.", "Chuẩn hóa chỉ làm mất ý nghĩa có hoặc không."],
+    [CN, "Các cột số khác đơn vị, mô hình duy nhất là Random Forest.", "Cây chỉ so từng biến với một ngưỡng."],
+    [CN, "Thu nhập lệch phải, dùng làm đầu vào của XGBoost.", "Log giữ nguyên thứ tự nên cách cây chia nhánh hầu như không đổi."],
+    [CN, "Cột Thu nhập dùng để vẽ biểu đồ mô tả khách hàng trong báo cáo.", "Người đọc cần thấy triệu đồng, không phải z-score."],
+    [CN, "Cột Tuổi, mô hình là một cây quyết định để in ra cho bác sĩ đọc.", "Ngưỡng Tuổi > 50 dễ hiểu hơn z > 0,8."],
+  ].map((r, i) => ({ id: "k-thang-" + (i + 1), a: r[0], q: r[1], why: r[2] }));
+
+  const LK = "Không rò rỉ", LT = "Tiền xử lý trước khi chia", LB = "Biến lộ đáp án", LC = "Chia tập sai cách";
+  const rori = [
+    [LK, "Chia tập xong, StandardScaler học từ tập huấn luyện rồi áp dụng cho tập kiểm tra.", "Tập kiểm tra không góp vào trung bình hay độ lệch chuẩn."],
+    [LK, "Điền ô thiếu, chuẩn hóa và mô hình nằm trong một Pipeline, đưa cả pipeline vào cross_val_score.", "Mỗi lần chia, pipeline học lại từ đầu trên phần huấn luyện."],
+    [LK, "Dự báo doanh thu tháng 12 bằng mô hình học từ tháng 1 đến tháng 11.", "Dùng quá khứ để đoán tương lai, đúng như khi dùng thật."],
+    [LK, "Đoán sinh viên có trượt môn không từ điểm chuyên cần và điểm giữa kỳ, trước ngày thi cuối kỳ.", "Lúc cần dự đoán, cả hai cột đều đã có."],
+    [LK, "Tính cột Tuổi từ cột Ngày sinh cho cả bảng, rồi mới chia tập.", "Mỗi dòng chỉ dùng thông tin của chính nó, không mượn của dòng khác."],
+    [LK, "Xóa các dòng trùng nhau trong cả bảng, rồi mới chia tập.", "Đây là việc nên làm trước, để một dòng không nằm ở cả hai tập."],
+    [LK, "Mỗi bệnh nhân có nhiều lần khám, chia bằng GroupKFold theo mã bệnh nhân.", "Mọi lần khám của một người nằm cùng một phía."],
+    [LT, "Tính trung bình và độ lệch chuẩn trên cả bảng, chuẩn hóa xong mới chia 80/20.", "Hai con số đó đã chứa thông tin của tập kiểm tra."],
+    [LT, "Điền ô thiếu bằng trung vị của cả cột, sau đó chia tập.", "Trung vị phải học riêng từ tập huấn luyện."],
+    [LT, "Chọn 20 biến liên quan nhất với nhãn trên toàn bộ dữ liệu, rồi kiểm định chéo.", "Bước chọn biến đã nhìn thấy nhãn của phần kiểm tra. Đây là lỗi gây sai lệch nặng."],
+    [LT, "Chạy PCA trên toàn bộ dữ liệu, lấy 5 thành phần rồi mới gọi train_test_split.", "Hướng của các trục phụ thuộc cả vào những dòng kiểm tra."],
+    [LT, "Dùng SMOTE sinh thêm khách gian lận cho cả bảng, rồi chia tập.", "Dòng nhân tạo được nội suy từ các dòng thật, có thể nằm ở cả hai phía."],
+    [LT, "Lấy min, max của cột Giá trên cả bảng để chuẩn hóa min-max, sau đó chia tập.", "Min hoặc max có thể đến từ tập kiểm tra."],
+    [LT, "Dùng pd.qcut chia cột Tuổi thành 5 nhóm trên cả bảng, rồi mới chia tập.", "Ranh giới các nhóm được tính từ mọi dòng, kể cả dòng kiểm tra."],
+    [LB, "Đoán khách có rời mạng không, bảng có cột Lý do hủy hợp đồng.", "Chỉ khách đã rời mạng mới có lý do hủy."],
+    [LB, "Đoán bệnh nhân có viêm phổi không, bảng có cột Đã kê thuốc điều trị viêm phổi.", "Thuốc được kê sau khi bác sĩ đã chẩn đoán."],
+    [LB, "Đoán sinh viên đỗ hay trượt, bảng có cột Điểm tổng kết môn.", "Đỗ hay trượt được tính thẳng từ cột này."],
+    [LB, "Đoán khoản vay có mất khả năng trả không, bảng có cột Số tiền đã siết nợ.", "Cột này chỉ có giá trị sau khi khách đã không trả được nợ."],
+    [LB, "Đoán giá bán của căn nhà, bảng có cột Thuế chuyển nhượng đã nộp.", "Thuế tính theo giá bán, tức là đã biết đáp án."],
+    [LB, "Đoán số tiền của đơn hàng, bảng có cột Thuế VAT của đơn.", "Lấy thuế chia cho thuế suất là ra số tiền."],
+    [LB, "Đoán chuyến bay có trễ không trước giờ cất cánh, bảng có cột Giờ hạ cánh thực tế.", "Trước giờ cất cánh chưa ai biết giờ hạ cánh."],
+    [LC, "Dự báo giá cổ phiếu, các ngày được xáo ngẫu nhiên rồi chia 80/20.", "Mô hình học ngày mai để đoán hôm nay."],
+    [LC, "Mỗi bệnh nhân có 10 ảnh X-quang, chia ngẫu nhiên theo từng ảnh, trong khi mô hình sẽ dùng cho bệnh nhân mới.", "Ảnh của cùng một người nằm ở cả hai tập, mô hình có thể nhớ người."],
+    [LC, "Bảng còn nhiều dòng trùng hệt nhau, đem chia ngẫu nhiên luôn.", "Câu hỏi thi đã nằm sẵn trong đề ôn."],
+    [LC, "Nhận dạng giọng nói cho người lạ, các đoạn thu của mỗi người có mặt ở cả hai tập.", "Mô hình quen giọng trước khi thi. Phải chia theo người nói."],
+    [LC, "Dự báo lượng điện tiêu thụ, học từ năm 2025 và 2026 rồi kiểm tra trên năm 2024.", "Đã dùng tương lai để đoán quá khứ."],
+    [LC, "Cắt một video thành 1.000 khung hình, chia ngẫu nhiên các khung vào hai tập.", "Hai khung liền nhau gần như giống hệt nhau."],
+    [LC, "Mỗi sinh viên có 8 dòng ứng với 8 học kỳ, chia ngẫu nhiên theo dòng để đoán cho sinh viên khóa mới.", "Một sinh viên có mặt ở cả hai tập. Phải chia theo sinh viên."],
+  ].map((r, i) => ({ id: "k-rori-" + (i + 1), a: r[0], q: r[1], why: r[2] }));
+
+  /* G giới thiệu, S làm sạch, T tích hợp, C chuyển đổi, R cắt giảm, L chia tập và rò rỉ, P pipeline và báo cáo */
   const ontap = [
     ["G", "Tiền xử lý dữ liệu nhằm mục đích gì?", ["Đưa dữ liệu thô về dạng khai phá được", "Tạo thêm dữ liệu giả cho đủ số lượng", "Chọn thuật toán cho kết quả cao nhất", "Vẽ biểu đồ để đưa vào báo cáo"], "Thuật toán tốt không cứu được dữ liệu kém."],
     ["G", "Bốn nhóm việc của tiền xử lý là gì?", ["Làm sạch, tích hợp, chuyển đổi, cắt giảm", "Thu thập, lưu trữ, sao lưu, xóa bỏ", "Phân loại, hồi quy, phân cụm, luật kết hợp", "Huấn luyện, kiểm tra, triển khai, bảo trì"], "Bốn mục của chương này theo đúng thứ tự đó."],
@@ -115,14 +183,38 @@
     ["R", "Phân tích nhân tố giả định điều gì?", ["Vài nhân tố ẩn sinh ra các biến đo được", "Mọi biến đo được đều độc lập với nhau", "Dữ liệu có đúng hai nhóm khách hàng", "Mỗi biến có một giá trị ngoại lai"], "Ví dụ nhiều câu hỏi khảo sát cùng đo mức độ hài lòng."],
     ["R", "Lấy mẫu phân tầng dùng để làm gì?", ["Giữ đúng tỉ lệ của từng nhóm", "Chọn ra những dòng tốt nhất", "Chỉ lấy các dòng đầu tiên", "Tăng số lượng biến đầu vào"], "Hữu ích khi có nhóm chiếm tỉ lệ nhỏ."],
     ["R", "Giảm số biến giúp gì cho mô hình?", ["Tính nhanh hơn, bớt quá khớp", "Luôn cho độ chính xác cao hơn", "Không cần tập kiểm tra nữa", "Tự sửa được các nhãn bị sai"], "Giảm quá tay thì mất thông tin, nên phải kiểm tra lại bằng thực nghiệm."],
+    ["C", "Một bảng có cột Tuổi dùng z-score, cột Thu nhập lấy log rồi z-score. Làm vậy được không?", ["Được, mỗi cột có cách riêng", "Không, cả bảng phải dùng một cách", "Không, log chỉ dùng cho cột nhãn", "Được, nhưng bảng chỉ có hai cột"], "Chuẩn hóa làm theo cột. Điều bắt buộc là mỗi cột giữ nguyên một cách cho mọi tập."],
+    ["C", "Cột nào nên thử min-max trước?", ["Điểm ảnh từ 0 đến 255", "Thu nhập có đuôi rất dài", "Lãi lỗ có ngoại lai lớn", "Giới tính ghi bằng 0 và 1"], "Min-max hợp với cột có hai đầu cố định, biết trước."],
+    ["C", "Robust scaling dùng hai con số nào của cột?", ["Trung vị và IQR", "Trung bình và phương sai", "Nhỏ nhất và lớn nhất", "Mode và độ lệch chuẩn"], "Hai con số này gần như không bị ngoại lai kéo đi."],
+    ["C", "Khi nào robust scaling dễ gây hại?", ["Khi IQR của cột gần bằng 0", "Khi cột có vài giá trị âm", "Khi cột có phân phối đều", "Khi cột có hơn 1.000 dòng"], "Chia cho số gần 0 làm cột đó lớn vọt lên và lấn át các cột khác."],
+    ["C", "Mô hình nào không cần đưa các biến về cùng thang đo?", ["XGBoost", "SVM", "K-means", "KNN"], "XGBoost gồm nhiều cây, mỗi nút chỉ so một biến với một ngưỡng."],
+    ["C", "Tập kiểm tra có giá trị lớn hơn max của tập huấn luyện. Sau min-max, giá trị đó sẽ thế nào?", ["Lớn hơn 1", "Bằng đúng 1", "Nhỏ hơn 0", "Bị báo lỗi"], "Min và max học từ tập huấn luyện nên dữ liệu mới có thể vượt ra ngoài đoạn từ 0 đến 1."],
+    ["L", "Vì sao không chấm mô hình bằng chính dữ liệu đã dùng để học?", ["Điểm sẽ cao hơn khả năng thật", "Máy tính sẽ chạy chậm hơn nhiều", "Mô hình sẽ quên dữ liệu đã học", "Thư viện không cho phép làm vậy"], "Mô hình có thể học thuộc. Chỉ dữ liệu chưa gặp mới cho biết nó hiểu tới đâu."],
+    ["L", "Tham số stratify=y trong train_test_split làm gì?", ["Giữ tỉ lệ các lớp ở cả hai tập", "Xáo trộn thứ tự của các dòng", "Cố định kết quả ở mỗi lần chạy", "Loại bớt các dòng bị trùng nhau"], "Rất cần khi có lớp hiếm."],
+    ["L", "Đặt random_state=42 để làm gì?", ["Chạy lại vẫn ra đúng cách chia cũ", "Làm cho mô hình chính xác hơn", "Giữ lại 42% dữ liệu để học", "Chia dữ liệu thành 42 phần"], "Con số nào cũng được, miễn là ghi lại."],
+    ["L", "Có doanh thu theo ngày, muốn dự báo tương lai. Chia tập thế nào?", ["Học phần đầu, kiểm tra phần cuối", "Xáo ngẫu nhiên rồi chia 80/20", "Học phần cuối, kiểm tra phần đầu", "Lấy xen kẽ ngày chẵn, ngày lẻ"], "Xáo ngẫu nhiên khiến mô hình học trước tương lai."],
+    ["L", "Rò rỉ dữ liệu là gì?", ["Lúc học thấy điều lúc dùng chưa thể biết", "Tệp dữ liệu bị người ngoài lấy cắp", "Dữ liệu bị mất do hỏng ổ cứng máy chủ", "Mô hình quên mất phần dữ liệu đã học"], "Điểm đánh giá đẹp nhưng đem ra dùng thì hỏng."],
+    ["L", "Tập validation dùng để làm gì?", ["Chọn tham số và chọn mô hình", "Báo cáo kết quả cuối cùng", "Huấn luyện lại mô hình cũ", "Lưu dữ liệu dự phòng"], "Tập kiểm tra để dành cho lần báo cáo cuối."],
+    ["L", "Mỗi bệnh nhân có nhiều ảnh chụp, mô hình dùng cho bệnh nhân mới. Chia tập thế nào?", ["Ảnh của một người nằm cùng một tập", "Chia ngẫu nhiên theo từng tấm ảnh", "Mỗi người góp ảnh cho cả hai tập", "Chỉ giữ lại tấm ảnh chụp đầu tiên"], "Trong scikit-learn dùng GroupShuffleSplit hoặc GroupKFold."],
+    ["L", "Chọn 20 biến tốt nhất trên toàn bộ dữ liệu rồi mới kiểm định chéo. Điểm số sẽ thế nào?", ["Cao hơn khả năng thật", "Thấp hơn khả năng thật", "Đúng bằng khả năng thật", "Luôn bằng 50%"], "Trong ví dụ toàn số ngẫu nhiên ở mục 3.6, cách này cho 0,95 trong khi sự thật là 0,50."],
+    ["L", "Nên dùng tập kiểm tra khi nào?", ["Một lần, sau khi đã chốt mô hình", "Mỗi lần thử một bộ tham số mới", "Ngay từ đầu, để chọn biến đầu vào", "Khi tính trung bình để chuẩn hóa"], "Dùng nhiều lần để chọn thì tập kiểm tra trở thành một phần của quá trình học."],
+    ["P", "Một Pipeline của scikit-learn gồm những gì?", ["Các bước xử lý, cuối cùng là mô hình", "Nhiều mô hình chạy song song với nhau", "Các biểu đồ sẽ đưa vào báo cáo", "Các bảng được nối theo cột mã"], "Gọi fit hay predict một lần, mọi bước chạy đúng thứ tự."],
+    ["P", "Hàm nào đưa giá trị đã chuẩn hóa về đơn vị gốc?", ["inverse_transform", "fit_transform", "get_params", "predict_proba"], "Hàm này dùng lại đúng trung bình và độ lệch chuẩn đã học."],
+    ["P", "Báo cáo đặc điểm từng nhóm khách cho ban giám đốc nên dùng số nào?", ["Giá trị theo đơn vị gốc", "Giá trị z-score", "Giá trị sau min-max", "Giá trị sau khi lấy log"], "Người đọc cần triệu đồng, tuổi, số ngày."],
+    ["P", "RMSE trên thang z là 0,4, độ lệch chuẩn của biến đích là 50 triệu. RMSE thật là bao nhiêu?", ["20 triệu", "50,4 triệu", "125 triệu", "0,4 triệu"], "Sai số là hiệu của hai giá trị nên chỉ nhân độ lệch chuẩn, không cộng trung bình."],
+    ["P", "Bước nào không đổi ngược lại chính xác được?", ["Chia giỏ", "z-score", "Min-max", "Logarit"], "Biết một người thuộc nhóm 20 đến 30 tuổi thì không suy ra được tuổi thật."],
+    ["P", "Mô hình học trên log(giá). Muốn báo cáo sai số bằng tiền thì làm gì?", ["Đổi từng dự đoán về tiền rồi tính sai số", "Lấy hàm mũ của sai số trên thang log", "Nhân sai số trên thang log với 1.000", "Báo cáo luôn sai số trên thang log"], "TransformedTargetRegressor làm sẵn bước đổi về."],
+    ["P", "ColumnTransformer dùng để làm gì?", ["Cho mỗi nhóm cột một cách xử lý", "Đổi chỗ các cột trong một bảng", "Nối hai bảng theo cột mã chung", "Xóa mọi cột có ô bị thiếu"], "Nhờ nó, một bảng dùng được nhiều cách chuẩn hóa khác nhau."],
+    ["P", "Biểu đồ phân tán trong báo cáo có trục Thu nhập chạy từ −2 đến 3. Nhiều khả năng đã xảy ra chuyện gì?", ["Đã vẽ dữ liệu sau chuẩn hóa", "Có khách hàng thu nhập âm", "Trục được tính bằng tỉ đồng", "Dữ liệu có rất nhiều ngoại lai"], "Vẽ lại bằng dữ liệu gốc, ghi rõ đơn vị."],
   ].map((r, i) => ({ id: "k-ontap-" + (i + 1), sec: r[0], q: r[1], o: r[2], a: r[2][0], why: r[3] }));
 
   const sinh = {
     "s-trong": "Săn lỗi: ô trống", "s-tuoi": "Săn lỗi: tuổi vô lý", "s-ngay": "Săn lỗi: ngày không có thật", "s-tinh": "Săn lỗi: tên tỉnh viết khác", "s-gia": "Săn lỗi: đơn giá sai đơn vị", "s-tien": "Săn lỗi: thành tiền không khớp", "s-chu": "Săn lỗi: số ghi bằng chữ", "s-trung": "Săn lỗi: dòng trùng", "s-oan": "Săn lỗi: bấm nhầm ô đúng",
     "b-tb": "Giỏ: trung bình giỏ", "b-tv": "Giỏ: trung vị giỏ", "b-bien": "Giỏ: làm trơn theo biên", "b-rong": "Giỏ: độ rộng khi chia đều",
     "c-mm": "Chuẩn hóa: min-max", "c-tb": "Chuẩn hóa: trung bình", "c-sd": "Chuẩn hóa: độ lệch chuẩn", "c-z": "Chuẩn hóa: z-score", "c-dec": "Chuẩn hóa: decimal scaling",
+    "v-z": "Đổi về giá trị thật: từ z-score", "v-mm": "Đổi về giá trị thật: từ min-max", "v-du": "Đổi về giá trị thật: dự đoán", "v-rmse": "Đổi về giá trị thật: RMSE", "v-he": "Đổi về giá trị thật: hệ số",
     "p-1": "Xoay trục màn 1", "p-2": "Xoay trục màn 2", "p-3": "Xoay trục màn 3",
-    "t-mm": "Tính min-max", "t-z": "Tính z-score", "t-nguoc": "Đổi z-score về giá trị gốc", "t-dec": "Tính decimal scaling", "t-gio": "Trung bình của giỏ", "t-iqr": "Ngưỡng ngoại lai theo IQR", "t-dien": "Điền ô thiếu bằng trung vị", "t-noi": "Đếm số dòng sau khi nối bảng", "t-pca": "Số thành phần chính cần giữ", "t-hot": "Số cột sau khi one-hot" };
+    "t-mm": "Tính min-max", "t-z": "Tính z-score", "t-nguoc": "Đổi z-score về giá trị gốc", "t-dec": "Tính decimal scaling", "t-gio": "Trung bình của giỏ", "t-iqr": "Ngưỡng ngoại lai theo IQR", "t-dien": "Điền ô thiếu bằng trung vị", "t-noi": "Đếm số dòng sau khi nối bảng", "t-pca": "Số thành phần chính cần giữ", "t-hot": "Số cột sau khi one-hot", "t-mmng": "Đổi min-max về giá trị gốc", "t-tang": "Số dòng lớp hiếm khi chia phân tầng" };
 
-  (window.KPDL = window.KPDL || {})[3] = { title: "Chương 3", acts: ACTS, kieuloi, xuly, ontap, sinh, TH, NH, KN, TR };
+  (window.KPDL = window.KPDL || {})[3] = { title: "Chương 3", acts: ACTS, kieuloi, xuly, thang, rori, ontap, sinh, TH, NH, KN, TR, THANG: [CZ, CM, CR, CL, CN], RORI: [LK, LT, LB, LC] };
 })();

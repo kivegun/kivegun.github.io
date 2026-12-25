@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Chương 3: Tiền xử lý dữ liệu</title>
-<meta name="description" content="Làm sạch, tích hợp, chuyển đổi và cắt giảm dữ liệu qua mô phỏng, bài tập và trò chơi, kèm code Python. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<meta name="description" content="Làm sạch, tích hợp, chuyển đổi, cắt giảm dữ liệu, chia tập, tránh rò rỉ dữ liệu và pipeline qua mô phỏng, bài tập và trò chơi, kèm code Python. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
@@ -13,7 +13,7 @@
 <div class="bar"><div class="wrap">
   <a class="home" href="../">Khai phá dữ liệu</a>
   <nav aria-label="Các mục trong chương">
-    <a href="#gioi-thieu" title="Vì sao phải tiền xử lý?">3.1</a><a href="#lam-sach" title="Làm sạch dữ liệu">3.2 Làm sạch</a><a href="#tich-hop" title="Tích hợp dữ liệu">3.3 Tích hợp</a><a href="#chuyen-doi" title="Chuyển đổi dữ liệu">3.4 Chuyển đổi</a><a href="#cat-giam" title="Cắt giảm dữ liệu">3.5 Cắt giảm</a><a href="#on-tap">Ôn tập</a>
+    <a href="#gioi-thieu" title="Vì sao phải tiền xử lý?">3.1</a><a href="#lam-sach" title="Làm sạch dữ liệu">3.2 Làm sạch</a><a href="#tich-hop" title="Tích hợp dữ liệu">3.3 Tích hợp</a><a href="#chuyen-doi" title="Chuyển đổi dữ liệu">3.4 Chuyển đổi</a><a href="#cat-giam" title="Cắt giảm dữ liệu">3.5 Cắt giảm</a><a href="#chia-tap" title="Chia tập và rò rỉ dữ liệu">3.6 Rò rỉ</a><a href="#pipeline" title="Pipeline và báo cáo bằng giá trị thật">3.7 Pipeline</a><a href="#on-tap">Ôn tập</a>
   </nav>
   <button type="button" id="who">Nhập tên</button>
   <button type="button" id="qr">Mã QR</button>
@@ -24,7 +24,7 @@
 <header class="hero"><div class="wrap">
   <div>
     <h1>Dọn dữ liệu trước khi học từ nó</h1>
-    <p>Hình bên có đủ thứ thường gặp: vài giá trị vô lý, mấy ô bị thiếu và một trục bị ép dẹt vì khác đơn vị. Mỗi bước xử lý làm lộ ra thêm một chút quy luật. Chương này đi qua bốn nhóm việc: làm sạch, tích hợp, chuyển đổi và cắt giảm dữ liệu.</p>
+    <p>Hình bên có đủ thứ thường gặp: vài giá trị vô lý, mấy ô bị thiếu và một trục bị ép dẹt vì khác đơn vị. Mỗi bước xử lý làm lộ ra thêm một chút quy luật. Chương này đi qua bốn nhóm việc: làm sạch, tích hợp, chuyển đổi và cắt giảm dữ liệu. Hai mục cuối nói về chia tập, tránh rò rỉ dữ liệu và cách đưa kết quả trở về đơn vị thật khi viết báo cáo.</p>
     <p class="who">Chương 3, học phần Khai phá dữ liệu. TS. Hoàng Hữu Trung</p>
   </div>
   <canvas id="hero" aria-label="Dữ liệu thô lần lượt được bỏ giá trị vô lý, điền ô thiếu và đưa về cùng thang đo"></canvas>
@@ -177,6 +177,57 @@ c = np.array([[2, 3, 5, 6, 7, 4, 8, 7, 6]])
 print(normalize(c, norm="max"))                    # chia từng dòng cho số lớn nhất</pre></div>
   <p>Dòng thứ hai của kết quả min-max là 0,3 và 0,625: ở cột đầu (3 − 0) / 10, ở cột sau (7 − 2) / 8. Với dãy 4, 6, 20, 12, 0, 15, trung bình là 9,5 và độ lệch chuẩn là 6,83.</p>
   <div class="lab" data-act="chuan"><header><h3>Bài tập 2. Chuẩn hóa bằng tay</h3><span class="pts"></span></header><div class="in" id="g-chuan"></div></div>
+  <h3 id="chon-chuan-hoa">Chọn cách nào cho từng cột?</h3>
+  <p>Ba cách trên chưa đủ khi cột bị lệch hoặc có ngoại lai, nên thực tế hay dùng thêm hai cách. Robust scaling thay trung bình bằng trung vị và thay độ lệch chuẩn bằng khoảng tứ phân vị: <span class="num">x′ = (x − trung vị) / IQR</span>. Lấy log trước rồi mới tính z-score thì hợp với cột lệch phải.</p>
+  <p>Hãy vẽ histogram của cột rồi tra bảng này. Đây là điểm xuất phát, chưa phải luật cứng.</p>
+  <div class="scroll"><table>
+    <tr><th>Cột trông thế nào</th><th>Thử trước</th><th>Lý do</th></tr>
+    <tr><td>Gần đối xứng, không có giá trị quá xa</td><td>z-score</td><td>Trung bình và độ lệch chuẩn mô tả đúng cột này</td></tr>
+    <tr><td>Có hai đầu cố định, biết trước, như điểm 0 đến 10, điểm ảnh 0 đến 255</td><td>Min-max</td><td>Lấy min, max là hai đầu của thang, dữ liệu mới không vượt ra ngoài</td></tr>
+    <tr><td>Toàn số dương, đuôi dài bên phải, như thu nhập, giá, số lượt xem</td><td>Log rồi z-score</td><td>Log co phần đuôi, bốn cách còn lại giữ nguyên độ lệch</td></tr>
+    <tr><td>Có vài ngoại lai thật cần giữ, có cả số âm</td><td>Robust</td><td>Trung vị và IQR gần như không bị ngoại lai kéo. Đừng dùng khi IQR gần bằng 0</td></tr>
+    <tr><td>Phần lớn là số 0, như số lần mỗi từ xuất hiện</td><td>MaxAbs: <span class="num">x / max|x|</span></td><td>Số 0 vẫn là 0, ma trận thưa vẫn thưa</td></tr>
+    <tr><td>Cột 0/1, cột one-hot</td><td>Để nguyên</td><td>Đã nằm trong [0; 1] và dễ đọc</td></tr>
+    <tr><td>Chỉ cần số gọn để nhìn hoặc tính tay</td><td>Decimal scaling</td><td>Chỉ dời dấu phẩy. scikit-learn không có lớp riêng cho cách này vì mô hình hiếm khi cần</td></tr>
+  </table></div>
+  <p>Mô hình phía sau cũng quyết định có phải chuẩn hóa hay không:</p>
+  <div class="scroll"><table>
+    <tr><th>Mô hình</th><th>Cần cùng thang đo?</th><th>Vì sao</th></tr>
+    <tr><td>KNN, K-means, DBSCAN, SVM, PCA</td><td>Có</td><td>Dựa vào khoảng cách hoặc phương sai</td></tr>
+    <tr><td>Hồi quy logistic, Ridge, Lasso, mạng nơ-ron</td><td>Có</td><td>Mức phạt hệ số và tốc độ hội tụ phụ thuộc thang đo</td></tr>
+    <tr><td>Hồi quy tuyến tính thường</td><td>Không bắt buộc</td><td>Dự đoán không đổi, chỉ cách đọc hệ số thay đổi</td></tr>
+    <tr><td>Cây quyết định, Random Forest, XGBoost</td><td>Không</td><td>Chỉ so từng biến với một ngưỡng</td></tr>
+  </table></div>
+  <div class="lab" id="cg-lab"><header><h3>Phòng thí nghiệm: một cột, năm cách chuẩn hóa</h3></header><div class="in two"><div><canvas class="plot" id="cg-cv" aria-label="Histogram của cột trước và sau khi chuẩn hóa"></canvas><div class="key"><span>Trên: giá trị gốc</span><span>Dưới: sau khi chuẩn hóa</span><span>Dải đậm: 90% số khách nằm giữa</span></div></div><div><label class="f" for="cg-c">Cột</label><select id="cg-c"><option value="tuoi">Tuổi, gần đối xứng</option><option value="thu">Thu nhập, lệch phải</option><option value="diem">Điểm hài lòng, thang cố định 1 đến 10</option><option value="lai">Lãi lỗ tháng, có vài khoản rất lớn</option></select><label class="f" for="cg-m">Cách chuẩn hóa</label><select id="cg-m"><option value="mm">Min-max</option><option value="z">z-score</option><option value="dec">Decimal scaling</option><option value="rb">Robust</option><option value="log">Log rồi z-score</option></select><div class="stats"><span>Nhỏ nhất <b id="cg-lo"></b></span><span>Lớn nhất <b id="cg-hi"></b></span><span>Độ lệch chuẩn <b id="cg-sd"></b></span><span>90% ở giữa <b id="cg-mid"></b></span></div><div class="say" id="cg-say" aria-live="polite"></div></div></div></div>
+  <h3>Một bộ dữ liệu dùng một cách hay nhiều cách?</h3>
+  <p>Dùng nhiều cách trong cùng một bộ dữ liệu là chuyện bình thường. Chuẩn hóa làm theo cột, không làm theo cả bảng, nên thu nhập lệch phải thì lấy log rồi z-score, tuổi thì z-score, tỉnh thành thì one-hot. Có ba điều phải giữ:</p>
+  <ul>
+    <li>Một cột chỉ có một cách. Tập huấn luyện, tập kiểm tra và khách hàng mới ngày mai đều dùng đúng cách đó, với đúng những con số đã học từ tập huấn luyện.</li>
+    <li>Với mô hình dựa vào khoảng cách, hãy nhìn độ lệch chuẩn sau khi chuẩn hóa. Trong bộ rượu vang ở mục 3.5, cột min-max có độ lệch chuẩn từ 0,15 đến 0,26, còn cột z-score là 1. Trộn hai cách thì cột z-score nặng hơn 15 đến 44 lần trong bình phương khoảng cách, dù không ai chủ ý như vậy. An toàn nhất là để mọi cột số kết thúc bằng cùng một thang, chẳng hạn cột lệch thì log rồi z-score, cột còn lại z-score.</li>
+    <li>Khi phân vân giữa hai cách, coi đó là một tham số và so bằng kiểm định chéo.</li>
+  </ul>
+  <div class="code"><pre>from sklearn.compose import ColumnTransformer
+from sklearn.datasets import load_wine
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import cross_val_score
+from sklearn.neighbors import KNeighborsClassifier
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
+
+X, y = load_wine(return_X_y=True)
+tron = ColumnTransformer([("mm", MinMaxScaler(), list(range(0, 7))),      # 7 cột đầu
+                          ("z", StandardScaler(), list(range(7, 13)))])   # 6 cột sau
+cach = {"không": "passthrough", "min-max": MinMaxScaler(), "z-score": StandardScaler(),
+        "robust": RobustScaler(), "trộn": tron}
+
+for ten, sc in cach.items():
+    knn = make_pipeline(sc, KNeighborsClassifier(5))
+    rf = make_pipeline(sc, RandomForestClassifier(200, random_state=0))
+    print(f"{ten:8} KNN {cross_val_score(knn, X, y, cv=5).mean():.3f}",
+          f"Random Forest {cross_val_score(rf, X, y, cv=5).mean():.3f}")</pre></div>
+  <p>Không chuẩn hóa, KNN đúng 69,1%. Min-max được 95,0%, z-score 94,9%, robust 93,8%, trộn hai cách 93,8%. Random Forest đứng yên ở 97,2% trong cả năm trường hợp. Ở bộ này, có chuẩn hóa hay không quan trọng hơn nhiều so với chọn cách nào.</p>
+  <p>Không phải bộ nào cũng thế. Amorim và cộng sự (2022) thử năm cách trên 82 bộ dữ liệu và thấy chọn sai cách có khi còn tệ hơn không chuẩn hóa. Bộ Pima là một ví dụ: 374 ô Insulin thiếu được điền cùng một trung vị nên IQR của cột này gần bằng 0, robust scaling chia cho số rất nhỏ và đẩy độ lệch chuẩn của Insulin lên 15, trong khi các cột khác quanh 1. KNN khi đó chỉ còn nhìn Insulin.</p>
+  <div class="lab" data-act="thang"><header><h3>Trò chơi 3. Cột này chuẩn hóa thế nào?</h3><span class="pts"></span></header><div class="in" id="g-thang"></div></div>
   <h3>Các phép chuyển đổi khác</h3>
   <dl class="defs">
     <dt>Mã hóa chữ thành số</dt><dd>Biến không có thứ tự như Tỉnh dùng one-hot, mỗi giá trị một cột 0/1. Biến có thứ tự như Kém, Vừa, Tốt dùng 0, 1, 2.</dd>
@@ -197,7 +248,7 @@ print(normalize(c, norm="max"))                    # chia từng dòng cho số 
     <dt>LLE (Locally Linear Embedding)</dt><dd>Giữ quan hệ giữa mỗi điểm và các láng giềng gần, hợp với dữ liệu nằm trên một mặt cong.</dd>
   </dl>
   <p>PCA chọn trục như thế nào? Bạn thử tự tìm bằng mắt: chiếu các điểm xuống trục và xoay đến khi bóng của chúng trải rộng nhất.</p>
-  <div class="lab" data-act="pca"><header><h3>Trò chơi 3. Xoay trục tìm phương sai</h3><span class="pts"></span></header><div class="in" id="g-pca"></div></div>
+  <div class="lab" data-act="pca"><header><h3>Trò chơi 4. Xoay trục tìm phương sai</h3><span class="pts"></span></header><div class="in" id="g-pca"></div></div>
   <div class="code"><pre>from sklearn.datasets import load_wine
 from sklearn.decomposition import PCA
 from sklearn.pipeline import make_pipeline
@@ -217,8 +268,70 @@ print("Giữ 90% phương sai:", giam.fit_transform(X).shape)</pre></div>
   <p>Bộ dữ liệu rượu vang có 13 biến đo bằng nhiều đơn vị. Không chuẩn hóa, thành phần đầu giữ tới 99,81% phương sai, nghe rất tốt nhưng thật ra nó chỉ chép lại biến proline, biến có con số lớn nhất. Chuẩn hóa rồi, thành phần đầu giữ 36%, và cần 8 thành phần để giữ từ 90% trở lên.</p>
   <h3>Giảm số dòng</h3>
   <p>Khi dữ liệu quá lớn, có thể làm việc trên một mẫu. Lấy mẫu ngẫu nhiên đơn giản nhất. Lấy mẫu phân tầng giữ đúng tỉ lệ của từng nhóm, cần khi có nhóm rất nhỏ. Lấy mẫu theo cụm thì chọn vài cụm rồi dùng toàn bộ dòng trong đó, ví dụ chọn vài cửa hàng. Cũng có thể gộp lại, như thay số liệu từng giờ bằng tổng theo ngày.</p>
-  <h3>Thứ tự làm và rò rỉ dữ liệu</h3>
-  <p>Trung bình, trung vị, min, max, trục PCA đều là con số học từ dữ liệu. Nếu tính chúng trên toàn bộ bảng rồi mới chia tập kiểm tra thì tập kiểm tra đã góp phần vào mô hình, và điểm đánh giá sẽ đẹp hơn thực tế. Lỗi này gọi là rò rỉ dữ liệu (data leakage), được Kaufman và cộng sự (2012) phân tích kỹ. Cách tránh: chia tập trước, sau đó gói mọi bước vào một Pipeline.</p>
+</section>
+
+<!-- 3.6 -->
+<section class="part" id="chia-tap">
+  <header><div class="sec">3.6</div><h2>Chia tập và rò rỉ dữ liệu</h2></header>
+  <h3 style="margin-top:0">Chia tập huấn luyện và tập kiểm tra</h3>
+  <p>Chấm mô hình bằng chính dữ liệu đã dùng để học thì giống ra đề thi trùng đề ôn: ai cũng điểm cao mà không biết ai hiểu bài. Vì thế ta cất riêng một phần dữ liệu làm tập kiểm tra (test set), chỉ mở ra một lần khi mọi lựa chọn đã xong. Phần còn lại là tập huấn luyện (training set).</p>
+  <p>Hàm <code>train_test_split</code> có bốn tham số cần hiểu:</p>
+  <dl class="defs">
+    <dt>test_size</dt><dd>Tỉ lệ để dành kiểm tra. Hay dùng 0,2 hoặc 0,3. Tập kiểm tra quá nhỏ thì điểm số lên xuống theo may rủi, quá lớn thì mô hình thiếu dữ liệu để học. Với hàng triệu dòng, 1% đã đủ. Với vài trăm dòng, nên thêm kiểm định chéo ở <a href="../chuong-4/#qua-khop">chương 4</a>.</dd>
+    <dt>stratify</dt><dd>Giữ đúng tỉ lệ các lớp ở cả hai tập. Cần bật khi có lớp hiếm.</dd>
+    <dt>random_state</dt><dd>Cố định cách xáo để người khác chạy lại ra đúng kết quả. Con số cụ thể không có ý nghĩa gì, và không được thử nhiều số rồi giữ số đẹp nhất.</dd>
+    <dt>shuffle</dt><dd>Mặc định là xáo trước khi chia. Với chuỗi thời gian phải tắt đi.</dd>
+  </dl>
+  <div class="lab" id="tt-lab"><header><h3>Phòng thí nghiệm chia tập</h3></header><div class="in two"><div><canvas class="plot" id="tt-cv" aria-label="120 khách hàng chia vào tập huấn luyện và tập kiểm tra"></canvas><div class="key"><span>Tròn xanh: khách ở lại (108)</span><span>Vuông cam: khách rời mạng (12)</span></div><canvas id="tt-h" style="margin-top:.8rem" aria-label="Phân bố số khách rời mạng rơi vào tập kiểm tra trong 500 lần chia"></canvas></div><div><label class="f" for="tt-r">Tỉ lệ kiểm tra <output id="tt-ro"></output></label><input type="range" id="tt-r" min="10" max="50" step="5" value="20"><div class="row"><button class="btn" type="button" id="tt-s" aria-pressed="false">Phân tầng (stratify)</button><button class="btn main" type="button" id="tt-new">Chia lại</button></div><div class="stats"><span>Rời mạng trong tập kiểm tra <b id="tt-a"></b></span><span>trong tập huấn luyện <b id="tt-b"></b></span></div><div class="say" id="tt-say" aria-live="polite"></div></div></div></div>
+  <p>Xáo ngẫu nhiên từng dòng chỉ đúng khi các dòng độc lập với nhau. Nhiều bảng không như vậy:</p>
+  <div class="scroll"><table>
+    <tr><th>Dữ liệu</th><th>Cách chia</th><th>Trong scikit-learn</th></tr>
+    <tr><td>Các dòng độc lập, các lớp gần bằng nhau</td><td>Ngẫu nhiên</td><td><code>train_test_split(X, y)</code></td></tr>
+    <tr><td>Có lớp hiếm: gian lận, bỏ học</td><td>Phân tầng</td><td><code>stratify=y</code></td></tr>
+    <tr><td>Theo thời gian: doanh thu, giá cổ phiếu</td><td>Phần đầu để học, phần cuối để kiểm tra</td><td><code>shuffle=False</code>, <code>TimeSeriesSplit</code></td></tr>
+    <tr><td>Một người có nhiều dòng: bệnh nhân, sinh viên qua các kỳ</td><td>Mọi dòng của một người nằm cùng một phía</td><td><code>GroupShuffleSplit</code>, <code>GroupKFold</code></td></tr>
+  </table></div>
+  <p>Khi còn phải chọn tham số hay so nhiều mô hình, cần thêm phần thứ ba là tập validation, tách ra từ tập huấn luyện. Tập huấn luyện để học, tập validation để chọn, tập kiểm tra để báo cáo.</p>
+  <h3>Rò rỉ dữ liệu là gì?</h3>
+  <p>Rò rỉ dữ liệu (data leakage) xảy ra khi lúc huấn luyện, mô hình được thấy thông tin mà lúc dùng thật nó không thể có. Điểm đánh giá đẹp, đem ra dùng thì hỏng. Kaufman và cộng sự (2012) đã phân tích kỹ lỗi này. Kapoor và Narayanan (2023) rà lại nhiều ngành khoa học và tìm thấy rò rỉ ở 17 ngành, ảnh hưởng tới 294 bài báo.</p>
+  <div class="scroll"><table>
+    <tr><th>Kiểu rò rỉ</th><th>Ví dụ</th><th>Cách tránh</th></tr>
+    <tr><td>Tiền xử lý trên toàn bảng</td><td>Tính trung bình, trung vị, min, max, trục PCA hoặc chọn biến trước khi chia</td><td>Chia trước, gói mọi bước vào pipeline</td></tr>
+    <tr><td>Biến lộ đáp án</td><td>Đoán khách rời mạng mà có cột Ngày hủy hợp đồng</td><td>Với từng cột, hỏi: lúc cần dự đoán đã biết giá trị này chưa?</td></tr>
+    <tr><td>Chia tập sai cách</td><td>Dòng trùng, ảnh của cùng một người, hoặc ngày tương lai nằm trong tập huấn luyện</td><td>Bỏ dòng trùng trước khi chia, chia theo nhóm hoặc theo thời gian</td></tr>
+    <tr><td>Chọn mô hình bằng tập kiểm tra</td><td>Thử 50 bộ tham số rồi báo cáo điểm kiểm tra cao nhất</td><td>Chọn bằng validation hoặc kiểm định chéo</td></tr>
+  </table></div>
+  <p>Kiểu đầu tiên trông vô hại nên hay gặp nhất. Mô phỏng sau cho thấy nó mạnh đến mức nào: dữ liệu toàn số ngẫu nhiên, nhãn cũng ngẫu nhiên, mô hình trung thực chỉ có thể đúng khoảng 50%.</p>
+  <div class="lab" id="rr-lab"><header><h3>Phòng thí nghiệm rò rỉ: học từ hư không</h3></header><div class="in two"><div><canvas class="plot" id="rr-cv" aria-label="Độ chính xác kiểm định chéo khi có và không có rò rỉ"></canvas><div class="key"><span>Mỗi chấm là một bộ dữ liệu ngẫu nhiên khác</span><span>Vạch đứt: đoán mò, 50%</span></div></div><div><label class="f" for="rr-p">Số biến ngẫu nhiên <output id="rr-po"></output></label><input type="range" id="rr-p" min="0" max="4" step="1" value="3"><div class="stats"><span>Chọn biến trước khi chia <b id="rr-a"></b></span><span>Chọn biến sau khi chia <b id="rr-b"></b></span></div><div class="say" id="rr-say" aria-live="polite"></div><div class="row"><button class="btn main" type="button" id="rr-new">Sinh 20 bộ khác</button></div></div></div></div>
+  <div class="code"><pre>import numpy as np
+from sklearn.feature_selection import SelectKBest, f_classif
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score
+from sklearn.pipeline import make_pipeline
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(60, 2000))      # 60 dòng, 2.000 biến toàn số ngẫu nhiên
+y = rng.integers(0, 2, 60)           # nhãn cũng ngẫu nhiên, không có gì để học
+
+# Sai: chọn 20 biến tốt nhất trên toàn bộ dữ liệu, rồi mới kiểm định chéo
+X_chon = SelectKBest(f_classif, k=20).fit_transform(X, y)
+sai = cross_val_score(LogisticRegression(), X_chon, y, cv=5).mean()
+
+# Đúng: đưa bước chọn biến vào pipeline, mỗi lần chia tự chọn lại
+ong = make_pipeline(SelectKBest(f_classif, k=20), LogisticRegression())
+dung = cross_val_score(ong, X, y, cv=5).mean()
+print("Chọn biến trước khi chia:", round(sai, 2))
+print("Chọn biến trong pipeline:", round(dung, 2))</pre></div>
+  <p>Cách sai cho 0,95, cách đúng cho 0,50. Ambroise và McLachlan (2002) chỉ ra lỗi này trong các nghiên cứu chọn gen để chẩn đoán ung thư: sai số gần bằng 0 trong báo cáo không còn bằng 0 khi bước chọn gen được đặt vào bên trong kiểm định chéo.</p>
+  <p>Dấu hiệu nên nghi ngờ: kết quả tốt đến khó tin, một biến áp đảo mọi biến khác, hoặc điểm lúc thử nghiệm cao hơn hẳn lúc dùng thật.</p>
+  <div class="lab" data-act="rori"><header><h3>Trò chơi 5. Rò rỉ ở đâu?</h3><span class="pts"></span></header><div class="in" id="g-rori"></div></div>
+</section>
+
+<!-- 3.7 -->
+<section class="part" id="pipeline">
+  <header><div class="sec">3.7</div><h2>Pipeline và báo cáo bằng giá trị thật</h2></header>
+  <h3 style="margin-top:0">Gói các bước vào một pipeline</h3>
+  <p>Pipeline là một chuỗi bước xử lý kết thúc bằng mô hình. Khi gọi <code>fit</code>, mọi bước chỉ học từ dữ liệu huấn luyện. Khi gọi <code>predict</code>, dữ liệu mới đi qua đúng các bước đó với những con số đã học. Nhờ vậy ta không quên bước nào và không để rò rỉ.</p>
   <div class="code"><pre>import pandas as pd
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import SimpleImputer
@@ -246,7 +359,81 @@ mo_hinh.fit(X_train, y_train)          # trung vị, trung bình... chỉ học 
 print("Số cột sau xử lý:", mo_hinh[0].transform(X_test).shape[1])
 print("Độ chính xác trên tập kiểm tra:", round(mo_hinh.score(X_test, y_test), 3))</pre></div>
   <p>Dữ liệu là danh sách hành khách tàu Titanic, 177 người không rõ tuổi. Pipeline điền tuổi bằng trung vị, chuẩn hóa các biến số, đổi biến chữ thành one-hot, tất cả chỉ học từ 712 dòng huấn luyện, rồi áp dụng y hệt cho 179 dòng kiểm tra. Mô hình đoán đúng khoảng 80%.</p>
-  <div class="lab" data-act="xuly"><header><h3>Trò chơi 4. Nên xử lý thế nào?</h3><span class="pts"></span></header><div class="in" id="g-xuly"></div></div>
+  <div class="lab" data-act="xuly"><header><h3>Trò chơi 6. Nên xử lý thế nào?</h3><span class="pts"></span></header><div class="in" id="g-xuly"></div></div>
+  <h3>Đường về: từ giá trị đã chuẩn hóa ra giá trị thật</h3>
+  <p>Mô hình tính trên thang đã chuẩn hóa, còn người đọc báo cáo cần triệu đồng, tuổi, số ngày. "Nhóm 2 có thu nhập 0,99" không nói lên điều gì. Các phép chuẩn hóa đều đi ngược lại được, miễn là còn giữ những con số đã dùng.</p>
+  <div class="scroll"><table>
+    <tr><th>Đã dùng</th><th>Đổi về giá trị thật</th></tr>
+    <tr><td>z-score</td><td class="num">x = z × độ lệch chuẩn + trung bình</td></tr>
+    <tr><td>Min-max</td><td class="num">x = x′ × (max − min) + min</td></tr>
+    <tr><td>Decimal scaling</td><td class="num">x = x′ × 10<sup>j</sup></td></tr>
+    <tr><td>Robust</td><td class="num">x = x′ × IQR + trung vị</td></tr>
+    <tr><td>Log(1 + x)</td><td class="num">x = e<sup>x′</sup> − 1</td></tr>
+  </table></div>
+  <p>Sai số thì khác một chút. Nếu biến đích y đã chuyển sang z-score, RMSE thật bằng RMSE trên thang z nhân độ lệch chuẩn của y, không cộng trung bình, vì sai số là hiệu của hai giá trị. Hệ số hồi quy trên thang z đổi về đơn vị thật bằng cách nhân độ lệch chuẩn của y rồi chia cho độ lệch chuẩn của x.</p>
+  <p>Có những bước không quay lại được: chia giỏ, làm tròn, PCA chỉ giữ vài thành phần, điền ô thiếu. Vì vậy luôn giữ nguyên bảng gốc và ghi kết quả của mô hình thành cột mới trong bảng đó.</p>
+  <div class="lab" id="gt-lab"><header><h3>Phòng thí nghiệm: cùng một kết quả, hai cách báo cáo</h3></header><div class="in two"><div><canvas class="plot tap" id="gt-cv" aria-label="200 khách hàng chia thành 5 nhóm theo thu nhập và điểm chi tiêu"></canvas><div class="key"><span>Hình thoi: tâm nhóm</span><span>Chạm vào một khách để xem số liệu</span></div></div><div><div class="row"><button class="btn" type="button" id="gt-z" aria-pressed="true">Thang z-score</button><button class="btn" type="button" id="gt-r" aria-pressed="false">Đơn vị thật</button></div><div class="scroll"><table id="gt-t"></table></div><div class="say" id="gt-say" aria-live="polite"></div></div></div></div>
+  <p>Dữ liệu là 200 khách của một trung tâm mua sắm. K-means chạy trên thang z-score, sau đó tâm nhóm được đổi về nghìn USD và điểm chi tiêu.</p>
+  <div class="code"><pre>import pandas as pd
+from sklearn.cluster import KMeans
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+url = ("https://raw.githubusercontent.com/tirthajyoti/Machine-Learning-with-Python/"
+       "master/Datasets/Mall_Customers.csv")
+df = pd.read_csv(url)
+df.columns = ["Ma", "GioiTinh", "Tuoi", "ThuNhap", "ChiTieu"]
+cot = ["ThuNhap", "ChiTieu"]
+
+ong = make_pipeline(StandardScaler(), KMeans(n_clusters=5, n_init=10, random_state=42))
+df["Nhom"] = ong.fit_predict(df[cot])     # nhãn ghi vào bảng gốc, số liệu gốc còn nguyên
+
+tam_z = ong[-1].cluster_centers_
+print("Tâm trên thang z:")
+print(tam_z.round(2))
+print("Tâm theo đơn vị thật:")
+print(ong[:-1].inverse_transform(tam_z).round(1))
+
+# Cách gọn nhất để viết báo cáo: gom nhóm trên bảng gốc
+print(df.groupby("Nhom")[["ThuNhap", "ChiTieu", "Tuoi"]].mean().round(1))</pre></div>
+  <p>Tâm (0,99; 1,24) trên thang z trở thành 86,5 nghìn USD một năm và 82,1 điểm chi tiêu. Lệnh <code>groupby</code> trên bảng gốc cho đúng những con số này, lại cho biết thêm tuổi trung bình của nhóm là 32,7 dù tuổi không tham gia phân cụm.</p>
+  <h3>Khi biến đích cũng bị biến đổi</h3>
+  <p>Giá bán thường lệch phải nên hay lấy log trước khi học. <code>TransformedTargetRegressor</code> làm cả hai chiều: học trên log(giá) và trả lời bằng tiền. Ví dụ dưới đây cũng cho thấy ba cách tiền xử lý cùng nằm trong một bảng: khối lượng viên kim cương lấy log rồi z-score, hai tỉ lệ hình học dùng z-score, ba cột chữ dùng one-hot.</p>
+  <div class="code"><pre>import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer, TransformedTargetRegressor
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import FunctionTransformer, OneHotEncoder, StandardScaler
+
+url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/diamonds.csv"
+df = pd.read_csv(url)
+X = df[["carat", "depth", "table", "cut", "color", "clarity"]]
+X_train, X_test, y_train, y_test = train_test_split(X, df["price"], test_size=0.2, random_state=42)
+
+xu_ly = ColumnTransformer([
+    ("log", make_pipeline(FunctionTransformer(np.log, np.exp), StandardScaler()), ["carat"]),
+    ("z", StandardScaler(), ["depth", "table"]),
+    ("chu", OneHotEncoder(), ["cut", "color", "clarity"])])
+mo_hinh = TransformedTargetRegressor(          # học trên log(giá), trả lời bằng USD
+    make_pipeline(xu_ly, LinearRegression()), func=np.log, inverse_func=np.exp)
+mo_hinh.fit(X_train, y_train)
+
+du_doan = mo_hinh.predict(X_test)
+print(pd.DataFrame({"that": y_test, "du_doan": du_doan.round()}).head(3))
+print("MAE:", round(mean_absolute_error(y_test, du_doan)), "USD")
+print("Sai số trên thang log:", round(mean_absolute_error(np.log(y_test), np.log(du_doan)), 2))</pre></div>
+  <p>Trên 10.788 viên kiểm tra, mô hình lệch trung bình 400 USD. Con số 0,1 trên thang log là cùng một mô hình, nhưng người bán không dùng được. Nếu bỏ hết bước log, sai số tăng lên 802 USD và có viên bị đoán giá âm. Lưu ý khi tự đổi ngược: trung bình của log(giá) đổi về bằng hàm mũ sẽ thấp hơn trung bình thật (Duan, 1983), nên hãy đổi từng dự đoán về đơn vị thật rồi mới tính trung bình và sai số.</p>
+  <h3>Quy tắc khi viết báo cáo</h3>
+  <ul>
+    <li>Bảng mô tả, biểu đồ, tâm cụm, giá trị dự đoán, MAE và RMSE đều dùng đơn vị thật. Tên trục phải kèm đơn vị.</li>
+    <li>Vẽ biểu đồ khám phá trên dữ liệu gốc. Trục chạy từ −2 đến 2 là dấu hiệu đã vẽ nhầm dữ liệu sau tiền xử lý.</li>
+    <li>Giá trị đã chuẩn hóa chỉ xuất hiện khi mô tả phương pháp, hoặc khi so ảnh hưởng của các biến khác đơn vị. Lúc đó ghi rõ "tính theo độ lệch chuẩn".</li>
+    <li>Phần phương pháp phải nêu cột nào dùng cách nào, số liệu học từ tập nào.</li>
+  </ul>
+  <div class="lab" data-act="veth"><header><h3>Bài tập 3. Đổi về giá trị thật</h3><span class="pts"></span></header><div class="in" id="g-veth"></div></div>
   <h3>Việc cần làm trước buổi sau</h3>
   <p>Đọc và chạy mục "Prepare the Data for Machine Learning Algorithms" trong <a href="https://github.com/ageron/handson-ml2/blob/master/02_end_to_end_machine_learning_project.ipynb">notebook chương 2 của Géron</a>. Vừa đọc vừa ghi lại: tác giả điền ô thiếu bằng gì, mã hóa cột chữ ra sao, chuẩn hóa ở bước nào.</p>
 </section>
@@ -272,11 +459,15 @@ print("Độ chính xác trên tập kiểm tra:", round(mo_hinh.score(X_test, y
     <li>Rubin, D. B. (1976). Inference and missing data. Biometrika, 63(3), 581–592. <a href="https://doi.org/10.1093/biomet/63.3.581">doi:10.1093/biomet/63.3.581</a></li>
     <li>Troyanskaya, O. và cộng sự (2001). Missing value estimation methods for DNA microarrays. Bioinformatics, 17(6), 520–525. <a href="https://doi.org/10.1093/bioinformatics/17.6.520">doi:10.1093/bioinformatics/17.6.520</a></li>
     <li>Kaufman, S., Rosset, S., Perlich, C., Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. ACM Transactions on Knowledge Discovery from Data, 6(4). <a href="https://doi.org/10.1145/2382577.2382579">doi:10.1145/2382577.2382579</a></li>
+    <li>Kapoor, S., Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based science. Patterns, 4(9), 100804. <a href="https://doi.org/10.1016/j.patter.2023.100804">doi:10.1016/j.patter.2023.100804</a></li>
+    <li>Ambroise, C., McLachlan, G. J. (2002). Selection bias in gene extraction on the basis of microarray gene-expression data. PNAS, 99(10), 6562–6566. <a href="https://doi.org/10.1073/pnas.102102699">doi:10.1073/pnas.102102699</a></li>
+    <li>Amorim, L. B. V., Cavalcanti, G. D. C., Cruz, R. M. O. (2022). The choice of scaling technique matters for classification performance. Applied Soft Computing, 133, 109924. <a href="https://doi.org/10.1016/j.asoc.2022.109924">doi:10.1016/j.asoc.2022.109924</a></li>
+    <li>Duan, N. (1983). Smearing estimate: a nonparametric retransformation method. Journal of the American Statistical Association. <a href="https://doi.org/10.1080/01621459.1983.10478017">doi:10.1080/01621459.1983.10478017</a></li>
     <li>Jolliffe, I. T., Cadima, J. (2016). Principal component analysis: a review and recent developments. Philosophical Transactions of the Royal Society A, 374. <a href="https://doi.org/10.1098/rsta.2015.0202">doi:10.1098/rsta.2015.0202</a></li>
     <li>Géron, A. (2022). Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow. O'Reilly Media.</li>
-    <li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/preprocessing.html">Preprocessing data</a>.</li>
+    <li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/preprocessing.html">Preprocessing data</a>, <a href="https://scikit-learn.org/stable/common_pitfalls.html">Common pitfalls and recommended practices</a>.</li>
   </ul>
 </div></footer>
-<script src="../assets/cluster.js"></script><script src="../assets/supervised.js"></script><script src="../assets/config.js"></script><script src="../assets/store.js"></script><script src="../assets/ui.js"></script><script src="nganhang.js"></script><script src="chuong3.js"></script>
+<script src="../assets/cluster.js"></script><script src="../assets/supervised.js"></script><script src="../assets/config.js"></script><script src="../assets/store.js"></script><script src="../assets/ui.js"></script><script src="../assets/khach.js"></script><script src="nganhang.js"></script><script src="chuong3.js"></script>
 </body>
 </html>

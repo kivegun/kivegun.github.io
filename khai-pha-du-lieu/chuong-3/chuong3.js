@@ -20,6 +20,9 @@
   deck($("#g-kieuloi"), "kieuloi", `Mỗi lượt có 8 tình huống, rút ngẫu nhiên từ ${B.kieuloi.length} tình huống.`, each("kieuloi", B.kieuloi, KINDS, 2), KINDS);
   deck($("#g-xuly"), "xuly", `Mỗi lượt có 8 tình huống, rút ngẫu nhiên từ ${B.xuly.length} tình huống. Chọn cách làm hợp lý nhất.`, () => draw("xuly", B.xuly, 8));
 
+  deck($("#g-thang"), "thang", `Mỗi lượt có 10 cột, rút ngẫu nhiên từ ${B.thang.length} cột. Chọn cách nên thử trước theo bảng ở trên.`, each("thang", B.thang, B.THANG, 2), B.THANG);
+  deck($("#g-rori"), "rori", `Mỗi lượt có 8 tình huống, rút ngẫu nhiên từ ${B.rori.length} tình huống. Chỉ ra chỗ rò rỉ, nếu có.`, each("rori", B.rori, B.RORI, 2), B.RORI);
+
   /* ===== Hình đầu trang: dữ liệu thô được sửa qua bốn bước ===== */
   (function () {
     const r = C.rng(11), N = 46, pts = [];
@@ -233,7 +236,154 @@
     };
   });
 
-  /* ===== Trò chơi 3: xoay trục tìm hướng có phương sai lớn nhất ===== */
+  /* ===== 3.4 Một cột, năm cách chuẩn hóa ===== */
+  (function () {
+    const r = C.rng(8), N = 400, G = () => C.gauss(r), D = {
+      tuoi: Array.from({ length: N }, () => clamp(40 + 9 * G(), 16, 66)), thu: Array.from({ length: N }, () => Math.exp(Math.log(12) + 0.62 * G())),
+      diem: Array.from({ length: N }, () => clamp(7.4 + 1.6 * G(), 1, 10)), lai: Array.from({ length: N }, (_, i) => (i < 5 ? [310, 262, -145, 395, 224][i] : 6 + 14 * G())) };
+    const UN = { tuoi: "tuổi", thu: "triệu đồng", diem: "điểm", lai: "triệu đồng" }, TEN = { mm: "Min-max", z: "z-score", dec: "Decimal scaling", rb: "Robust", log: "Log rồi z-score" };
+    const skew = (a) => { const m = mean(a), s = sd(a); return mean(a.map((v) => ((v - m) / s) ** 3)); };
+    function scale(a, m, fix) {
+      if (m === "log") { if (Math.min(...a) <= 0) return null; a = a.map(Math.log); m = "z"; }
+      if (m === "mm") { const [l, h] = fix || [Math.min(...a), Math.max(...a)]; return a.map((v) => (v - l) / (h - l)); }
+      if (m === "z") { const c = mean(a), s = sd(a); return a.map((v) => (v - c) / s); }
+      if (m === "rb") { const c = median(a), w = quantile(a, 0.75) - quantile(a, 0.25); return a.map((v) => (v - c) / w); }
+      let j = 0; while (Math.max(...a.map(Math.abs)) / 10 ** j >= 1) j++; return a.map((v) => v / 10 ** j);
+    }
+    const SAY = {
+      tuoi: { mm: "Dùng được, nhưng 0 và 1 ở đây là khách trẻ nhất và già nhất trong mẫu. Khách mới già hơn sẽ vượt quá 1.", z: "Hợp với cột này. Phần lớn khách nằm trong khoảng từ −2 đến 2, đọc ngay được ai trẻ hay già hơn mức chung.", dec: "Chỉ chia cho 100. Hình dạng giữ nguyên, độ lệch chuẩn chưa đưa về mức chung với cột khác.", rb: "Gần giống z-score, chỉ khác tỉ lệ, vì cột không có ngoại lai.", log: "Không cần. Cột vốn cân đối, lấy log lại làm nó lệch sang trái." },
+      thu: { mm: "Vài khách giàu chiếm phần lớn thang đo, 90% số khách còn lại bị dồn về phía trái.", z: "Cùng thang với cột khác, nhưng vẫn lệch y như cũ. Khách giàu nhất có z rất lớn.", dec: "Chỉ dời dấu phẩy, độ lệch còn nguyên.", rb: "Phần đông khách được trải ra hợp lý, đuôi phải vẫn dài.", log: "Hợp với cột này. Log co đuôi lại, histogram trở nên cân đối rồi z-score đưa về cùng thang." },
+      diem: { mm: "Hợp với cột này. Lấy min = 1 và max = 10 của thang điểm, không lấy của mẫu, nên khách mới không bao giờ vượt ra ngoài.", z: "Dùng được, nhưng mất ý nghĩa của hai đầu thang điểm.", dec: "Chia cho 100 vì có điểm 10, nên mọi giá trị nằm dưới 0,1 và quá nhỏ so với cột khác.", rb: "Dùng được, nhưng mất ý nghĩa của hai đầu thang điểm.", log: "Không hợp. Điểm hơi lệch trái, lấy log làm lệch thêm." },
+      lai: { mm: "Năm khoản rất lớn chiếm gần hết thang đo. 90% số tháng bị ép vào một dải rất hẹp.", z: "Năm khoản lớn làm độ lệch chuẩn phình ra, nên các tháng bình thường nằm sát nhau quanh 0.", dec: "Chia cho 1.000 vì có khoản 395 triệu cần nhỏ hơn 1 và số mũ nhỏ nhất đủ dùng là 3.", rb: "Hợp với cột này. Các tháng bình thường trải quanh 0, năm khoản lớn vẫn nằm xa để còn nhận ra.", log: "Không làm được. Cột có số âm nên không lấy logarit được." } };
+    let A, Z, unit;
+    const plot = new Plot($("#cg-cv"), (p) => {
+      const pane = (a, y0, h, title, col) => {
+        const g = p.g, lo = Math.min(...a), hi = Math.max(...a), n = 40, w = (hi - lo) / n, b = Array(n).fill(0), X = (v) => 5 + (90 * (v - lo)) / (hi - lo); a.forEach((v) => b[Math.min(n - 1, Math.floor((v - lo) / w))]++);
+        const top = Math.max(...b), q1 = quantile(a, 0.05), q2 = quantile(a, 0.95);
+        g.fillStyle = col + "22"; g.fillRect(X(q1) * p.s, y0 * p.s, (X(q2) - X(q1)) * p.s, h * p.s);
+        b.forEach((c, i) => { if (!c) return; const H = Math.max(0.5, (h * c) / top); g.fillStyle = col; g.fillRect(X(lo + i * w) * p.s + 0.5, (y0 + h - H) * p.s, (90 / n) * p.s - 1, H * p.s); });
+        p.line({ x: 4, y: y0 + h }, { x: 96, y: y0 + h }, "#8b99b3", 1.4); p.text(title, { x: 4, y: y0 - 3.4 }, { align: "left", bold: true, color: INK });
+        const raw = (hi - lo) / 6, mag = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map((k) => k * mag).find((v) => v >= raw), dg = Math.max(0, -Math.floor(Math.log10(st) + 1e-9));
+        for (let v = Math.ceil(lo / st - 1e-9) * st; v <= hi + 1e-9; v += st) { p.line({ x: X(v), y: y0 + h }, { x: X(v), y: y0 + h + 1 }, "#8b99b3", 1.2); p.text(vn(Math.abs(v) < 1e-9 ? 0 : v, dg), { x: X(v), y: y0 + h + 3.4 }); }
+      };
+      pane(A, 7, 20, `Giá trị gốc (${unit})`, NEUTRAL);
+      if (Z) pane(Z, 42, 20, TEN[$("#cg-m").value], COLORS[0]); else p.text("Không tính được vì cột có số âm", { x: 50, y: 52 }, { color: OUT });
+    });
+    function paint() {
+      const c = $("#cg-c").value, m = $("#cg-m").value; A = D[c]; unit = UN[c]; Z = scale(A, m, c === "diem" ? [1, 10] : null);
+      const set = (id, v) => ($("#cg-" + id).textContent = Z ? v() : "–"); set("lo", () => vn(Math.min(...Z), 2)); set("hi", () => vn(Math.max(...Z), 2)); set("sd", () => vn(sd(Z), 2)); set("mid", () => `${vn(quantile(Z, 0.05), 2)} đến ${vn(quantile(Z, 0.95), 2)}`);
+      const best = { tuoi: "z", thu: "log", diem: "mm", lai: "rb" }[c] === m;
+      sayTo("#cg-say")(`${SAY[c][m]}${c === "thu" && m === "log" ? ` Độ lệch (skewness) giảm từ ${vn(skew(A), 2)} còn ${vn(Math.abs(skew(Z)), 2)}.` : ""}`, best ? "ok" : Z ? "" : "no"); plot.draw();
+    }
+    $("#cg-c").onchange = $("#cg-m").onchange = paint; paint();
+    window.KPDL_CG = { D, scale, sd, skew }; /* dùng khi kiểm thử */
+  })();
+
+  /* ===== 3.6 Chia tập: 120 khách, 12 người rời mạng ===== */
+  (function () {
+    const N = 120, K = 12, lab = Array.from({ length: N }, (_, i) => (i < K ? 1 : 0)); let strat = false, S0, H;
+    function split(ratio) {
+      const nt = Math.round(N * ratio), ids = lab.map((_, i) => i);
+      if (!strat) { const o = shuffle(ids); return { test: o.slice(0, nt), train: o.slice(nt) }; }
+      const k = Math.round(nt * (K / N)), a = shuffle(ids.slice(0, K)), b = shuffle(ids.slice(K)); return { test: a.slice(0, k).concat(b.slice(0, nt - k)), train: a.slice(k).concat(b.slice(nt - k)) };
+    }
+    const cnt = (a) => a.filter((i) => lab[i]).length;
+    const plot = new Plot($("#tt-cv"), (p) => {
+      const rows = 10, cw = 6.6, ch = 5.6, put = (a, x0, t) => { p.text(t, { x: x0, y: 5 }, { align: "left", bold: true, color: INK }); a.forEach((i, k) => p.mark({ x: x0 + 2.2 + Math.floor(k / rows) * cw, y: 12.5 + (k % rows) * ch }, lab[i] ? 1 : 0, { color: lab[i] ? COLORS[1] : COLORS[0] })); };
+      const c = Math.ceil(S0.train.length / rows), xs = 5 + c * cw + 4; put(S0.train, 5, `Huấn luyện: ${S0.train.length}`); p.line({ x: xs - 3, y: 3 }, { x: xs - 3, y: 69 }, "#8b99b3", 1.4); put(S0.test, xs, `Kiểm tra: ${S0.test.length}`);
+    });
+    const hist = new Plot($("#tt-h"), (p) => {
+      const top = Math.max(...H), n = K + 1, w = 90 / n, cur = cnt(S0.test); p.text("Số khách rời mạng rơi vào tập kiểm tra, 500 lần chia", { x: 3, y: 4 }, { align: "left" });
+      H.forEach((c, i) => { const h = (25 * c) / top; p.g.fillStyle = i === cur ? COLORS[1] : "#9db7e0"; p.g.fillRect((5 + i * w + 0.7) * p.s, (37 - h) * p.s, (w - 1.4) * p.s, h * p.s); if (c) p.text(vn(c), { x: 5 + (i + 0.5) * w, y: 37 - h - 2.4 }); p.text(String(i), { x: 5 + (i + 0.5) * w, y: 40.4 }); });
+      p.line({ x: 4, y: 37 }, { x: 96, y: 37 }, "#8b99b3", 1.4);
+    }, 0.44);
+    function paint(keep) {
+      const r = +$("#tt-r").value / 100; if (!keep) S0 = split(r); H = Array(K + 1).fill(0); for (let i = 0; i < 500; i++) H[cnt(split(r).test)]++;
+      const a = cnt(S0.test), b = cnt(S0.train), ideal = Math.round(N * r * (K / N) * 10) / 10, far = H.reduce((s, c, i) => s + (Math.abs(i - ideal) >= 2 ? c : 0), 0); $("#tt-ro").textContent = vn(r * 100) + "%";
+      const pc = (x, n) => `${x}/${n}, ${vn((x / n) * 100, 1)}%`; $("#tt-a").textContent = pc(a, S0.test.length); $("#tt-b").textContent = pc(b, S0.train.length);
+      sayTo("#tt-say")(strat ? `Bật phân tầng thì lần nào cũng có đúng ${a} khách rời mạng trong tập kiểm tra. Tỉ lệ ở hai tập gần bằng 10% của cả bảng.` : `Chia hoàn toàn ngẫu nhiên. Trung bình phải có ${vn(ideal, ideal % 1 ? 1 : 0)} khách rời mạng trong tập kiểm tra, nhưng ${far} trong 500 lần chia lệch từ 2 người trở lên${H[0] ? `, trong đó ${H[0]} lần không có ai` : ""}.${a === 0 ? " Lần này không có ai, nên không thể đo mô hình bắt được khách rời mạng hay không." : ""}`, strat ? "ok" : a === 0 ? "no" : ""); plot.draw(); hist.draw();
+    }
+    $("#tt-r").oninput = () => paint(); $("#tt-new").onclick = () => paint(); $("#tt-s").onclick = (e) => { strat = !strat; e.currentTarget.setAttribute("aria-pressed", strat); paint(); }; paint();
+    window.KPDL_TT = { get s() { return S0; }, get h() { return H; }, cnt }; /* dùng khi kiểm thử */
+  })();
+
+  /* ===== 3.6 Rò rỉ khi chọn biến: dữ liệu và nhãn đều ngẫu nhiên ===== */
+  (function () {
+    const PS = [20, 100, 500, 2000, 5000], N = 60, KEEP = 20, SETS = 20; let res = null, base = 1;
+    /* Chọn KEEP biến có chênh lệch trung bình giữa hai lớp lớn nhất so với độ lệch chuẩn, chỉ dựa vào các dòng trong rows */
+    function pick(X, y, p, rows) {
+      const m0 = new Float64Array(p), m1 = new Float64Array(p), q = new Float64Array(p); let n1 = 0;
+      rows.forEach((i) => { const o = i * p, m = y[i] ? m1 : m0; n1 += y[i]; for (let j = 0; j < p; j++) { const v = X[o + j]; m[j] += v; q[j] += v * v; } });
+      const n = rows.length, n0 = n - n1, sc = Array.from({ length: p }, (_, j) => { const a = m0[j] / n0, b = m1[j] / n1, w = q[j] - n0 * a * a - n1 * b * b; return [Math.abs(a - b) / Math.sqrt(w), j]; });
+      return sc.sort((a, b) => b[0] - a[0]).slice(0, KEEP).map((e) => e[1]);
+    }
+    function one(seed, p) {
+      const r = C.rng(seed), X = new Float32Array(N * p), y = shuffleBy(Array.from({ length: N }, (_, i) => i % 2), r); for (let i = 0; i < X.length; i++) X[i] = C.gauss(r);
+      const all = y.map((_, i) => i), pre = pick(X, y, p, all); let a = 0, b = 0;
+      for (let f = 0; f < 5; f++) {
+        const te = all.filter((i) => i % 5 === f), tr = all.filter((i) => i % 5 !== f);
+        [pre, pick(X, y, p, tr)].forEach((cols, w) => {
+          const c = [0, 1].map((k) => { const g = tr.filter((i) => y[i] === k); return cols.map((j) => mean(g.map((i) => X[i * p + j]))); });
+          const hit = te.filter((i) => { const d = c.map((m) => cols.reduce((s, j, t) => s + (X[i * p + j] - m[t]) ** 2, 0)); return (d[1] < d[0] ? 1 : 0) === y[i]; }).length; w ? (b += hit) : (a += hit);
+        });
+      }
+      return [a / N, b / N];
+    }
+    const shuffleBy = (a, r) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const Y = (v) => 60 - 52 * v, plot = new Plot($("#rr-cv"), (p) => {
+      [0, 0.25, 0.5, 0.75, 1].forEach((v) => { p.line({ x: 12, y: Y(v) }, { x: 97, y: Y(v) }, "#d3dbe8"); p.text(vn(v * 100) + "%", { x: 10.6, y: Y(v) }, { align: "right" }); });
+      const g = p.g; g.save(); g.setLineDash([6, 4]); p.line({ x: 12, y: Y(0.5) }, { x: 97, y: Y(0.5) }, INK, 1.6); g.restore();
+      [["Chọn trước khi chia", 33], ["Chọn sau khi chia", 76]].forEach(([t, x], k) => {
+        p.text(t, { x, y: 66 }, { bold: true, color: k ? COLORS[2] : OUT }); if (!res) return;
+        res.forEach((e, i) => p.mark({ x: x - 13 + (26 * ((i * 7) % SETS)) / (SETS - 1), y: Y(e[k]) }, k ? 0 : 2, { color: k ? COLORS[2] : OUT })); const m = mean(res.map((e) => e[k])); p.line({ x: x - 16, y: Y(m) }, { x: x + 16, y: Y(m) }, k ? COLORS[2] : OUT, 3);
+      });
+    });
+    function paint() {
+      const p = PS[+$("#rr-p").value]; $("#rr-po").textContent = vn(p); res = Array.from({ length: SETS }, (_, i) => one(base * 1000 + i, p));
+      const a = mean(res.map((e) => e[0])), b = mean(res.map((e) => e[1])); $("#rr-a").textContent = vn(a * 100) + "%"; $("#rr-b").textContent = vn(b * 100) + "%";
+      sayTo("#rr-say")(p === KEEP ? "Có 20 biến và giữ cả 20 nên không phải chọn gì, hai cách cho kết quả như nhau." : `Có ${vn(p)} biến ngẫu nhiên, giữ 20 biến trông liên quan nhất với nhãn. Chọn trên cả 60 dòng thì mô hình đúng ${vn(a * 100)}%, chọn lại trong từng lần chia thì chỉ đúng ${vn(b * 100)}%. Càng nhiều biến, càng dễ có biến trùng khớp do may rủi.`, a - b > 0.15 ? "no" : ""); plot.draw();
+    }
+    $("#rr-p").oninput = () => ($("#rr-po").textContent = vn(PS[+$("#rr-p").value])); $("#rr-p").onchange = paint; $("#rr-new").onclick = () => { base++; paint(); };
+    $("#rr-po").textContent = vn(PS[3]); sayTo("#rr-say")("Đang tính.");
+    const ob = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { ob.disconnect(); setTimeout(paint, 30); } }, { rootMargin: "300px" }); ob.observe($("#rr-lab"));
+  })();
+
+  /* ===== 3.7 Cùng một kết quả, hai cách báo cáo ===== */
+  (function () {
+    const M = window.KHACH, n = M.thu.length, st = [M.thu, M.chi].map((a) => ({ m: mean(a), s: sd(a) })), Zp = M.thu.map((v, i) => ({ x: (v - st[0].m) / st[0].s, y: (M.chi[i] - st[1].m) / st[1].s }));
+    const km = C.bestKmeans(Zp, 5, 20, 7), REF = [[55, 50], [87, 82], [26, 79], [88, 17], [26, 21]], back = (c) => [c.x * st[0].s + st[0].m, c.y * st[1].s + st[1].m];
+    const cents = km.cents || km.centroids, map = REF.map((q) => cents.map((c, i) => [Math.hypot(back(c)[0] - q[0], back(c)[1] - q[1]), i]).sort((a, b) => a[0] - b[0])[0][1]), lab = km.labels.map((l) => map.indexOf(l));
+    const G = REF.map((_, k) => { const ix = lab.map((l, i) => (l === k ? i : -1)).filter((i) => i >= 0), f = (a) => mean(ix.map((i) => a[i])); return { n: ix.length, z: [f(Zp.map((p) => p.x)), f(Zp.map((p) => p.y))], r: [f(M.thu), f(M.chi)], t: f(M.tuoi) }; });
+    let real = false, sel = -1;
+    const raw = { x: [0, 150], y: [0, 105] }, zr = { x: raw.x.map((v) => (v - st[0].m) / st[0].s), y: raw.y.map((v) => (v - st[1].m) / st[1].s) };
+    const AR = axes({ ...raw, xt: [0, 30, 60, 90, 120, 150], yt: [0, 20, 40, 60, 80, 100], xl: "Thu nhập (nghìn USD một năm)", yl: "Điểm chi tiêu (1 đến 100)" }), AZ = axes({ ...zr, xt: [-2, -1, 0, 1, 2, 3], yt: [-1, 0, 1, 2], xl: "Thu nhập (z-score)", yl: "Điểm chi tiêu (z-score)" });
+    const plot = new Plot($("#gt-cv"), (p) => {
+      (real ? AR : AZ).draw(p); M.thu.forEach((v, i) => p.dot(AR.at(v, M.chi[i]), COLORS[lab[i]], i === sel ? { r: p.r * 1.7, hollow: true } : {})); G.forEach((g, k) => p.centroid(AR.at(...g.r), COLORS[k], k + 1));
+    });
+    const NOTE = ["Thu nhập và chi tiêu đều ở mức giữa", "Thu nhập cao, chi nhiều", "Thu nhập thấp nhưng chi nhiều", "Thu nhập cao nhưng chi ít", "Thu nhập thấp, chi ít"];
+    function paint() {
+      $("#gt-z").setAttribute("aria-pressed", !real); $("#gt-r").setAttribute("aria-pressed", real);
+      $("#gt-t").innerHTML = `<tr><th>Nhóm</th><th>Số khách</th><th>Thu nhập</th><th>Chi tiêu</th>${real ? "<th>Tuổi</th>" : ""}</tr>` + G.map((g, k) => `<tr><td>${k + 1}</td><td class="num">${g.n}</td><td class="num">${vn((real ? g.r : g.z)[0], real ? 1 : 2)}</td><td class="num">${vn((real ? g.r : g.z)[1], real ? 1 : 2)}</td>${real ? `<td class="num">${vn(g.t, 1)}</td>` : ""}</tr>`).join("");
+      let t = real ? `Nhóm 2 gồm ${G[1].n} khách, thu nhập trung bình ${vn(G[1].r[0], 1)} nghìn USD một năm, điểm chi tiêu ${vn(G[1].r[1], 1)}, tuổi trung bình ${vn(G[1].t, 1)}. Bộ phận bán hàng hiểu ngay.` : `Nhóm 2 có thu nhập ${vn(G[1].z[0], 2)} và chi tiêu ${vn(G[1].z[1], 2)}. Đọc xong vẫn chưa biết họ kiếm bao nhiêu.`;
+      if (sel >= 0) { const k = lab[sel]; t = real ? `Khách này ${M.tuoi[sel]} tuổi, thu nhập ${M.thu[sel]} nghìn USD, điểm chi tiêu ${M.chi[sel]}, thuộc nhóm ${k + 1}. ${NOTE[k]}.` : `Khách này có thu nhập z = ${vn(Zp[sel].x, 2)}, chi tiêu z = ${vn(Zp[sel].y, 2)}, thuộc nhóm ${k + 1}. Bấm Đơn vị thật để xem đó là ai.`; }
+      sayTo("#gt-say")(t, real ? "ok" : ""); plot.draw();
+    }
+    $("#gt-z").onclick = () => { real = false; paint(); }; $("#gt-r").onclick = () => { real = true; paint(); };
+    plot.cv.addEventListener("click", (e) => { const q = plot.pos(e); let b = -1, bd = 24 / plot.s; M.thu.forEach((v, i) => { const a = AR.at(v, M.chi[i]), d = Math.hypot(a.x - q.x, a.y - q.y); if (d < bd) { bd = d; b = i; } }); sel = b; paint(); });
+    paint(); window.KPDL_GT = G; /* dùng khi kiểm thử */
+  })();
+
+  /* ===== Bài tập 3: đổi về giá trị thật ===== */
+  sheet($("#g-veth"), "veth", () => {
+    const m = rand(24, 60) / 2, s = rand(6, 20) / 2, z = pickOne([-1.4, -0.8, -0.6, 0.6, 0.8, 1.2, 1.5, 1.8]), a = rand(18, 24), b = a + pickOne([40, 45, 50, 55]), u = pickOne([0.2, 0.3, 0.4, 0.6, 0.7]), M2 = rand(8, 24) * 10, S2 = rand(4, 12) * 5, z2 = pickOne([-1.2, -0.7, 0.4, 0.9, 1.3]), e = pickOne([0.3, 0.35, 0.4, 0.45, 0.5]), h = pickOne([0.4, 0.5, 0.6, 0.7]), sg = (v) => (v < 0 ? "−" : "+");
+    return {
+      de: `<p>Mọi cột đã được chuẩn hóa trước khi chạy mô hình. Những con số học từ tập huấn luyện:</p><div class="scroll"><table><tr><th>Cột</th><th>Cách chuẩn hóa</th><th>Con số đã học</th></tr><tr><td>Thu nhập (triệu đồng một tháng)</td><td>z-score</td><td>trung bình ${vn(m, 1)}, độ lệch chuẩn ${vn(s, 1)}</td></tr><tr><td>Tuổi</td><td>Min-max</td><td>nhỏ nhất ${a}, lớn nhất ${b}</td></tr><tr><td>Chi tiêu (triệu đồng một năm)</td><td>z-score</td><td>trung bình ${M2}, độ lệch chuẩn ${S2}</td></tr></table></div>`,
+      items: [{ id: "v-z", n: `Tâm cụm có Thu nhập z = ${vn(z, 1)}. Thu nhập thật là bao nhiêu triệu?`, v: m + z * s }, { id: "v-mm", n: `Tâm cụm có Tuổi min-max = ${vn(u, 1)}. Tuổi thật là bao nhiêu?`, v: a + u * (b - a) }, { id: "v-du", n: `Mô hình đoán Chi tiêu z = ${vn(z2, 1)}. Chi tiêu thật là bao nhiêu triệu?`, v: M2 + z2 * S2 }, { id: "v-rmse", n: `RMSE của Chi tiêu trên thang z là ${vn(e, 2)}. RMSE thật là bao nhiêu triệu?`, v: e * S2 }, { id: "v-he", n: `Hệ số của Thu nhập trên thang z là ${vn(h, 1)}. Thu nhập tăng 1 triệu thì Chi tiêu tăng bao nhiêu triệu?`, v: (h * S2) / s }],
+      why: `<p>Thu nhập: ${vn(m, 1)} ${sg(z)} ${vn(Math.abs(z), 1)} × ${vn(s, 1)} = ${vn(m + z * s, 2)}. Tuổi: ${a} + ${vn(u, 1)} × (${b} − ${a}) = ${vn(a + u * (b - a), 2)}. Chi tiêu: ${M2} ${sg(z2)} ${vn(Math.abs(z2), 1)} × ${S2} = ${vn(M2 + z2 * S2, 2)}.</p><p>RMSE chỉ nhân độ lệch chuẩn: ${vn(e, 2)} × ${S2} = ${vn(e * S2, 2)}. Hệ số nhân độ lệch chuẩn của Chi tiêu rồi chia độ lệch chuẩn của Thu nhập: ${vn(h, 1)} × ${S2} / ${vn(s, 1)} = ${vn((h * S2) / s, 2)}.</p>`,
+    };
+  });
+
+  /* ===== Trò chơi 4: xoay trục tìm hướng có phương sai lớn nhất ===== */
   (function () {
     const el = $("#g-pca"), O = { x: 50, y: 36 }, LV = [[17, 3.2], [15, 6], [13, 7.5]], NOTE = ["Màn 1: các điểm nằm gần một đường thẳng.", "Màn 2: các điểm tản rộng hơn.", "Màn 3: hai hướng gần bằng nhau, khó thấy hơn."];
     const pca = (P) => { const mx = mean(P.map((p) => p.x)), my = mean(P.map((p) => p.y)); let a = 0, b = 0, c = 0; P.forEach((p) => { a += (p.x - mx) ** 2; b += (p.x - mx) * (p.y - my); c += (p.y - my) ** 2; }); const n = P.length; a /= n; b /= n; c /= n; const th = 0.5 * Math.atan2(2 * b, a - c), v = (t) => a * Math.cos(t) ** 2 + 2 * b * Math.cos(t) * Math.sin(t) + c * Math.sin(t) ** 2; return { th, v, all: a + c, mx, my }; };
@@ -292,16 +442,18 @@
     () => { const lo = rand(1, 12) * 5, w = pickOne([20, 40, 50, 80, 100, 200]), k = rand(1, 19), x = lo + (w * k) / 20, hi = lo + w; if (!Number.isInteger(x) || k === 10) return null; return q("t-mm", `Một cột có nhỏ nhất ${lo}, lớn nhất ${hi}. Giá trị ${x} sau chuẩn hóa min-max là bao nhiêu?`, vn(k / 20, 2), shuffle([x / hi, (hi - x) / w, (x - lo) / hi, x / w].map((v) => vn(v, 2))), `(${x} − ${lo}) / (${hi} − ${lo}) = ${vn(k / 20, 2)}.`); },
     () => { const m = rand(8, 40) * 5, s = pickOne([2, 4, 6, 8, 10, 20]), k = pickOne([-2.5, -2, -1.5, -0.5, 0.5, 1.5, 2, 2.5]), x = m + k * s; return q("t-z", `Cột có trung bình ${m}, độ lệch chuẩn ${s}. z-score của ${x} là bao nhiêu?`, vn(k, 1), shuffle([vn(-k, 1), vn(k * s, 1), vn(k / 2, 1), vn(k + 1, 1), vn(x / s, 1)]), `(${x} − ${m}) / ${s} = ${vn(k, 1)}.`); },
     () => { const m = rand(10, 60) * 5, s = rand(2, 15) * 2, k = pickOne([-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2]); return q("t-nguoc", `Cột có trung bình ${m}, độ lệch chuẩn ${s}. Một giá trị có z = ${vn(k, 1)}. Giá trị gốc là bao nhiêu?`, vn(m + k * s, 0), shuffle([m - k * s, k * s, m + 2 * k * s, m + s * (k + 1)].map((v) => vn(v, 0))), `x = trung bình + z × độ lệch chuẩn = ${m} ${k < 0 ? "−" : "+"} ${vn(Math.abs(k * s), 0)}.`); },
-    () => { const e = rand(2, 4), hi = rand(2 * 10 ** (e - 1), 10 ** e - 1), lo = -rand(1, 9) * 10 ** (e - 2) * (Math.random() < 0.5 ? 1 : 0); if (hi % 10 === 0) return null; return q("t-dec", `Cột có giá trị từ ${vn(lo)} đến ${vn(hi)}. Decimal scaling biến ${vn(hi)} thành bao nhiêu?`, vn(hi / 10 ** e, e), [vn(hi / 10 ** (e - 1), e - 1), vn(hi / 10 ** (e + 1), e + 1), vn(1, 0), vn(hi / 10 ** (e - 2), Math.max(0, e - 2))], `Số mũ nhỏ nhất để mọi giá trị tuyệt đối nhỏ hơn 1 là ${e}, nên chia cho ${vn(10 ** e)}.`); },
+    () => { const e = rand(2, 4), hi = rand(2 * 10 ** (e - 1), 10 ** e - 1), lo = -rand(1, 9) * 10 ** (e - 2) * (Math.random() < 0.5 ? 1 : 0) || 0; if (hi % 10 === 0) return null; return q("t-dec", `Cột có giá trị từ ${vn(lo)} đến ${vn(hi)}. Decimal scaling biến ${vn(hi)} thành bao nhiêu?`, vn(hi / 10 ** e, e), [vn(hi / 10 ** (e - 1), e - 1), vn(hi / 10 ** (e + 1), e + 1), vn(1, 0), vn(hi / 10 ** (e - 2), Math.max(0, e - 2))], `Số mũ nhỏ nhất để mọi giá trị tuyệt đối nhỏ hơn 1 là ${e}, nên chia cho ${vn(10 ** e)}.`); },
     () => { const a = rand(2, 20), b = a + rand(1, 4), c = b + rand(5, 14); if ((a + b + c) % 3) return null; const m = (a + b + c) / 3; return q("t-gio", `Giỏ gồm ${a}; ${b}; ${c}. Làm trơn theo trung bình giỏ thì ba giá trị này thành gì?`, `${m}; ${m}; ${m}`, shuffle([`${b}; ${b}; ${b}`, `${a}; ${a}; ${c}`, `${a}; ${m}; ${c}`, `${c}; ${c}; ${c}`]), `Trung bình của giỏ là (${a} + ${b} + ${c}) / 3 = ${m}.`); },
     () => { const q1 = rand(8, 30) * 2, w = rand(2, 10) * 2, q3 = q1 + w, up = Math.random() < 0.5, u = q3 + 1.5 * w, l = q1 - 1.5 * w; return q("t-iqr", `Q1 = ${q1}, Q3 = ${q3}. Theo quy tắc 1,5 IQR, giá trị ${up ? "lớn hơn" : "nhỏ hơn"} bao nhiêu bị coi là ngoại lai?`, vn(up ? u : l), shuffle((up ? [q3 + w, q1 + 1.5 * w, q3 + 3 * w, 1.5 * q3] : [q1 - w, q3 - 1.5 * w, q1 - 3 * w, q1 / 1.5]).map((v) => vn(v, v % 1 ? 1 : 0))), `IQR = ${w}. ${up ? `${q3} + 1,5 × ${w} = ${u}` : `${q1} − 1,5 × ${w} = ${vn(l)}`}.`); },
     () => { const s = [rand(4, 8), rand(9, 12), rand(13, 16), rand(17, 20), rand(12, 24) * 10], m = mean(s); return q("t-dien", `Cột Thu nhập (triệu đồng): ${shuffle(s.map(String).concat("?")).join("; ")}. Điền ô ? bằng trung vị thì được bao nhiêu?`, vn(s[2]), shuffle([vn(m, m % 1 ? 1 : 0), vn(s[4]), "0", vn((s[2] + s[3]) / 2, (s[2] + s[3]) % 2 ? 1 : 0)]), `Sắp xếp năm giá trị đã biết: ${s.join("; ")}. Số đứng giữa là ${s[2]}, còn trung bình là ${vn(m, 1)} vì bị ${s[4]} kéo lên.`); },
     () => { const L = "ABCDE".slice(0, rand(3, 5)).split(""), hit = shuffle(L).slice(0, L.length - 1 - rand(0, 1)), R = shuffle([...hit, pickOne(hit), "X", ...(Math.random() < 0.5 ? ["Y"] : [])]), inner = R.filter((r) => L.includes(r)).length, ext = R.length - inner, left = inner + L.filter((l) => !R.includes(l)).length, how = pickOne([["trong (inner)", inner, "chỉ giữ mã có ở cả hai bảng"], ["trái từ bảng khách", left, "giữ thêm khách chưa có đơn"], ["ngoài (outer)", left + ext, "giữ mọi mã của cả hai bảng"]]); return q("t-noi", `Bảng khách có mã ${L.join(", ")}. Bảng đơn hàng có mã ${R.join(", ")}. Nối ${how[0]} cho bao nhiêu dòng?`, vn(how[1]), shuffle([inner, left, left + ext, L.length + R.length, L.length * R.length].map((v) => vn(v))), `Có ${inner} đơn khớp với khách. Kiểu nối này ${how[2]}, nên được ${how[1]} dòng.`); },
     () => { const c = rand(38, 58), d = rand(16, 24), e = rand(8, 13), f = rand(4, 7), g = 100 - c - d - e - f; if (g < 1 || g >= f) return null; const r = [c, d, e, f, g], p = pickOne([70, 80, 90, 95]); let s = 0, k = 0; while (s < p) s += r[k++]; const o = [1, 2, 3, 4, 5].filter((v) => v !== k); return q("t-pca", `Năm thành phần chính giữ lần lượt ${r.join("%, ")}% phương sai. Cần ít nhất mấy thành phần để giữ từ ${p}% trở lên?`, String(k), shuffle(o).map(String), `Cộng dồn ${k} thành phần đầu được ${s}%.`); },
     () => { const k = rand(3, 8), g = rand(2, 4), n = rand(2, 6); return q("t-hot", `Bảng có ${n} biến số, cột Tỉnh có ${k} giá trị khác nhau và cột Hạng thẻ có ${g} giá trị khác nhau. One-hot đầy đủ hai cột chữ thì bảng có bao nhiêu cột?`, vn(n + k + g), shuffle([n + 2, n + k * g, k + g, n + k + g + 2, n + k + g - 2].map((v) => vn(v))), `${n} cột số, thêm ${k} cột cho Tỉnh và ${g} cột cho Hạng thẻ.`); },
+    () => { const lo = rand(2, 12) * 5, w = pickOne([20, 40, 60, 80, 100]), k = pickOne([0.2, 0.25, 0.3, 0.4, 0.6, 0.7, 0.75, 0.8]), x = lo + w * k, d = k * 100 % 10 ? 2 : 1; return q("t-mmng", `Cột Tuổi thiết bị (tháng) có nhỏ nhất ${lo}, lớn nhất ${lo + w}. Một thiết bị có giá trị min-max ${vn(k, d)}. Tuổi thật là bao nhiêu tháng?`, vn(x), shuffle([k * w, k * (lo + w), lo + w - k * w, lo + w * k + lo].map((v) => vn(v, v % 1 ? 1 : 0))), `x = ${lo} + ${vn(k, d)} × (${lo + w} − ${lo}) = ${vn(x)}.`); },
+    () => { const n = pickOne([200, 400, 500, 1000, 2000]), p = pickOne([2, 5, 10, 20]), t = pickOne([20, 25, 30]), k = (n * p * t) / 1e4; if (!Number.isInteger(k) || k < 2) return null; return q("t-tang", `Bảng có ${vn(n)} khách, ${p}% rời mạng. Chia phân tầng với ${t}% để kiểm tra thì tập kiểm tra có bao nhiêu khách rời mạng?`, vn(k), shuffle([(n * p) / 100, (n * t) / 100, (n * p) / 100 - k, k * 2, Math.round(k / 2)].map((v) => vn(v))), `${vn(n)} × ${p}% = ${vn((n * p) / 100)} khách rời mạng, lấy ${t}% của số đó là ${vn(k)}.`); },
   ];
   const gen = (g) => { for (;;) { const r = g(); if (r) return r; } };
   deck($("#g-ontap"), "ontap", `Mỗi lượt có 15 câu: 12 câu rút từ ${B.ontap.length} câu trong ngân hàng và 3 câu sinh số liệu ngẫu nhiên. Lượt sau ưu tiên câu bạn chưa gặp.`,
-    () => shuffle([...Object.entries({ G: 2, S: 3, T: 2, C: 3, R: 2 }).flatMap(([s, n]) => draw("ontap", B.ontap.filter((x) => x.sec === s), n)), ...shuffle(GEN).slice(0, 3).map(gen)]));
+    () => shuffle([...Object.entries({ G: 1, S: 2, T: 1, C: 3, R: 1, L: 2, P: 2 }).flatMap(([s, n]) => draw("ontap", B.ontap.filter((x) => x.sec === s), n)), ...shuffle(GEN).slice(0, 3).map(gen)]));
   window.KPDL_GEN = GEN; window.KPDL_GIO = gio; /* dùng khi kiểm thử */
 })();
