@@ -7,6 +7,8 @@
     { id: "tinhtay", n: "Bài tập. K-means trên giấy" }, { id: "dattam", n: "Trò chơi 3. Đặt tâm cụm bằng mắt" },
     { id: "loibien", n: "Trò chơi 4. Lõi, biên hay nhiễu?" }, { id: "thamso", n: "Trò chơi 5. Dò tham số" },
     { id: "dudoan", n: "Trò chơi 6. Dự đoán trước, chạy sau" }, { id: "chiso", n: "Trò chơi 7. Đọc chỉ số đánh giá" },
+    { id: "gop", n: "Trò chơi 8. Cặp cụm nào nhập trước?" }, { id: "chon", n: "Trò chơi 9. Chọn thuật toán phân cụm nào?" },
+    { id: "luat", n: "Bài tập 2. Support, confidence, lift" },
     { id: "ontap", n: "Ôn tập cuối chương" }];
 
   const CO = "Có giám sát", KO = "Không giám sát";
@@ -70,6 +72,34 @@
   ].map((r, i) => ({ id: "ungdung-" + (i + 1), a: r[0], q: r[1], why: r[2] }));
 
   /* Ôn tập: [phần, câu hỏi, [đáp án đúng, ba lựa chọn sai], giải thích] */
+  const KM = "K-means", MD = "DBSCAN hoặc HDBSCAN", PH = "Phân cụm phân cấp", GM = "Gaussian Mixture";
+  const chon = [
+    ["Hai triệu khách hàng, các nhóm khá tròn. Bộ phận tiếp thị cần đúng 5 nhóm, chạy lại mỗi đêm và mô tả mỗi nhóm bằng một khách đại diện trung bình.", KM, "K-means nhanh trên dữ liệu lớn, số cụm định trước và tâm cụm chính là khách trung bình của nhóm."],
+    ["Nén ảnh 24 bit xuống còn 16 màu bằng cách thay mỗi điểm ảnh bằng màu đại diện gần nhất.", KM, "Cần đúng 16 màu và mỗi màu là trung bình của nhóm điểm ảnh, đúng việc của K-means."],
+    ["Chia 30 nghìn sinh viên theo điểm các môn thành 4 mức hỗ trợ, sinh viên mới phải được xếp nhóm ngay bằng cách so với tâm nhóm.", KM, "Gán mẫu mới vào tâm gần nhất là thao tác có sẵn của K-means."],
+    ["Chọn chỗ đặt 6 kho hàng sao cho tổng bình phương khoảng cách từ các điểm giao đến kho gần nhất là nhỏ nhất.", KM, "Mục tiêu đó chính là SSE mà K-means tối thiểu hóa, tâm cụm là vị trí kho."],
+    ["Nhóm nhanh 500 nghìn bài viết đã đổi thành vectơ 50 chiều, các nhóm cỡ gần bằng nhau, chỉ cần kết quả sơ bộ trong vài phút.", KM, "Dữ liệu lớn, cụm gọn và cỡ gần nhau là lúc K-means có lợi nhất."],
+    ["Tạo 200 vectơ đại diện cho một triệu đoạn âm thanh để làm từ điển mẫu, mỗi đoạn thay bằng vectơ đại diện gần nhất.", KM, "Đây là lượng tử hóa vectơ, bài toán gốc của thuật toán Lloyd."],
+    ["Tìm các điểm nóng tai nạn giao thông từ tọa độ GPS. Nhiều vụ rải rác, không thuộc điểm nóng nào.", MD, "Cụm là vùng đông điểm, vụ rải rác phải được để riêng thành nhiễu."],
+    ["Tách các con đường từ hàng nghìn vết GPS của xe buýt. Mỗi con đường là một dải dài uốn lượn.", MD, "Cụm hình dải uốn lượn cần thuật toán lan theo mật độ."],
+    ["Tìm các đợt quét cổng trong nhật ký mạng: vài đám sự kiện dày đặc giữa rất nhiều kết nối lẻ, không biết trước có mấy đợt.", MD, "Không biết số cụm và có rất nhiều nhiễu là đúng thế mạnh của nhóm thuật toán theo mật độ."],
+    ["Ảnh vệ tinh ban đêm có vài đô thị rất dày ánh đèn, vài thị trấn thưa hơn và các chấm sáng lẻ. Cần khoanh từng khu dân cư và bỏ chấm lẻ.", MD, "Mật độ các khu khác nhau thì HDBSCAN hợp hơn DBSCAN, và cả hai đều bỏ được chấm lẻ."],
+    ["Dữ liệu cảm biến tạo thành hai vành khuyên lồng nhau, cần tách từng vành.", MD, "Hai vành khuyên cùng tâm nên cách chia theo tâm đều sai, còn lan theo mật độ thì tách được."],
+    ["Gom các đơn đặt xe thành khu vực đón khách đông. Điểm đón lẻ loi không cần xếp vào khu nào.", MD, "Yêu cầu cho phép để lại điểm lẻ, tức cần nhãn nhiễu."],
+    ["Có 34 tỉnh, thành với 10 chỉ số kinh tế. Cần một sơ đồ cho thấy tỉnh nào giống tỉnh nào trước, rồi mới quyết định chia mấy nhóm.", PH, "Ít mẫu và cần xem thứ tự gộp, dendrogram cho đúng thứ đó."],
+    ["Dựng cây quan hệ giữa 45 giống lúa từ bảng khoảng cách di truyền từng đôi một.", PH, "Đầu vào là bảng khoảng cách và kết quả mong đợi là một cái cây."],
+    ["Xếp 80 văn bản pháp luật vào mục lớn, trong mỗi mục lớn lại có các mục nhỏ.", PH, "Cấu trúc lồng nhau đọc trực tiếp từ cây: cắt cao được mục lớn, cắt thấp được mục nhỏ."],
+    ["Khảo sát 120 doanh nghiệp. Ban giám đốc muốn thử chia 3 nhóm, rồi 5 nhóm, rồi 8 nhóm mà nhóm nhỏ luôn nằm trọn trong nhóm lớn.", PH, "Chỉ cần dựng cây một lần rồi cắt ở ba độ cao. K-means chạy lại với k khác thì các nhóm không lồng nhau."],
+    ["Có 50 học phần và ma trận tương quan điểm giữa các học phần. Cần thấy học phần nào gần nhau và gần đến mức nào.", PH, "Độ cao mỗi lần nhập trên dendrogram cho biết hai nhóm học phần gần nhau đến mức nào."],
+    ["Một mẫu 70 bệnh nhân với mức biểu hiện 200 gen. Bài báo cần hình ghép bản đồ nhiệt với cây cho thấy các phân nhóm bệnh.", PH, "Bản đồ nhiệt kèm dendrogram là cách trình bày quen thuộc của phân cụm phân cấp."],
+    ["Khách hàng ở vùng giáp ranh giữa hai nhóm cần được báo là 60% nhóm này, 40% nhóm kia để quyết định khuyến mãi.", GM, "Cần xác suất thuộc từng cụm, tức gán mềm."],
+    ["Chiều cao và cân nặng của một mẫu người gồm hai nhóm. Mỗi nhóm là một đám hình bầu dục nằm xiên, hai đám chồng lên nhau.", GM, "Cụm bầu dục xiên và chồng lấn khớp với hỗn hợp phân phối chuẩn có hiệp phương sai đầy đủ."],
+    ["Thời gian chờ và thời gian phun của một mạch nước phun tạo hai đám bầu dục. Cần chọn số cụm bằng một tiêu chuẩn thống kê như BIC.", GM, "Gaussian Mixture là mô hình xác suất nên có hàm hợp lý để tính BIC."],
+    ["Cần ước lượng mật độ của giao dịch bình thường, giao dịch mới có mật độ quá thấp thì cảnh báo. Giao dịch bình thường gồm vài đám bầu dục.", GM, "Mô hình cho sẵn mật độ tại mọi điểm qua score_samples."],
+    ["Một cụm rất rộng nằm đè một phần lên một cụm rất hẹp. Cần chia hợp lý ở vùng chồng nhau.", GM, "Mỗi thành phần có độ rộng riêng. K-means chia ở giữa hai tâm nên cắt nhầm phần rìa của cụm rộng."],
+    ["Từ dữ liệu đã có, cần sinh thêm các mẫu giả có phân phối giống từng nhóm khách để thử phần mềm.", GM, "Đây là mô hình sinh, scikit-learn có sẵn hàm sample của GaussianMixture."],
+  ].map((r, i) => ({ id: "chon-" + (i + 1), q: r[0], a: r[1], why: r[2] }));
+
   const ontap = [
     ["A", "Điểm phân biệt học không giám sát với học có giám sát là gì?", ["Dữ liệu huấn luyện không có nhãn", "Dữ liệu huấn luyện ít hơn", "Không cần dùng máy tính mạnh", "Không cần tiền xử lý dữ liệu"], "Thuật toán chỉ nhận x và tự tìm cấu trúc."],
     ["K", "Tâm của một cụm trong K-means được tính thế nào?", ["Trung bình cộng các điểm trong cụm", "Điểm dữ liệu nằm giữa cụm", "Trung điểm của hai điểm xa nhau nhất", "Điểm có nhiều láng giềng nhất"], "Vì là trung bình nên tâm thường không trùng điểm dữ liệu nào."],
@@ -135,13 +165,46 @@
     ["E", "Ba chỉ số cho ba gợi ý k khác nhau. Nên làm gì?", ["Xem biểu đồ và ý nghĩa của các nhóm", "Lấy trung bình của ba giá trị k đó", "Luôn chọn giá trị k lớn nhất", "Bỏ dữ liệu này và thu thập lại"], "Chỉ số là gợi ý, quyết định cần gắn với mục đích phân tích."],
     ["E", "Cách nào giúp kiểm tra một điểm cụ thể nằm đúng cụm hay chưa?", ["Xem Silhouette của điểm đó", "Xem SSE của toàn bộ dữ liệu", "Xem số vòng lặp đã chạy", "Xem giá trị k đã chọn"], "Silhouette tính được cho từng điểm, còn DBI và CH chỉ tính cho cả kết quả."],
     ["K", "Khi một cụm K-means có thêm nhiều điểm ở phía bên phải, tâm của nó sẽ thế nào?", ["Dịch sang phải", "Dịch sang trái", "Đứng yên", "Biến mất"], "Tâm là trung bình nên đi theo các điểm mới."],
+    ["D", "HDBSCAN bớt cho người dùng phải chọn tham số nào của DBSCAN?", ["Bán kính ε", "Số cụm k", "Tâm ban đầu", "Số vòng lặp"], "HDBSCAN xét mọi mức mật độ rồi giữ các cụm bền nhất, chỉ cần cỡ cụm nhỏ nhất."],
+    ["D", "Tham số min_cluster_size = 5 của HDBSCAN nghĩa là gì?", ["Nhóm dưới 5 điểm không được coi là cụm", "Dữ liệu được chia thành đúng 5 cụm", "Mỗi điểm lõi cần 5 láng giềng gần", "Thuật toán chạy lại 5 lần"], "Tham số này nói về cỡ cụm nhỏ nhất đáng quan tâm, không nói về số cụm."],
+    ["H", "Phân cụm phân cấp gộp (agglomerative) bắt đầu từ đâu?", ["Mỗi điểm là một cụm", "Mọi điểm chung một cụm", "k tâm ngẫu nhiên", "Một điểm lõi bất kỳ"], "Sau đó nhập dần hai cụm gần nhau nhất. Hướng ngược lại, tách dần từ một cụm lớn, gọi là divisive."],
+    ["H", "Trên dendrogram, độ cao của một lần nhập cho biết điều gì?", ["Khoảng cách giữa hai cụm khi nhập", "Số điểm có trong cụm mới tạo", "Thứ tự của điểm trong tệp", "Silhouette của cụm mới"], "Nhập càng cao thì hai cụm càng khác nhau."],
+    ["H", "Dữ liệu có n điểm thì cây phân cấp có bao nhiêu lần nhập?", ["n − 1", "n", "n/2", "n²"], "Mỗi lần nhập bớt một cụm, từ n cụm về 1 cụm cần n − 1 lần."],
+    ["H", "Single linkage đo khoảng cách giữa hai cụm bằng gì?", ["Hai điểm gần nhau nhất của hai cụm", "Hai điểm xa nhau nhất của hai cụm", "Khoảng cách giữa hai tâm cụm", "Mức SSE tăng thêm khi nhập"], "Vì chỉ cần một cặp điểm gần nhau nên cụm có thể kéo dài thành chuỗi."],
+    ["H", "Hiện tượng chuỗi (chaining) hay gặp ở cách nối nào?", ["Single linkage", "Complete linkage", "Average linkage", "Ward"], "Một dãy điểm thưa nằm giữa cũng đủ nối hai cụm lớn thành một."],
+    ["H", "Cách nối Ward nhập hai cụm nào ở mỗi bước?", ["Hai cụm làm SSE tăng ít nhất", "Hai cụm có ít điểm nhất", "Hai cụm có hai điểm gần nhau nhất", "Hai cụm nằm cạnh nhau trong tệp"], "Ward tối ưu cùng đại lượng với K-means nên thường cho cụm gọn, cỡ gần nhau."],
+    ["H", "Muốn đổi từ 5 cụm sang 3 cụm trên cây phân cấp đã dựng, cần làm gì?", ["Nâng vạch cắt lên cao hơn", "Dựng lại cây từ đầu", "Chọn lại tâm ban đầu", "Hạ vạch cắt xuống thấp hơn"], "Cây chỉ dựng một lần. Cắt cao hơn thì có thêm hai lần nhập nằm dưới vạch."],
+    ["H", "Vì sao phân cụm phân cấp khó dùng cho một triệu mẫu?", ["Số cặp khoảng cách tăng theo bình phương số mẫu", "Thuật toán không nhận dữ liệu số", "Phải khai báo trước một triệu cụm ban đầu", "Kết quả thay đổi sau mỗi lần chạy lại"], "Một triệu mẫu có khoảng 500 tỷ cặp, không giữ nổi trong bộ nhớ."],
+    ["H", "Chỗ nào trên dendrogram thường được gợi ý để cắt?", ["Khoảng trống dài nhất giữa hai lần nhập", "Ngay phía trên lần nhập đầu tiên", "Đúng giữa trục độ cao", "Ngay dưới lần nhập thứ hai"], "Khoảng trống dài nghĩa là lần nhập tiếp theo phải gộp hai cụm khác nhau rõ rệt."],
+    ["H", "Hai người chạy phân cụm phân cấp trên cùng dữ liệu, cùng cách nối. Kết quả thế nào?", ["Giống nhau, vì không có bước ngẫu nhiên", "Khác nhau, vì tâm ban đầu ngẫu nhiên", "Khác nhau, vì thứ tự điểm được xáo", "Giống nhau nếu cùng random_state"], "Khác K-means, thuật toán gộp dần không khởi tạo ngẫu nhiên."],
+    ["G", "Gaussian Mixture khác K-means ở kết quả gán nhãn như thế nào?", ["Cho xác suất thuộc từng cụm", "Chỉ cho nhãn 0 hoặc 1", "Không gán nhãn cho điểm ở rìa", "Cho khoảng cách đến tâm"], "Đây là gán mềm. Lấy cụm có xác suất lớn nhất thì thành gán cứng."],
+    ["G", "Trong thuật toán EM, bước E làm gì?", ["Tính xác suất mỗi điểm thuộc từng cụm", "Cập nhật tâm và hiệp phương sai", "Chọn số cụm tốt nhất", "Loại các điểm bất thường"], "Bước M mới cập nhật trọng số, tâm và hiệp phương sai theo các xác suất đó."],
+    ["G", "Ma trận hiệp phương sai của một thành phần quyết định điều gì?", ["Độ rộng và hướng của cụm", "Vị trí tâm cụm", "Số điểm trong cụm", "Số vòng lặp EM"], "Vị trí là μ, tỉ trọng là π, còn Σ cho biết elip rộng, hẹp và nghiêng ra sao."],
+    ["G", "Dùng BIC để chọn số cụm trong scikit-learn, nên lấy giá trị nào?", ["k có BIC thấp nhất", "k có BIC cao nhất", "k có BIC gần 0 nhất", "k lớn nhất đã thử"], "BIC cộng một khoản phạt theo số tham số, nên không giảm mãi khi thêm cụm như SSE."],
+    ["G", "Vì sao nên đặt n_init lớn hơn 1 cho GaussianMixture?", ["EM có thể dừng ở nghiệm chưa tốt", "Để có thêm dữ liệu huấn luyện", "Để số cụm tự tăng dần", "Để bỏ được bước chuẩn hóa"], "EM chỉ bảo đảm hàm hợp lý không giảm, chỗ dừng phụ thuộc điểm xuất phát."],
+    ["G", "Dữ liệu nào làm Gaussian Mixture chia sai dù chọn đúng số cụm?", ["Hai vầng trăng lồng vào nhau", "Ba đám bầu dục nằm xiên", "Hai đám chồng lấn khác độ rộng", "Ba đám tròn tách rời"], "Mỗi thành phần là một elip nên không ôm được hình cong."],
+    ["L", "Support của tập {sữa, trứng} là gì?", ["Tỉ lệ hóa đơn có cả sữa và trứng", "Tỉ lệ hóa đơn có sữa hoặc trứng", "Tỉ lệ người mua sữa có mua trứng", "Số tiền thu từ sữa và trứng"], "Support đếm hóa đơn chứa đủ mọi món của tập, chia cho tổng số hóa đơn."],
+    ["L", "Confidence của luật A → B trả lời câu hỏi nào?", ["Trong hóa đơn có A, bao nhiêu phần có B?", "Trong hóa đơn có B, bao nhiêu phần có A?", "Bao nhiêu phần hóa đơn có cả A và B?", "A bán chạy gấp mấy lần B?"], "Confidence = support(A, B) / support(A), tức P(B | A)."],
+    ["L", "Lift của luật A → B bằng 1. Hiểu thế nào?", ["Mua A không làm đổi khả năng mua B", "Ai mua A cũng sẽ mua kèm B", "Không ai mua cả A và B cùng lúc", "A và B bán chạy như nhau"], "Confidence đúng bằng tỉ lệ mua B nói chung."],
+    ["L", "Luật soda → sữa có confidence 0,230, trong khi 25,6% hóa đơn có sữa. Lift của luật ở mức nào?", ["Nhỏ hơn 1", "Đúng bằng 1", "Lớn hơn 1", "Chưa đủ dữ kiện để biết"], "0,230 / 0,256 = 0,90. Người mua soda mua sữa ít hơn mức chung."],
+    ["L", "Nguyên lý Apriori nói gì?", ["Tập phổ biến thì mọi tập con đều phổ biến", "Tập lớn luôn phổ biến hơn tập con", "Luật có lift cao thì support cao", "Món bán chạy nhất có trong mọi luật"], "Nhờ vậy, một tập đã không đạt ngưỡng thì khỏi đếm mọi tập chứa nó."],
+    ["L", "Tập {bia} chỉ có trong 1% hóa đơn, ngưỡng support là 2%. Apriori xử lý {bia, đậu phộng} thế nào?", ["Bỏ qua, không cần đếm", "Đếm rồi mới quyết định", "Giữ lại vì là tập hai món", "Hạ ngưỡng xuống 1%"], "Tập này không thể có trong nhiều hóa đơn hơn {bia}."],
+    ["L", "Đổi chiều luật A → B thành B → A thì chỉ số nào có thể thay đổi?", ["Confidence", "Support", "Lift", "Cả ba"], "Support và lift đối xứng, còn confidence chia cho support của vế trái nên đổi theo."],
+    ["L", "Đặt min_support quá thấp gây ra chuyện gì?", ["Nhiều luật chỉ dựa vào vài hóa đơn", "Không tìm được luật nào", "Mọi luật có lift bằng 1", "Confidence của mọi luật giảm về 0"], "Luật dựa trên vài hóa đơn dễ là trùng hợp và khó lặp lại ở tháng sau."],
+    ["L", "FP-Growth so với Apriori khác nhau ở điểm nào?", ["Không phải sinh tập ứng viên", "Cho danh sách tập phổ biến khác hẳn", "Chỉ dùng được cho hai mặt hàng", "Không cần ngưỡng support"], "Nhờ vậy FP-Growth thường nhanh hơn. Cùng ngưỡng thì hai thuật toán cho cùng các tập phổ biến."],
+    ["L", "Luật {tã giấy} → {sữa bột} có lift 3. Kết luận nào vượt quá những gì dữ liệu cho thấy?", ["Giảm giá tã giấy sẽ làm sữa bột bán chạy hơn", "Hai món hay nằm cùng hóa đơn", "Người mua tã giấy mua sữa bột gấp 3 lần mức chung", "Hai món không độc lập với nhau"], "Luật kết hợp chỉ mô tả việc mua cùng. Muốn biết tác động của giảm giá phải thử nghiệm."],
+    ["A", "Trước khi dùng khai phá luật kết hợp, dữ liệu hóa đơn thường được đổi thành dạng nào?", ["Bảng đúng, sai với mỗi mặt hàng một cột", "Bảng điểm z của giá tiền", "Ma trận khoảng cách giữa các hóa đơn", "Chuỗi thời gian doanh thu theo ngày"], "Mỗi dòng một hóa đơn, mỗi cột cho biết có hay không có mặt hàng đó."],
+    ["E", "Vì sao vẫn cần nhìn bảng trung bình của từng nhóm theo đơn vị gốc sau khi phân cụm?", ["Để mô tả nhóm bằng tuổi, thu nhập thật", "Để chỉ số Silhouette tăng thêm", "Để thuật toán hội tụ nhanh hơn", "Để bỏ bớt cụm rỗng"], "Điểm z chỉ dùng để tính khoảng cách. Báo cáo phải nói bằng đơn vị thật, xem mục 3.7."],
   ].map((r, i) => ({ id: "ontap-" + (i + 1), sec: r[0], q: r[1], o: r[2], a: r[2][0], why: r[3] }));
 
   /* Tên gọi các dạng câu tự sinh số liệu, để trang quản trị hiển thị */
   const sinh = { "s-tam": "Tính tâm cụm từ ba điểm", "s-gan": "Tìm tâm gần nhất của một điểm", "s-sse": "Tính SSE của một cụm một chiều", "s-loai": "Xác định lõi, biên hay nhiễu từ số láng giềng",
     "s-sil": "Tính Silhouette từ a và b", "s-day": "Đếm số cụm DBSCAN trên dãy số", "s-khuyu": "Chọn k từ bảng SSE", "s-bang": "Chọn k từ bảng ba chỉ số", "s-kc": "Tính khoảng cách Euclid", "s-them": "Cập nhật tâm khi thêm một điểm",
+    "s-lift": "Tính lift từ số hóa đơn", "s-cat": "Đếm số cụm khi cắt cây phân cấp", "s-noi": "Khoảng cách giữa hai cụm theo single, complete linkage", "s-apriori": "Apriori: tập nào không cần đếm", "s-bic": "Chọn k từ bảng BIC",
+    "n-gan": "Trò chơi 8: cặp nhập trước theo single linkage", "n-xa": "Trò chơi 8: cặp nhập trước theo complete linkage",
+    "u-sup": "Bài tập 2: support của luật", "u-conf": "Bài tập 2: confidence của luật", "u-nguoc": "Bài tập 2: confidence của luật ngược", "u-nen": "Bài tập 2: tỉ lệ nền của vế phải", "u-lift": "Bài tập 2: lift của luật",
     "cs-sil-cao": "Trò chơi 7: hình có Silhouette cao hơn", "cs-sil-thap": "Trò chơi 7: hình có Silhouette thấp hơn", "cs-dbi-cao": "Trò chơi 7: hình có Davies-Bouldin cao hơn", "cs-dbi-thap": "Trò chơi 7: hình có Davies-Bouldin thấp hơn",
     "cs-ch-cao": "Trò chơi 7: hình có Calinski-Harabasz cao hơn", "cs-sil-cao-bay": "Trò chơi 7: Silhouette trên hai vầng trăng" };
 
-  (window.KPDL = window.KPDL || {})[5] = { title: "Chương 5", acts: ACTS, nhan, ungdung, ontap, sinh, CO, KO, PC, GC, BT, KH };
+  (window.KPDL = window.KPDL || {})[5] = { title: "Chương 5", acts: ACTS, nhan, ungdung, chon, ontap, sinh, CO, KO, PC, GC, BT, KH, KM, MD, PH, GM };
 })();

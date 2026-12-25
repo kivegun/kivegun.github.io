@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, $$, vn, Plot, lineChart, Score, game, deck, draw, shuffle, COLORS, NEUTRAL } = UI;
+  const { $, $$, vn, Plot, lineChart, Score, game, deck, sheet, draw, shuffle, COLORS, NEUTRAL } = UI;
   const C = Cluster, B = window.KPDL[5], ACTS = B.acts;
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pickOne = (a) => a[rand(0, a.length - 1)];
@@ -563,7 +563,216 @@
     });
   })();
 
-  /* ===== Ôn tập: 11 câu rút từ ngân hàng, 3 câu tự sinh số liệu ===== */
+  /* ===== Phòng thí nghiệm phân cụm phân cấp ===== */
+  (function () {
+    const X0 = 9, X1 = 98, Y0 = 66, Y1 = 8;
+    let pts, M, n, node, top, m, cut, hue, timer = 0;
+    const say = (t) => ($("#pc-say").innerHTML = `<p>${t}</p>`), Y = (h) => Y0 - (h / top) * (Y0 - Y1);
+    /* Vị trí lá theo thứ tự trong cây; màu lấy từ tám nhánh lớn nhất nên giữ nguyên khi cụm lớn dần */
+    function build() {
+      pts = C.DATA[$("#pc-data").value](); M = C.linkage(pts, $("#pc-link").value); n = pts.length; top = M[n - 2].h * 1.04;
+      node = [...pts.map((p, i) => ({ mx: p.x, n: 1 })), ...M.map((e) => ({ a: e.a, b: e.b, h: e.h, n: e.n }))];
+      M.forEach((e, i) => { const a = node[e.a], b = node[e.b]; node[n + i].mx = (a.mx * a.n + b.mx * b.n) / e.n; });
+      let at = 0;
+      (function walk(i) {
+        const c = node[i];
+        if (i < n) { c.x = X0 + 2 + ((X1 - X0 - 2) * (at++ + 0.5)) / n; c.h = 0; return; }
+        const [l, r] = node[c.a].mx <= node[c.b].mx ? [c.a, c.b] : [c.b, c.a]; walk(l); walk(r); c.x = (node[l].x + node[r].x) / 2;
+      })(2 * n - 2);
+      hue = new Array(2 * n - 1);
+      const under = (i, k) => { hue[i] = k; if (i >= n) { under(node[i].a, k); under(node[i].b, k); } }, g = Math.max(0, n - 8), roots = [];
+      for (let i = 0; i < n + g; i++) if (!M.slice(0, g).some((e) => e.a === i || e.b === i)) roots.push(i);
+      roots.sort((a, b) => node[b].n - node[a].n).forEach((i, k) => under(i, k));
+      for (let i = n + g; i < 2 * n - 1; i++) hue[i] = node[node[i].a].n >= node[node[i].b].n ? hue[node[i].a] : hue[node[i].b];
+    }
+    /* Cụm chứa từng điểm sau m lần nhập */
+    function roots() { const up = []; for (let i = 0; i < m; i++) up[M[i].a] = up[M[i].b] = n + i; return pts.map((_, i) => { while (up[i] != null) i = up[i]; return i; }); }
+    const color = (r) => (node[r].n > 1 ? COLORS[hue[r]] : NEUTRAL);
+    const plot = new Plot($("#pc-cv"), (p) => {
+      if (!M) return;
+      const R = roots();
+      for (let i = 0; i < m; i++) p.line(pts[M[i].p], pts[M[i].q], color(R[M[i].p]), i === m - 1 ? 3.4 : 1.4);
+      pts.forEach((q, i) => p.dot(q, color(R[i])));
+    });
+    const tree = new Plot($("#pc-tree"), (p) => {
+      if (!M) return;
+      const R = roots(), own = [], raw = top / 4, mag = 10 ** Math.floor(Math.log10(raw)), st = [1, 2, 5, 10].map((k) => k * mag).find((v) => v >= raw);
+      R.forEach((r, i) => (own[i] = r)); M.forEach((e, i) => (own[n + i] = i < m ? own[e.a] : -1));
+      for (let v = 0; v <= top; v += st) { p.line({ x: X0, y: Y(v) }, { x: X1, y: Y(v) }, "#d3dbe8"); p.text(vn(v), { x: X0 - 1.4, y: Y(v) }, { align: "right" }); }
+      p.text("Độ cao khi nhập", { x: 1, y: 3 }, { align: "left" }); p.text("Mỗi chân là một điểm dữ liệu", { x: X1, y: 69.6 }, { align: "right" });
+      M.forEach((e, i) => {
+        const a = node[e.a], b = node[e.b], c = own[n + i] < 0 ? "#8b99b3" : color(own[n + i]), w = i === m - 1 ? 3.4 : 1.8;
+        p.line({ x: a.x, y: Y(a.h) }, { x: a.x, y: Y(e.h) }, own[e.a] < 0 ? "#8b99b3" : c, w); p.line({ x: b.x, y: Y(b.h) }, { x: b.x, y: Y(e.h) }, own[e.b] < 0 ? "#8b99b3" : c, w); p.line({ x: a.x, y: Y(e.h) }, { x: b.x, y: Y(e.h) }, c, w);
+      });
+      p.g.save(); p.g.setLineDash([6, 4]); p.line({ x: X0, y: Y(cut) }, { x: X1, y: Y(cut) }, "#d9701a", 2.2); p.g.restore();
+    });
+    const sizes = () => { const c = {}; roots().forEach((r) => (c[r] = (c[r] || 0) + 1)); return Object.values(c).sort((a, b) => b - a); };
+    function paint() {
+      const k = n - m, s = k > 1 && k < n ? C.silhouette(pts, C.cutTree(n, M, m)) : null;
+      $("#pc-k").textContent = k; $("#pc-ho").textContent = vn(cut, 1); $("#pc-h").value = (cut / top) * 100; $("#pc-sil").textContent = s ? vn(s.avg, 2) : "–";
+      $("#pc-step").disabled = m >= n - 1; plot.draw(); tree.draw();
+    }
+    /* Vạch cắt đặt giữa lần nhập thứ i và lần kế tiếp */
+    const level = (i) => (i === 0 ? M[0].h / 2 : i >= n - 1 ? top : (M[i - 1].h + M[i].h) / 2);
+    function stop() { clearInterval(timer); timer = 0; $("#pc-play").textContent = "Chạy đến hết"; }
+    function setCut(h) {
+      stop(); cut = Math.min(top, Math.max(0, h)); m = M.filter((e) => e.h <= cut).length;
+      const z = sizes(); say(m === 0 ? "Vạch cắt nằm dưới mọi lần nhập: mỗi điểm là một cụm." : `Cắt ở độ cao ${vn(cut, 1)}, cây rời thành ${n - m} cụm. ${n - m <= 8 ? `Số điểm mỗi cụm: ${z.join(", ")}.` : "Kéo vạch lên cao hơn để cụm nhập tiếp."}`); paint();
+    }
+    function step() {
+      if (m >= n - 1) return stop();
+      const e = M[m++]; cut = level(m);
+      say(`Lần nhập ${m}: gộp cụm ${node[e.a].n} điểm với cụm ${node[e.b].n} điểm ở độ cao ${vn(e.h, 1)}. Còn ${n - m} cụm.${m === n - 1 ? " Cây đã hoàn chỉnh, giờ hãy kéo vạch cam xuống để chọn chỗ cắt." : ""}`); paint();
+      if (m >= n - 1) stop();
+    }
+    const HINT = { three: "Ba nhóm tách rời. Bấm nhập từng cặp để xem cây mọc lên từ dưới.", bridge: "Hai cụm có một dãy điểm nối ở giữa. Cắt còn 2 cụm bằng single linkage rồi đổi sang Ward.", crescents: "Hai vầng trăng. Cắt còn 2 cụm bằng Ward rồi đổi sang single linkage." };
+    function load(keep) { const k = n - m; stop(); build(); m = keep && k < n ? n - k : 0; cut = level(m); if (keep && k < n && m > 0) { const z = sizes(); say(`Cùng số cụm là ${k}, cách nối này cho cỡ cụm: ${z.slice(0, 8).join(", ")}${z.length > 8 ? "…" : ""}.`); } else say(HINT[$("#pc-data").value]); paint(); }
+    $("#pc-step").onclick = () => { stop(); step(); };
+    $("#pc-play").onclick = () => { if (timer) return stop(); if (m >= n - 1) { m = 0; cut = level(0); } timer = setInterval(step, 160); $("#pc-play").textContent = "Tạm dừng"; };
+    $("#pc-gap").onclick = () => { stop(); let b = 1; for (let i = 1; i < n - 1; i++) if (M[i].h - M[i - 1].h > M[b].h - M[b - 1].h) b = i; m = b; cut = level(b); say(`Khoảng trống lớn nhất nằm giữa độ cao ${vn(M[b - 1].h, 1)} và ${vn(M[b].h, 1)}. Cắt ở đó còn ${n - b} cụm, cỡ ${sizes().slice(0, 8).join(", ")}.`); paint(); };
+    $("#pc-h").oninput = (e) => setCut((e.target.value / 100) * top);
+    $("#pc-tree").onclick = (e) => setCut(((Y0 - tree.pos(e).y) / (Y0 - Y1)) * top);
+    $("#pc-data").onchange = () => load(false); $("#pc-link").onchange = () => load(true);
+    n = m = 0; load(false);
+  })();
+
+  /* ===== Trò chơi 8. Cặp cụm nào nhập trước? ===== */
+  (function () {
+    const N = ["A", "B", "C", "D"], PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], name = (p) => `${N[p[0]]} và ${N[p[1]]}`;
+    let cur, open = false;
+    const plot = new Plot($("#g8-cv"), (p) => {
+      if (!cur) return;
+      if (open) cur.rank.slice(0, 2).forEach((r, i) => {
+        p.line(r.p, r.q, i ? "#8b99b3" : "#16233f", i ? 1.6 : 3);
+        p.text(vn(r.d, 1), { x: (r.p.x + r.q.x) / 2 + 2.4, y: (r.p.y + r.q.y) / 2 - 2.4 }, { bold: !i, color: "#16233f" });
+      });
+      cur.g.forEach((g, k) => { g.forEach((q) => p.dot(q, COLORS[k])); const t = g.reduce((a, b) => (b.y < a.y ? b : a)); p.text(N[k], { x: t.x, y: t.y - 4.2 }, { bold: true, color: COLORS[k], size: 16 }); });
+    });
+    /* Bốn cụm nhỏ kéo dài theo hướng bất kỳ, cách nhau đủ xa để không lẫn */
+    function make(way, differ) {
+      for (;;) {
+        const g = N.map(() => { const c = { x: rand(16, 84), y: rand(15, 58) }, a = Math.random() * Math.PI, L = rand(5, 15), k = rand(3, 5); return Array.from({ length: k }, (_, i) => { const u = (i / (k - 1)) * 2 - 1; return { x: c.x + Math.cos(a) * L * u + Math.random() * 3, y: c.y + Math.sin(a) * L * u + Math.random() * 3 }; }); });
+        if (g.flat().some((q) => q.x < 4 || q.x > 96 || q.y < 9 || q.y > 69)) continue;
+        const all = PAIRS.map(([a, b]) => { const d = g[a].flatMap((p) => g[b].map((q) => ({ d: C.dist(p, q), p, q }))).sort((x, y) => x.d - y.d); return { pair: [a, b], near: d[0], far: d[d.length - 1] }; });
+        if (all.some((r) => r.near.d < 8)) continue;
+        const sort = (k) => all.map((r) => ({ pair: r.pair, ...r[k] })).sort((x, y) => x.d - y.d), S = sort("near"), F = sort("far"), R = way === "gan" ? S : F, O = way === "gan" ? F : S;
+        if (R[1].d < R[0].d * 1.15 || (name(S[0].pair) !== name(F[0].pair)) !== differ) continue;
+        const a = name(R[0].pair), o = [a, ...new Set([name(O[0].pair), name(R[1].pair), ...shuffle(PAIRS).map(name)])].filter((v, i, t) => t.indexOf(v) === i).slice(0, 4);
+        return { id: "n-" + way, g, rank: R, a, o, q: way === "gan" ? "Theo single linkage, cặp cụm nào nhập trước? (đo giữa hai điểm gần nhau nhất)" : "Theo complete linkage, cặp cụm nào nhập trước? (đo giữa hai điểm xa nhau nhất)",
+          why: `${way === "gan" ? "Hai điểm gần nhất" : "Hai điểm xa nhất"} của ${a} cách nhau ${vn(R[0].d, 1)}, cặp kế tiếp là ${name(R[1].pair)} với ${vn(R[1].d, 1)}.${differ ? ` Nếu dùng ${way === "gan" ? "complete" : "single"} linkage thì ${name(O[0].pair)} lại nhập trước.` : ""}` };
+      }
+    }
+    const plan = () => shuffle([make("gan", true), make("gan", true), make("gan", false), make("xa", true), make("xa", true), make("xa", false)]);
+    deck($("#g-gop"), "gop", "Mỗi lượt có 6 hình sinh mới, mỗi hình bốn cụm nhỏ. Đọc kỹ cách nối trong câu hỏi: cùng một hình, hai cách nối có thể chọn hai cặp khác nhau.", plan, null, {
+      show(x) { cur = x; open = false; $("#g8-box").hidden = false; plot.draw(); }, pick() { open = true; plot.draw(); }, idle() { cur = null; $("#g8-box").hidden = true; },
+    });
+  })();
+
+  /* ===== Phòng thí nghiệm Gaussian Mixture ===== */
+  (function () {
+    const RGB = COLORS.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+    let pts, k = 3, M, E, it, timer = 0, best, km = null, done = false;
+    const say = (t) => ($("#gm-say").innerHTML = `<p>${t}</p>`);
+    function ellipse(p, g, i, s) {
+      const mid = (g.a + g.c) / 2, dif = Math.hypot((g.a - g.c) / 2, g.b), c = p.g;
+      c.save(); c.beginPath(); c.ellipse(g.x * p.s, g.y * p.s, s * Math.sqrt(mid + dif) * p.s, s * Math.sqrt(Math.max(mid - dif, 0.01)) * p.s, 0.5 * Math.atan2(2 * g.b, g.a - g.c), 0, 7);
+      c.globalAlpha = 0.1; c.fillStyle = COLORS[i]; c.fill(); c.globalAlpha = 1; c.lineWidth = 1.8; c.strokeStyle = COLORS[i]; if (s > 1.5) c.setLineDash([5, 4]); c.stroke(); c.restore();
+    }
+    const plot = new Plot($("#gm-cv"), (p) => {
+      if (!E) return;
+      if (km) { p.regions(km.cents); pts.forEach((q, i) => p.dot(q, COLORS[km.labels[i]])); km.cents.forEach((c, i) => p.centroid(c, COLORS[i], i + 1)); return; }
+      M.forEach((g, i) => { ellipse(p, g, i, 2); ellipse(p, g, i, 1); });
+      pts.forEach((q, i) => p.dot(q, `rgb(${[0, 1, 2].map((c) => Math.round(E.R[i].reduce((s, r, j) => s + r * RGB[j][c], 0))).join()})`));
+      M.forEach((g, i) => p.centroid(g, COLORS[i], i + 1));
+    });
+    const chart = lineChart($("#gm-bic"), () => { const b = best ? best.map((m) => m.bic) : [], lo = Math.min(...b); return { ys: b.map((v) => v - lo), xs: b.map((_, i) => i + 1), xlab: "Số cụm k", ylab: "BIC cao hơn mức thấp nhất", dots: true, mark: b.indexOf(lo) }; });
+    function stop() { clearInterval(timer); timer = 0; $("#gm-run").textContent = "Chạy đến khi dừng"; }
+    function paint() { $("#gm-it").textContent = it; $("#gm-ll").textContent = vn(E.ll, 1); $("#gm-b").textContent = vn(C.bic(E.ll, k, pts.length), 1); $("#gm-ko").textContent = k; plot.draw(); }
+    /* Đánh số lại cụm của K-means theo tâm gần nhất của mô hình, để hai hình cùng màu */
+    function match(r) {
+      const to = [], free = M.map((_, i) => i);
+      r.cents.map((c, i) => ({ i, d: Math.min(...M.map((g) => C.dist(c, g))) })).sort((a, b) => a.d - b.d).forEach(({ i }) => { const j = free.reduce((a, b) => (C.dist(r.cents[i], M[b]) < C.dist(r.cents[i], M[a]) ? b : a)); to[i] = j; free.splice(free.indexOf(j), 1); });
+      const cents = []; to.forEach((j, i) => (cents[j] = r.cents[i])); return { cents, labels: r.labels.map((l) => to[l]) };
+    }
+    function km0(on) { km = on ? match(C.bestKmeans(pts, k, 20, 1)) : null; $("#gm-km").setAttribute("aria-pressed", !!on); }
+    function start(msg) {
+      stop(); km0(false); M = C.gmmStart(pts, k, C.rng(seed())); E = C.gmmE(pts, M); it = 0; done = false;
+      say(msg || `Đặt ngẫu nhiên ${k} tâm, các cụm bắt đầu bằng hình tròn cỡ như nhau. Bấm một vòng EM để xem chúng xoay và co giãn theo dữ liệu.`); paint();
+    }
+    function step() {
+      if (done) return stop();
+      km0(false); const old = E.ll; M = C.gmmM(pts, E.R, 0.2); E = C.gmmE(pts, M); it++; done = Math.abs(E.ll - old) < 1e-4 * pts.length || it >= 300;
+      if (done) {
+        stop(); const b = best[k - 1].ll, soft = E.R.filter((r) => Math.max(...r) < 0.9).length;
+        say(E.ll < b - 2 ? `Dừng sau ${it} vòng ở log hợp lý ${vn(E.ll, 1)}, kém nghiệm tốt nhất đã tìm thấy (${vn(b, 1)}). EM cũng có thể kẹt như K-means. Bấm khởi tạo lại.` : `Dừng sau ${it} vòng, ngang với nghiệm tốt nhất đã tìm thấy cho k = ${k}. ${k === 1 ? "Chỉ có một cụm nên mọi xác suất đều bằng 100%." : soft ? `Mô hình còn phân vân về ${soft} trong ${pts.length} điểm, xác suất lớn nhất của chúng dưới 90%.` : "Điểm nào cũng có một cụm chiếm từ 90% xác suất trở lên."}`);
+      } else say(`Vòng ${it}: bước E tính lại xác suất của từng điểm, bước M cập nhật tâm, độ rộng và hướng của từng cụm. Log hợp lý tăng ${vn(E.ll - old, 1)}.`);
+      paint();
+    }
+    const HINT = { oval: "Ba cụm hình bầu dục nằm xiên và sát nhau. Chạy EM rồi bấm so với K-means.", overlap: "Một cụm rộng chồng lên một cụm hẹp. Đặt k = 2 rồi so hai cách chia ở vùng giáp ranh.", blobs: "Ba cụm tròn tách rời. Hai thuật toán cho cùng kết quả.", crescents: "Hai vầng trăng không có dạng elip. Xem BIC chọn bao nhiêu cụm." };
+    function load() { pts = C.DATA[$("#gm-data").value](); best = [1, 2, 3, 4, 5, 6].map((j) => C.gmm(pts, j, 8, 3)); chart.draw(); start(HINT[$("#gm-data").value]); }
+    $("#gm-one").onclick = () => { stop(); if (done) say("EM đã dừng, log hợp lý không tăng thêm. Bấm khởi tạo lại để thử từ chỗ khác."); else step(); };
+    $("#gm-run").onclick = () => { if (timer) return stop(); if (done) start(); timer = setInterval(step, 130); $("#gm-run").textContent = "Tạm dừng"; };
+    $("#gm-new").onclick = () => start();
+    $("#gm-km").onclick = () => { stop(); km0(!km); if (km) { const g = best[k - 1].labels, a = C.ari(g, km.labels); say(k === 1 ? "Với k = 1 hai cách chia như nhau." : `K-means với k = ${k} chia theo đường thẳng cách đều hai tâm. So với nghiệm tốt nhất của Gaussian Mixture, chỉ số Rand hiệu chỉnh là ${vn(a, 2)}${a > 0.98 ? ", tức gần như trùng nhau." : ", hai cách chia khác nhau rõ."}`); } plot.draw(); };
+    $("#gm-k").oninput = (e) => { k = +e.target.value; start(); };
+    $("#gm-data").onchange = (e) => { k = e.target.value === "overlap" || e.target.value === "crescents" ? 2 : 3; $("#gm-k").value = k; load(); };
+    $("#gm-cv").onclick = (e) => {
+      const q = plot.pos(e), i = C.nearest(q, pts); if (km || C.dist(q, pts[i]) > 6) return;
+      say(`Xác suất của điểm này: ${E.R[i].map((r, j) => `cụm ${j + 1} là ${vn(r * 100, 1)}%`).join(", ")}. Khi cần một nhãn duy nhất, lấy cụm có xác suất lớn nhất.`);
+    };
+    load();
+  })();
+
+  /* ===== Trò chơi 9 ===== */
+  deck($("#g-chon"), "chon", `Mỗi lượt có 8 tình huống, rút ngẫu nhiên từ ${B.chon.length} tình huống. Dữ liệu trong mọi tình huống đều đã chuẩn hóa.`, half("chon", B.chon, [B.KM, B.MD, B.PH, B.GM], 2), [B.KM, B.MD, B.PH, B.GM]);
+
+  /* ===== Phòng thí nghiệm luật kết hợp ===== */
+  (function () {
+    const IT = ["Sữa", "Bánh mì", "Trứng", "Cà phê", "Mì gói", "Rau"], GOC = [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [1, 2], [0, 1], [0, 4], [0, 3], [4, 5], [0, 4, 5], [1, 2, 3]];
+    let T;
+    const bits = (s) => IT.map((_, i) => i).filter((i) => (s >> i) & 1), ten = (s) => bits(s).map((i) => IT[i]).join(", "), bo = (s) => (bits(s).length > 1 ? `{${ten(s)}}` : ten(s)), dem = (s) => T.filter((t) => (t & s) === s).length;
+    function table() {
+      $("#lk-hd").innerHTML = `<tr><th>Số</th>${IT.map((n) => `<th>${n}</th>`).join("")}</tr>` + T.map((t, i) => `<tr><td class="num">${i + 1}</td>${IT.map((n, j) => `<td><input type="checkbox" data-i="${i}" data-j="${j}" aria-label="Hóa đơn ${i + 1}, ${n}" ${(t >> j) & 1 ? "checked" : ""}></td>`).join("")}</tr>`).join("");
+    }
+    function calc() {
+      const n = T.length, ms = +$("#lk-s").value, mc = +$("#lk-c").value, need = Math.ceil((ms / 100) * n - 1e-9), F = {}, rows = []; let cand = IT.map((_, i) => 1 << i), skip = [], counted = 0;
+      $("#lk-so").textContent = `${ms}% (${need} hóa đơn)`; $("#lk-co").textContent = `${mc}%`;
+      for (let k = 1; cand.length || skip.length; k++) {
+        const ok = cand.filter((s) => dem(s) >= need), no = cand.filter((s) => dem(s) < need); counted += cand.length; ok.forEach((s) => (F[s] = dem(s)));
+        const list = (a) => (a.length ? a.sort((x, y) => dem(y) - dem(x)).map((s) => `${bo(s)} ${dem(s)}`).join("; ") : "không có");
+        rows.push(`<tr><td class="num">${k}</td><td>${list(ok)}</td><td>${list(no)}</td><td>${skip.length ? skip.map(bo).join("; ") : "không có"}</td></tr>`);
+        /* Ghép hai tập cùng cỡ khác nhau một mặt hàng; tập con nào không phổ biến thì bỏ, khỏi đếm */
+        const next = [...new Set(ok.flatMap((a, i) => ok.slice(i + 1).map((b) => a | b).filter((s) => bits(s).length === k + 1)))];
+        cand = next.filter((s) => bits(s).every((i) => F[s & ~(1 << i)])); skip = next.filter((s) => !cand.includes(s));
+      }
+      $("#lk-tap").innerHTML = `<tr><th>Cỡ</th><th>Phổ biến (số hóa đơn)</th><th>Đếm rồi loại</th><th>Loại không cần đếm</th></tr>${rows.join("")}`;
+      const R = [];
+      Object.keys(F).map(Number).forEach((s) => { for (let a = (s - 1) & s; a; a = (a - 1) & s) { const b = s & ~a, conf = F[s] / dem(a); if (conf >= mc / 100 - 1e-9) R.push({ a, b, sup: F[s] / n, conf, lift: conf / (dem(b) / n) }); } });
+      R.sort((x, y) => y.lift - x.lift || y.conf - x.conf || y.sup - x.sup);
+      $("#lk-luat").innerHTML = R.length ? `<tr><th>Luật</th><th>Support</th><th>Confidence</th><th>Lift</th></tr>` + R.slice(0, 14).map((r) => `<tr><td>${bo(r.a)} → ${bo(r.b)}</td><td class="num">${vn(r.sup * 100)}%</td><td class="num">${vn(r.conf * 100)}%</td><td class="num">${vn(r.lift, 2)}</td></tr>`).join("") : "<tr><td>Không có luật nào đạt cả hai ngưỡng.</td></tr>";
+      const low = R.filter((r) => r.lift < 0.995).sort((x, y) => y.conf - x.conf)[0];
+      $("#lk-say").innerHTML = `<p>Có 63 tập khác rỗng từ 6 mặt hàng, Apriori chỉ phải đếm ${counted}. ${R.length ? `Được ${R.length} luật${R.length > 14 ? ", bảng hiện 14 luật có lift cao nhất" : ""}.` : ""}</p>${low ? `<p>Xem luật ${bo(low.a)} → ${bo(low.b)}: confidence ${vn(low.conf * 100)}% nghe cao, nhưng ${ten(low.b)} vốn có trong ${vn((dem(low.b) / n) * 100)}% hóa đơn. Lift ${vn(low.lift, 2)} dưới 1, tức trong các hóa đơn có ${ten(low.a)}, tỉ lệ có ${ten(low.b)} lại thấp hơn mức chung.</p>` : ""}`;
+    }
+    const reset = () => { T = GOC.map((h) => h.reduce((s, i) => s | (1 << i), 0)); table(); calc(); };
+    $("#lk-hd").onchange = (e) => { const { i, j } = e.target.dataset; T[i] ^= 1 << j; calc(); };
+    $("#lk-s").oninput = $("#lk-c").oninput = calc; $("#lk-re").onclick = reset;
+    $("#lk-rnd").onclick = () => { const p = IT.map(() => 0.2 + Math.random() * 0.5); T = GOC.map(() => { let s = 0; do { s = IT.reduce((v, _, i) => v | (Math.random() < p[i] ? 1 << i : 0), 0); } while (!s); return s; }); table(); calc(); };
+    reset();
+  })();
+
+  /* ===== Bài tập 2. Support, confidence, lift ===== */
+  sheet($("#g-luat"), "luat", () => {
+    let N, a, b, ab, sup, cab, cba, lift;
+    do { N = pickOne([200, 250, 400, 500]); a = 10 * rand(3, N / 25); b = 10 * rand(4, N / 18); ab = 5 * rand(2, Math.min(a, b) / 5 - 1); sup = ab / N; cab = ab / a; cba = ab / b; lift = (ab * N) / (a * b); } while (a === b || Math.abs(cab - cba) < 0.05 || lift < 0.4 || lift > 4 || Math.abs(lift - 1) < 0.08);
+    const [A, Bb] = pickOne([["bánh mì", "sữa"], ["mì gói", "trứng"], ["cà phê", "đường"], ["bia", "đậu phộng"], ["tã giấy", "sữa bột"], ["dầu gội", "sữa tắm"]]);
+    return {
+      de: `<p>Một cửa hàng có ${N} hóa đơn trong tuần. ${a} hóa đơn có ${A}, ${b} hóa đơn có ${Bb}, ${ab} hóa đơn có cả hai. Tính các chỉ số của luật ${A} → ${Bb}.</p>`,
+      items: [{ id: "u-sup", n: "Support của luật", v: sup }, { id: "u-conf", n: `Confidence của ${A} → ${Bb}`, v: cab }, { id: "u-nguoc", n: `Confidence của ${Bb} → ${A}`, v: cba }, { id: "u-nen", n: `Tỉ lệ hóa đơn có ${Bb}`, v: b / N }, { id: "u-lift", n: "Lift", v: lift }],
+      why: `<p>Support ${ab}/${N} = ${vn(sup, 3)}. Confidence ${ab}/${a} = ${vn(cab, 3)}, chiều ngược lại ${ab}/${b} = ${vn(cba, 3)}. Lift = ${vn(cab, 3)} / (${b}/${N}) = ${vn(lift, 2)}.</p><p>${lift > 1 ? `Người mua ${A} có tỉ lệ mua ${Bb} gấp ${vn(lift, 2)} lần mức chung.` : `Người mua ${A} mua ${Bb} ít hơn mức chung, dù confidence là ${vn(cab * 100)}%.`} Đổi chiều luật thì confidence đổi, lift giữ nguyên.</p>`,
+    };
+  });
+
+  /* ===== Ôn tập: 12 câu rút từ ngân hàng, 3 câu tự sinh số liệu ===== */
   const GEN = (function () {
     const n2 = (v) => vn(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 ? 1 : 2);
     const pt = (x, y) => `(${n2(x)}; ${n2(y)})`;
@@ -622,11 +831,35 @@
         if (Y < 0) return null;
         return q("s-them", `Cụm có ${n} điểm với tâm ${pt(x, y)}. Thêm điểm ${pt(X, Y)} vào cụm, tâm mới ở đâu?`, pt(x + a, y + b), shuffle([pt((x + X) / 2, (y + Y) / 2), pt(x, y), pt(x + a + 1, y + b), pt(x + a, y + b + 1)]), `Hoành độ (${n} × ${x} + ${X})/${n + 1} = ${x + a}, tung độ (${n} × ${y} + ${Y})/${n + 1} = ${y + b}.`);
       },
+      () => {
+        const N = pickOne([100, 200, 500]), a = 10 * rand(2, N / 20), b = 10 * rand(2, N / 20), ab = 5 * rand(1, Math.min(a, b) / 5 - 1), l = (ab * N) / (a * b), t = Math.round(l * 100) / 100;
+        if (Math.abs(l - t) > 1e-9 || l > 5 || Math.abs(l - 1) < 0.01) return null;
+        return q("s-lift", `Trong ${N} hóa đơn, ${a} có A, ${b} có B, ${ab} có cả hai. Lift của luật A → B là bao nhiêu?`, n2(l), shuffle([n2(ab / a), n2(ab / b), n2(ab / N), n2(1 / l), n2(l + 0.5), n2(l * 2)]), `Confidence ${ab}/${a} = ${vn(ab / a, 2)}, tỉ lệ nền của B là ${b}/${N} = ${vn(b / N, 2)}. Chia hai số được ${n2(l)}.`);
+      },
+      () => {
+        const n = rand(6, 9), h = []; let v = rand(2, 9) / 10; for (let i = 0; i < n - 1; i++) { h.push(v); v = Math.round((v + rand(2, i < n - 4 ? 6 : 25) / 10) * 10) / 10; }
+        const c = rand(1, 4), lo = h[n - 1 - c], hi = c > 1 ? h[n - c] : lo + 2, cut = Math.round((lo + hi) * 5) / 10;
+        if (cut <= lo || cut >= hi) return null;
+        return q("s-cat", `Cây phân cấp của ${n} điểm có các lần nhập ở độ cao ${h.map(n2).join("; ")}. Cắt cây ở độ cao ${n2(cut)} thì được mấy cụm?`, `${c} cụm`, shuffle([1, 2, 3, 4, 5, 6].filter((i) => i !== c).map((i) => `${i} cụm`)), `Có ${n - c} lần nhập nằm dưới vạch cắt. Mỗi lần nhập bớt một cụm, nên còn ${n} − ${n - c} = ${c}.`);
+      },
+      () => {
+        const a = [rand(0, 3), rand(4, 7)], b = [rand(10, 13), rand(14, 18), rand(19, 22)].slice(0, rand(2, 3)), one = Math.random() < 0.5, s = b[0] - a[1], c = b[b.length - 1] - a[0], all = a.flatMap((x) => b.map((y) => y - x)), av = all.reduce((x, y) => x + y, 0) / all.length;
+        return q("s-noi", `Trên trục số, cụm A gồm ${a.join(", ")} và cụm B gồm ${b.join(", ")}. Khoảng cách giữa hai cụm theo ${one ? "single" : "complete"} linkage là bao nhiêu?`, n2(one ? s : c), shuffle([n2(one ? c : s), n2(av), n2(b[0] - a[0]), n2(b[b.length - 1] - a[1])]), one ? `Hai điểm gần nhất là ${a[1]} và ${b[0]}, cách nhau ${s}.` : `Hai điểm xa nhất là ${a[0]} và ${b[b.length - 1]}, cách nhau ${c}.`);
+      },
+      () => {
+        const L = shuffle(["A", "B", "C", "D"]).slice(0, 3).sort(), drop = Math.random() < 0.5, p = [`{${L[0]}, ${L[1]}}`, `{${L[0]}, ${L[2]}}`, `{${L[1]}, ${L[2]}}`], c = shuffle([rand(31, 60), rand(31, 60), drop ? rand(8, 24) : rand(31, 60)]), bad = p.filter((_, i) => c[i] < 30);
+        const Y = "Không cần đếm", N = "Phải đếm";
+        return { id: "s-apriori", q: `Ngưỡng support tối thiểu là 30 hóa đơn. Đã đếm được ${p.map((t, i) => `${t}: ${c[i]}`).join("; ")}. Theo Apriori, có phải đếm {${L.join(", ")}} nữa không?`, a: bad.length ? Y : N, o: [Y, N], why: bad.length ? `${bad.join(", ")} đã dưới 30 nên tập chứa nó cũng dưới 30.` : "Cả ba tập con đều phổ biến nên tập ba mặt hàng còn có thể phổ biến, phải đếm mới biết." };
+      },
+      () => {
+        const k = rand(2, 5), b0 = rand(1800, 3200), b = [1, 2, 3, 4, 5, 6].map((i) => b0 + (i < k ? (k - i) * rand(60, 160) : (i - k) * rand(14, 30))); if (new Set(b).size < 6 || b.indexOf(Math.min(...b)) + 1 !== k) return null;
+        return q("s-bic", `BIC của Gaussian Mixture với k = 1 đến 6 lần lượt là ${b.join("; ")}. Nên chọn k bằng mấy?`, `k = ${k}`, shuffle([`k = ${b.indexOf(Math.max(...b)) + 1}`, ...[1, 2, 3, 4, 5, 6].filter((i) => i !== k).map((i) => `k = ${i}`)]), `BIC của scikit-learn càng thấp càng tốt, thấp nhất là ${Math.min(...b)} ở k = ${k}.`);
+      },
     ];
   })();
   const gen = (g) => { for (;;) { const r = g(); if (r) return r; } };
-  const MIX = { A: 2, K: 3, D: 3, E: 3 };
-  deck($("#g-ontap"), "ontap", `Mỗi lượt có 14 câu: 11 câu rút từ ${B.ontap.length} câu trong ngân hàng và 3 câu tính toán có số liệu sinh ngẫu nhiên. Lượt sau ưu tiên câu bạn chưa gặp.`,
+  const MIX = { A: 1, K: 2, D: 2, E: 2, H: 2, G: 1, L: 2 };
+  deck($("#g-ontap"), "ontap", `Mỗi lượt có 15 câu: 12 câu rút từ ${B.ontap.length} câu trong ngân hàng và 3 câu tính toán có số liệu sinh ngẫu nhiên. Lượt sau ưu tiên câu bạn chưa gặp.`,
     () => shuffle([...Object.keys(MIX).flatMap((s) => draw("ontap", B.ontap.filter((q) => q.sec === s), MIX[s])), ...shuffle(GEN).slice(0, 3).map(gen)]));
   window.KPDL_GEN = GEN.map((g) => () => gen(g)); /* dùng khi kiểm thử */
 })();

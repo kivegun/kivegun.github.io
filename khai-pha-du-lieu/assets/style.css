@@ -106,6 +106,8 @@ table{border-collapse:collapse;width:100%;font-size:.95rem;margin:.8rem 0}
 th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600}
 td input[type=number]{width:6.2rem}
+td input[type=checkbox]{width:1.35rem;height:1.35rem;margin:0;accent-color:var(--c0);cursor:pointer}
+@media (max-width:560px){#lk-hd th,#lk-hd td{padding:.5rem .3rem;font-size:.84rem;text-align:center}}
 .sheet td{vertical-align:middle}
 .sheet input{width:8rem}
 @media (max-width:560px){

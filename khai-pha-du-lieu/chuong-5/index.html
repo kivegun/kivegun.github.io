@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chương 5: Học không giám sát, K-means và DBSCAN</title>
-<meta name="description" content="Học K-means, DBSCAN và cách đánh giá phân cụm qua mô phỏng từng bước và trò chơi. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<title>Chương 5: Học không giám sát, phân cụm và luật kết hợp</title>
+<meta name="description" content="Học K-means, DBSCAN, phân cụm phân cấp, Gaussian Mixture, luật kết hợp và cách đánh giá phân cụm qua mô phỏng từng bước và trò chơi. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
@@ -13,7 +13,7 @@
 <div class="bar"><div class="wrap">
   <a class="home" href="../">Khai phá dữ liệu</a>
   <nav aria-label="Các mục trong chương">
-    <a href="#gioi-thieu">5.1 Giới thiệu</a><a href="#ung-dung">5.2 Ứng dụng</a><a href="#kmeans">5.3 K-means</a><a href="#dbscan">5.4 DBSCAN</a><a href="#danh-gia">5.5 Đánh giá</a><a href="#on-tap">Ôn tập</a>
+    <a href="#gioi-thieu">5.1 Giới thiệu</a><a href="#ung-dung">5.2 Ứng dụng</a><a href="#kmeans">5.3 K-means</a><a href="#dbscan">5.4 DBSCAN</a><a href="#danh-gia">5.5 Đánh giá</a><a href="#phan-cap">5.6 Phân cấp</a><a href="#gmm">5.7 Gaussian Mixture</a><a href="#luat">5.8 Luật kết hợp</a><a href="#on-tap">Ôn tập</a>
   </nav>
   <button type="button" id="who">Nhập tên</button>
   <button type="button" id="qr">Mã QR</button>
@@ -23,8 +23,8 @@
 
 <header class="hero"><div class="wrap">
   <div>
-    <h1>Học không giám sát: K-means và DBSCAN</h1>
-    <p>Hình bên là K-means đang chia 110 điểm thành năm cụm, không có ai cho nó biết điểm nào thuộc nhóm nào. Hết chương này, bạn tự chạy được thuật toán bằng tay, đọc được kết quả của nó và biết khi nào nên đổi sang DBSCAN và chấm được một cách chia cụm là tốt hay kém.</p>
+    <h1>Học không giám sát: phân cụm và luật kết hợp</h1>
+    <p>Hình bên là K-means đang chia 110 điểm thành năm cụm, không có ai cho nó biết điểm nào thuộc nhóm nào. Hết chương này, bạn tự chạy được thuật toán bằng tay, biết khi nào nên đổi sang DBSCAN, phân cụm phân cấp hay Gaussian Mixture, chấm được một cách chia cụm là tốt hay kém và tìm được những món hàng hay mua cùng nhau trong hóa đơn.</p>
     <p class="who">Chương 5, học phần Khai phá dữ liệu. TS. Hoàng Hữu Trung</p>
   </div>
   <canvas id="hero" aria-label="Minh họa K-means đang chia dữ liệu thành năm cụm"></canvas>
@@ -39,9 +39,9 @@
   <p>Các thuật toán trong nhóm này thường khai thác một trong ba loại thông tin:</p>
   <div class="scroll"><table>
     <tr><th>Thông tin</th><th>Câu hỏi đặt ra</th><th>Thuật toán</th></tr>
-    <tr><td>Độ tương tự giữa các mẫu</td><td>Những mẫu nào giống nhau?</td><td>Phân cụm: K-means, DBSCAN</td></tr>
-    <tr><td>Xác suất đồng xuất hiện</td><td>Những món nào hay đi cùng nhau?</td><td>Khai phá luật kết hợp</td></tr>
-    <tr><td>Biến đổi ma trận</td><td>Có thể mô tả dữ liệu bằng ít chiều hơn không?</td><td>PCA, SVD</td></tr>
+    <tr><td>Độ tương tự giữa các mẫu</td><td>Những mẫu nào giống nhau?</td><td>Phân cụm: K-means, DBSCAN, phân cụm phân cấp, Gaussian Mixture</td></tr>
+    <tr><td>Xác suất đồng xuất hiện</td><td>Những món nào hay đi cùng nhau?</td><td>Khai phá luật kết hợp: Apriori, FP-Growth</td></tr>
+    <tr><td>Biến đổi ma trận</td><td>Có thể mô tả dữ liệu bằng ít chiều hơn không?</td><td>PCA (chương 3), SVD</td></tr>
   </table></div>
   <div class="lab" data-act="nhan"><header><h3>Trò chơi 1. Có nhãn hay không có nhãn?</h3><span class="pts"></span></header><div class="in" id="g-nhan"></div></div>
 </section>
@@ -213,6 +213,7 @@ plt.show()</pre></div>
 
   <h3>Hạn chế của DBSCAN</h3>
   <p>Kết quả phụ thuộc mạnh vào ε và MinPts. Thuật toán còn gặp khó khi các cụm có mật độ khác nhau: ε đủ nhỏ để tách hai cụm dày thì cụm thưa bị coi là nhiễu, ε đủ lớn để giữ cụm thưa thì hai cụm dày dính vào nhau. Hãy chọn dữ liệu "Hai cụm dày, một cụm thưa" trong phòng thí nghiệm và thử tìm một ε cho cả ba cụm.</p>
+  <p>HDBSCAN (Campello, Moulavi và Sander, 2013) bỏ hẳn việc chọn ε. Thuật toán xét mọi mức mật độ, dựng thành một cây rồi giữ lại những cụm tồn tại qua nhiều mức nhất. Người dùng chỉ cần khai báo một cụm ít nhất phải có bao nhiêu điểm. Lớp <code>HDBSCAN</code> có trong scikit-learn từ phiên bản 1.3.</p>
 
   <h3>DBSCAN trong Python</h3>
   <div class="code"><pre>import numpy as np
@@ -247,6 +248,27 @@ print("Nhãn:", labels)</pre></div>
   <p>Câu hỏi thảo luận: bốn điểm (3; 0), (4; 0), (5; 0), (6; 0) có bị coi là nhiễu không? Đoán trước, rồi chạy mã và nhìn nhãn của bốn phần tử cuối.</p>
   <details><summary>Xem lời giải</summary><p>Không. Khoảng cách giữa hai điểm liền nhau đúng bằng 1,0, tức bằng ε, nên vẫn được tính là lân cận. Ba điểm đầu là điểm lõi, điểm (6; 0) là điểm biên. Chuỗi này nối vào cụm phía trên nên cả bốn mang nhãn 0. Nhiễu trong ví dụ là ba điểm khác, có nhãn −1.</p></details>
 
+  <p>Đoạn mã dưới đây so hai thuật toán trên ba cụm có mật độ khác nhau:</p>
+  <div class="code"><pre>import numpy as np
+from sklearn.cluster import DBSCAN, HDBSCAN
+from sklearn.metrics import adjusted_rand_score
+
+# Hai cụm dày nằm gần nhau và một cụm thưa ở xa
+rng = np.random.default_rng(4)
+X = np.vstack([rng.normal([20, 24], 1.8, (50, 2)),
+               rng.normal([33, 24], 1.8, (50, 2)),
+               rng.normal([72, 44], 8.5, (40, 2))])
+that = np.repeat([0, 1, 2], [50, 50, 40])      # nhóm thật, chỉ dùng để chấm
+
+for eps in (2, 3, 5, 8):
+    nhan = DBSCAN(eps=eps, min_samples=4).fit_predict(X)
+    print("DBSCAN eps", eps, "| số cụm", nhan.max() + 1, "| nhiễu", (nhan == -1).sum(),
+          "| ARI", round(adjusted_rand_score(that, nhan), 3))
+
+nhan = HDBSCAN(min_cluster_size=5, copy=True).fit_predict(X)
+print("HDBSCAN | số cụm", nhan.max() + 1, "| nhiễu", (nhan == -1).sum(),
+      "| ARI", round(adjusted_rand_score(that, nhan), 3))</pre></div>
+  <p>Kết quả: DBSCAN tốt nhất ở ε = 3 với chỉ số Rand hiệu chỉnh (ARI) 0,904, nhưng cụm thưa vỡ làm hai và 31 điểm bị coi là nhiễu. Tăng ε lên 5 thì hai cụm dày dính vào nhau, ARI còn 0,428. HDBSCAN tìm đúng cả ba cụm, ARI bằng 1. Trên dữ liệu thật kết quả ít khi trọn vẹn như vậy, nên vẫn phải thử vài giá trị <code>min_cluster_size</code>.</p>
 
   <h3 id="so-sanh">Chọn K-means hay DBSCAN?</h3>
   <div class="lab" data-act="dudoan"><header><h3>Trò chơi 6. Dự đoán trước, chạy sau</h3><span class="pts"></span></header><div class="in">
@@ -357,6 +379,230 @@ plt.show()</pre></div>
   <p>Câu hỏi thảo luận: đổi <span class="num">cluster_std</span> từ 0,6 thành 2,5 rồi chạy lại vòng lặp. Ba chỉ số có còn thống nhất không?</p>
 </section>
 
+<!-- 5.6 -->
+<section class="part" id="phan-cap">
+  <header><div class="sec">5.6</div><h2>Phân cụm phân cấp</h2></header>
+  <p>K-means bắt chọn k trước khi chạy. Phân cụm phân cấp (hierarchical clustering) dựng một cái cây ghi lại toàn bộ quá trình gộp, người phân tích xem cây rồi mới quyết định chia mấy cụm. Hướng thường dùng là gộp dần từ dưới lên (agglomerative):</p>
+  <ol>
+    <li>Coi mỗi điểm là một cụm.</li>
+    <li>Tìm hai cụm gần nhau nhất và nhập chúng làm một. Ghi lại khoảng cách lúc nhập.</li>
+    <li>Lặp lại bước 2 cho đến khi chỉ còn một cụm. Với n điểm, cần đúng n − 1 lần nhập.</li>
+  </ol>
+  <p>Cây thu được gọi là dendrogram. Mỗi lần nhập là một thanh ngang, độ cao của thanh là khoảng cách giữa hai cụm vừa nhập. Vẽ một đường ngang cắt cây: đường này đi qua bao nhiêu nhánh thì có bấy nhiêu cụm.</p>
+
+  <h3>Bốn cách đo khoảng cách giữa hai cụm</h3>
+  <p>Khoảng cách giữa hai điểm thì rõ, khoảng cách giữa hai cụm thì phải quy ước. Quy ước đó gọi là cách nối (linkage) và nó quyết định hình dạng của cụm.</p>
+  <div class="scroll"><table>
+    <tr><th>Cách nối</th><th>Khoảng cách giữa hai cụm</th><th>Hệ quả</th></tr>
+    <tr><td>Single</td><td>Giữa hai điểm gần nhau nhất</td><td>Bắt được cụm dài, uốn lượn. Dễ bị hiện tượng chuỗi: vài điểm nằm giữa cũng đủ nối hai cụm lớn làm một</td></tr>
+    <tr><td>Complete</td><td>Giữa hai điểm xa nhau nhất</td><td>Cụm gọn. Một điểm ngoại lai có thể làm thay đổi thứ tự nhập</td></tr>
+    <tr><td>Average</td><td>Trung bình của mọi cặp điểm</td><td>Nằm giữa hai cách trên</td></tr>
+    <tr><td>Ward</td><td>Tính theo mức SSE tăng thêm khi nhập hai cụm</td><td>Cụm tròn, cỡ gần nhau, kết quả thường giống K-means. Đây là mặc định của scikit-learn</td></tr>
+  </table></div>
+
+  <div class="lab" id="pc-lab"><header><h3>Phòng thí nghiệm: từ điểm đến cây</h3></header><div class="in">
+    <div class="pair"><div><canvas class="plot" id="pc-cv" aria-label="Các điểm dữ liệu và những cặp đã nhập"></canvas><div class="key"><span>Đường nối: các cặp đã nhập</span><span>Màu xám: điểm còn đứng một mình</span></div></div><div><canvas class="plot tap" id="pc-tree" aria-label="Cây phân cấp và vạch cắt"></canvas><div class="key"><span>Vạch cam: chỗ cắt cây, chạm vào cây để dời</span></div></div></div>
+    <div class="row"><button class="btn main" type="button" id="pc-step">Nhập một cặp</button><button class="btn" type="button" id="pc-play">Chạy đến hết</button><button class="btn" type="button" id="pc-gap">Cắt ở khoảng trống lớn nhất</button></div>
+    <div class="say" id="pc-say" aria-live="polite"></div>
+    <div class="stats"><span>Số cụm <b id="pc-k"></b></span><span>Silhouette <b id="pc-sil"></b></span></div>
+    <div class="pair"><div><label class="f" for="pc-data">Dữ liệu</label><select id="pc-data"><option value="three">Ba cụm tròn</option><option value="bridge">Hai cụm có dãy điểm nối giữa</option><option value="crescents">Hai vầng trăng</option></select></div><div><label class="f" for="pc-link">Cách nối</label><select id="pc-link"><option value="ward">Ward</option><option value="single">Single</option><option value="complete">Complete</option><option value="average">Average</option></select></div></div>
+    <label class="f" for="pc-h">Độ cao vạch cắt <output id="pc-ho"></output></label><input type="range" id="pc-h" min="0" max="100" step="0.25" value="0">
+  </div></div>
+  <p>Hai thí nghiệm nên làm. Với "Hai cụm có dãy điểm nối giữa", cắt còn 2 cụm: Ward chia đôi hợp lý, còn single linkage gom gần hết vào một cụm và để một điểm lẻ thành cụm thứ hai. Với "Hai vầng trăng" thì ngược lại, chỉ single linkage tách đúng. Không có cách nối nào thắng trên mọi dữ liệu.</p>
+  <div class="lab" data-act="gop"><header><h3>Trò chơi 8. Cặp cụm nào nhập trước?</h3><span class="pts"></span></header><div class="in"><div id="g8-box" hidden style="max-width:34rem"><canvas class="plot" id="g8-cv" aria-label="Bốn cụm nhỏ A, B, C, D"></canvas></div><div id="g-gop"></div></div></div>
+
+  <h3>Phân cụm phân cấp trong Python</h3>
+  <p>Dữ liệu là 200 khách hàng của một trung tâm mua sắm, đã dùng ở mục 3.7. Đoạn mã so bốn cách nối, vẽ cây và báo cáo các nhóm theo đơn vị thật.</p>
+  <div class="code"><pre>import matplotlib.pyplot as plt
+import pandas as pd
+from scipy.cluster.hierarchy import dendrogram, linkage
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.metrics import silhouette_score
+from sklearn.preprocessing import StandardScaler
+
+url = ("https://raw.githubusercontent.com/tirthajyoti/Machine-Learning-with-Python/"
+       "master/Datasets/Mall_Customers.csv")
+df = pd.read_csv(url).rename(columns={"Annual Income (k$)": "ThuNhap",
+                                      "Spending Score (1-100)": "ChiTieu", "Age": "Tuoi"})
+Z = StandardScaler().fit_transform(df[["ThuNhap", "ChiTieu"]])
+
+for cach in ("single", "complete", "average", "ward"):
+    nhom = AgglomerativeClustering(n_clusters=5, linkage=cach).fit_predict(Z)
+    print(cach, "| cỡ cụm", sorted(pd.Series(nhom).value_counts(), reverse=True),
+          "| Silhouette", round(silhouette_score(Z, nhom), 3))
+
+# Cây phân cấp với cách nối Ward
+cay = linkage(Z, method="ward")
+print("Độ cao 6 lần nhập cuối:", cay[-6:, 2].round(2))
+dendrogram(cay, truncate_mode="lastp", p=20)
+plt.axhline(7, linestyle="--", color="gray")      # cắt ở đây còn 5 cụm
+plt.ylabel("Độ cao khi nhập")
+plt.show()
+
+# Báo cáo theo đơn vị thật, không theo điểm z
+df["Nhom"] = AgglomerativeClustering(n_clusters=5, linkage="ward").fit_predict(Z)
+print(df.groupby("Nhom").agg(SoKhach=("Tuoi", "size"), ThuNhap=("ThuNhap", "mean"),
+                             ChiTieu=("ChiTieu", "mean"), Tuoi=("Tuoi", "mean")).round(1))</pre></div>
+  <p>Với 5 cụm, Ward cho Silhouette 0,554 và các cụm 85, 39, 32, 23, 21 khách. Single linkage dồn 195 khách vào một cụm, Silhouette chỉ còn 0,276. Độ cao sáu lần nhập cuối của Ward là 4,31; 4,35; 9,45; 10,14; 15,19; 15,62. Từ 4,35 nhảy lên 9,45 là một khoảng trống dài, nên cắt ở độ cao 7 và được 5 cụm.</p>
+  <p>Bảng cuối cùng đọc được ngay: 39 khách thu nhập trung bình 86,5 nghìn đô la một năm và chi tiêu mạnh (82,1 điểm), 32 khách thu nhập tương đương (89,4) nhưng ít chi tiêu (15,6). Ghi "thu nhập 1,05" theo điểm z thì không ai ngoài người chạy mã hiểu được.</p>
+  <p>Hạn chế chính là chi phí. Thuật toán cần khoảng cách của mọi cặp điểm: 10 nghìn mẫu có gần 50 triệu cặp, chiếm khoảng 400 MB nếu mỗi số 8 byte. Một lần nhập sai cũng không gỡ ra được ở các bước sau. Vì vậy phương pháp này hợp với dữ liệu từ vài chục đến vài nghìn mẫu, khi cần xem quan hệ giữa các nhóm.</p>
+</section>
+
+<!-- 5.7 -->
+<section class="part" id="gmm">
+  <header><div class="sec">5.7</div><h2>Gaussian Mixture</h2></header>
+  <p>K-means gán mỗi điểm cho đúng một cụm và ngầm coi các cụm là hình tròn rộng như nhau. Gaussian Mixture Model (GMM) bỏ cả hai giả định đó. Mô hình coi dữ liệu là hỗn hợp của k phân phối chuẩn, mỗi phân phối có tỉ trọng π, tâm μ và ma trận hiệp phương sai Σ riêng. Ma trận Σ cho cụm được rộng, hẹp và nằm nghiêng tùy dữ liệu.</p>
+  <p class="math">p(x) = Σ<sub>j=1..k</sub> π<sub>j</sub> · N(x | μ<sub>j</sub>, Σ<sub>j</sub>)</p>
+  <p>Kết quả là xác suất mỗi điểm thuộc từng cụm, gọi là gán mềm (soft assignment). Một khách hàng có thể thuộc nhóm 1 với xác suất 62% và nhóm 2 với 38%. Con số đó cho biết ai nằm ở vùng giáp ranh, điều mà nhãn của K-means không nói được.</p>
+
+  <h3>Thuật toán EM</h3>
+  <p>Các tham số được ước lượng bằng thuật toán EM (Dempster, Laird và Rubin, 1977), cấu trúc giống hệt hai bước của K-means:</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>K-means</th><th>EM cho Gaussian Mixture</th></tr>
+    <tr><td>Bước gán</td><td>Mỗi điểm về hẳn tâm gần nhất</td><td>Bước E: tính xác suất mỗi điểm thuộc từng cụm</td></tr>
+    <tr><td>Bước cập nhật</td><td>Tâm bằng trung bình các điểm trong cụm</td><td>Bước M: tính lại π, μ, Σ, mỗi điểm đóng góp theo xác suất của nó</td></tr>
+    <tr><td>Đại lượng theo dõi</td><td>SSE không tăng</td><td>Log hợp lý (log-likelihood) không giảm</td></tr>
+    <tr><td>Rủi ro</td><td>Kẹt ở nghiệm chưa tốt, dùng <code>n_init</code></td><td>Cũng kẹt như vậy, cũng dùng <code>n_init</code></td></tr>
+  </table></div>
+  <div class="lab" id="gm-lab"><header><h3>Phòng thí nghiệm Gaussian Mixture</h3></header><div class="in two">
+    <div><canvas class="plot tap" id="gm-cv" aria-label="Dữ liệu và các elip của từng cụm"></canvas><div class="key"><span>Elip liền: 1 độ lệch chuẩn, elip đứt: 2 độ lệch chuẩn</span><span>Màu của điểm pha theo xác suất</span><span>Chạm một điểm để xem xác suất</span></div></div>
+    <div>
+      <div class="row"><button class="btn main" type="button" id="gm-one">Một vòng EM</button><button class="btn" type="button" id="gm-run">Chạy đến khi dừng</button><button class="btn" type="button" id="gm-new">Khởi tạo lại</button><button class="btn" type="button" id="gm-km" aria-pressed="false">So với K-means</button></div>
+      <div class="say" id="gm-say" aria-live="polite"></div>
+      <div class="stats"><span>Vòng <b id="gm-it"></b></span><span>Log hợp lý <b id="gm-ll"></b></span><span>BIC <b id="gm-b"></b></span></div>
+      <label class="f" for="gm-data">Dữ liệu</label><select id="gm-data"><option value="oval">Ba cụm bầu dục nằm xiên</option><option value="overlap">Cụm rộng chồng lên cụm hẹp</option><option value="blobs">Ba cụm tròn</option><option value="crescents">Hai vầng trăng</option></select>
+      <label class="f" for="gm-k">Số cụm k <output id="gm-ko"></output></label><input type="range" id="gm-k" min="1" max="6" value="3">
+      <canvas id="gm-bic" aria-label="BIC theo số cụm"></canvas>
+    </div>
+  </div></div>
+
+  <h3>Chọn số cụm bằng BIC</h3>
+  <p>Vì là mô hình xác suất, GMM có một tiêu chuẩn chọn k mà K-means không có. BIC (Schwarz, 1978) cộng độ kém khớp với một khoản phạt theo số tham số p:</p>
+  <p class="math">BIC = p · ln(n) − 2 · ln(L)</p>
+  <p>Giá trị càng thấp càng tốt. SSE thì luôn giảm khi tăng k, còn BIC tăng trở lại khi cụm thêm vào không đáng với số tham số của nó. Với hai biến, mỗi cụm tốn 2 số cho tâm, 3 số cho hiệp phương sai và 1 tỉ trọng, nên k = 3 cần 17 tham số. Với 10 biến, riêng tâm và hiệp phương sai của một cụm đã là 65 số. Khi nhiều biến mà ít mẫu, hãy giảm bớt bằng <code>covariance_type="diag"</code> hoặc PCA.</p>
+  <div class="code"><pre>import numpy as np
+from sklearn.cluster import KMeans
+from sklearn.datasets import make_blobs
+from sklearn.metrics import adjusted_rand_score
+from sklearn.mixture import GaussianMixture
+
+# Ba cụm bị kéo xiên thành hình bầu dục
+X, that = make_blobs(n_samples=500, centers=3, random_state=170)
+X = X @ np.array([[0.6, -0.6], [-0.4, 0.8]])
+
+# Chọn số cụm bằng BIC, càng thấp càng tốt
+for k in range(1, 7):
+    gmm = GaussianMixture(n_components=k, n_init=5, random_state=0).fit(X)
+    print(k, "BIC", round(gmm.bic(X)))
+
+km = KMeans(n_clusters=3, n_init=10, random_state=0).fit_predict(X)
+gmm = GaussianMixture(n_components=3, n_init=5, random_state=0).fit(X)
+print("ARI: K-means", round(adjusted_rand_score(that, km), 3),
+      "| GMM", round(adjusted_rand_score(that, gmm.predict(X)), 3))
+
+# Xác suất thuộc từng cụm của ba điểm kém chắc chắn nhất
+P = gmm.predict_proba(X)
+print(P[P.max(axis=1).argsort()[:3]].round(3))
+
+# Điểm có mật độ thấp nhất là ứng viên bất thường
+print("Mật độ log thấp nhất:", np.sort(gmm.score_samples(X))[:3].round(2))</pre></div>
+  <p>BIC thấp nhất ở k = 3 (2.592), đúng với số cụm đã dùng để tạo dữ liệu. Cùng ba cụm, K-means đạt ARI 0,555 vì cắt ngang các dải xiên, GMM đạt 1. Ba dòng xác suất là ba điểm mô hình phân vân nhất, kém chắc nhất cũng đã 95,9%.</p>
+  <p>Dòng cuối dùng <code>score_samples</code> để lấy mật độ tại từng điểm. Điểm có mật độ thấp bất thường (−8,02 so với −6,77 của điểm kế tiếp) đáng được kiểm tra riêng. Đây là một cách phát hiện bất thường khi chưa có nhãn.</p>
+  <p>GMM không hợp với cụm hình cong. Chọn "Hai vầng trăng" trong phòng thí nghiệm: BIC chọn 5 elip, vì phải ghép nhiều elip ngắn mới phủ được một đường cong. Lúc này số thành phần không còn là số nhóm.</p>
+
+  <h3>Chọn thuật toán phân cụm nào?</h3>
+  <div class="scroll"><table>
+    <tr><th></th><th>K-means</th><th>DBSCAN, HDBSCAN</th><th>Phân cấp</th><th>Gaussian Mixture</th></tr>
+    <tr><td>Phải khai báo</td><td>k</td><td>ε và MinPts, hoặc cỡ cụm nhỏ nhất</td><td>Cách nối, rồi chỗ cắt cây</td><td>k, chọn bằng BIC</td></tr>
+    <tr><td>Hình dạng cụm</td><td>Tròn, cỡ gần nhau</td><td>Bất kỳ</td><td>Tùy cách nối</td><td>Bầu dục, rộng hẹp khác nhau</td></tr>
+    <tr><td>Điểm ngoại lai</td><td>Kéo lệch tâm</td><td>Để riêng thành nhiễu</td><td>Tùy cách nối</td><td>Kéo lệch tâm và độ rộng</td></tr>
+    <tr><td>Kết quả cho thêm</td><td>Tâm cụm</td><td>Điểm lõi, biên, nhiễu</td><td>Cây quan hệ giữa các nhóm</td><td>Xác suất và mật độ</td></tr>
+    <tr><td>Dữ liệu rất lớn</td><td>Tốt, có <code>MiniBatchKMeans</code></td><td>Được khi ít chiều</td><td>Không hợp</td><td>Chậm hơn K-means</td></tr>
+  </table></div>
+  <p>Trên một bộ dữ liệu mới, nên chạy K-means trước làm mốc vì nhanh và dễ giải thích, sau đó thử thêm một thuật toán có giả định khác. Hai kết quả giống nhau (ARI cao) thì cấu trúc cụm đáng tin hơn. Trên 200 khách hàng ở mục 5.6, Ward và K-means cùng 5 cụm có ARI 0,942.</p>
+  <div class="lab" data-act="chon"><header><h3>Trò chơi 9. Chọn thuật toán phân cụm nào?</h3><span class="pts"></span></header><div class="in" id="g-chon"></div></div>
+</section>
+
+<!-- 5.8 -->
+<section class="part" id="luat">
+  <header><div class="sec">5.8</div><h2>Khai phá luật kết hợp</h2></header>
+  <p>Phân cụm tìm các dòng dữ liệu giống nhau. Luật kết hợp (association rules) tìm các mục hay xuất hiện cùng nhau trong một giao dịch: những món trong cùng hóa đơn, những học phần được đăng ký cùng kỳ, những trang được xem trong cùng lượt truy cập. Bài toán do Agrawal, Imieliński và Swami đặt ra năm 1993 trên dữ liệu bán lẻ nên còn gọi là phân tích giỏ hàng.</p>
+  <p>Một luật viết là A → B, đọc là "hóa đơn có A thì thường có B". Ba con số dùng để chấm luật:</p>
+  <div class="scroll"><table>
+    <tr><th>Chỉ số</th><th>Công thức</th><th>Trả lời câu hỏi</th></tr>
+    <tr><td>Support</td><td class="num">số hóa đơn có cả A và B / tổng số hóa đơn</td><td>Việc này có xảy ra đủ nhiều để đáng quan tâm không?</td></tr>
+    <tr><td>Confidence</td><td class="num">support(A, B) / support(A)</td><td>Trong các hóa đơn có A, bao nhiêu phần có B?</td></tr>
+    <tr><td>Lift</td><td class="num">confidence(A → B) / support(B)</td><td>Tỉ lệ đó gấp mấy lần tỉ lệ mua B nói chung?</td></tr>
+  </table></div>
+  <p>Lift lớn hơn 1: mua A đi kèm với khả năng mua B cao hơn. Bằng 1: hai món độc lập. Nhỏ hơn 1: mua A thì ít mua B hơn mức chung. Confidence cao một mình chưa nói lên điều gì, vì món B bán quá chạy thì luật nào có B ở vế phải cũng có confidence cao.</p>
+
+  <h3>Thuật toán Apriori</h3>
+  <p>Với 169 mặt hàng, số tập hàng có thể có là 2<sup>169</sup> − 1, không đếm hết được. Apriori (Agrawal và Srikant, 1994) dựa vào một nhận xét: hóa đơn nào có {sữa, trứng, rau} thì chắc chắn có {sữa, trứng}. Vậy tập con luôn phổ biến ít nhất bằng tập chứa nó, và nếu {sữa, trứng} đã dưới ngưỡng thì khỏi đếm mọi tập chứa hai món này.</p>
+  <ol>
+    <li>Đếm từng món, giữ các món đạt ngưỡng support tối thiểu.</li>
+    <li>Ghép các tập phổ biến cỡ k thành ứng viên cỡ k + 1. Bỏ ngay ứng viên có một tập con không phổ biến.</li>
+    <li>Đếm các ứng viên còn lại, giữ tập đạt ngưỡng. Lặp lại bước 2 cho đến khi hết ứng viên.</li>
+    <li>Từ mỗi tập phổ biến, tách thành A → B và giữ các luật đạt ngưỡng confidence.</li>
+  </ol>
+  <div class="lab" id="lk-lab"><header><h3>Phòng thí nghiệm: 10 hóa đơn của một tiệm tạp hóa</h3></header><div class="in">
+    <div class="scroll"><table id="lk-hd"></table></div>
+    <p>Bấm vào ô để thêm hoặc bớt món trong hóa đơn, mọi bảng bên dưới tính lại ngay.</p>
+    <div class="pair"><div><label class="f" for="lk-s">Support tối thiểu <output id="lk-so"></output></label><input type="range" id="lk-s" min="10" max="60" step="10" value="30"></div><div><label class="f" for="lk-c">Confidence tối thiểu <output id="lk-co"></output></label><input type="range" id="lk-c" min="30" max="100" step="5" value="60"></div></div>
+    <div class="row"><button class="btn" type="button" id="lk-re">Về dữ liệu ban đầu</button><button class="btn" type="button" id="lk-rnd">Tạo 10 hóa đơn khác</button></div>
+    <div class="say" id="lk-say" aria-live="polite"></div>
+    <h4>Tập phổ biến theo từng cỡ</h4><div class="scroll"><table id="lk-tap" style="min-width:34rem"></table></div>
+    <h4>Các luật, xếp theo lift</h4><div class="scroll"><table id="lk-luat"></table></div>
+  </div></div>
+  <p>Hạ support tối thiểu từ 30% xuống 10%, giữ confidence 60%: số tập phải đếm tăng từ 17 lên 27, số luật từ 8 lên 20. Ở mức 10%, có luật chỉ dựa vào đúng một hóa đơn.</p>
+  <div class="lab" data-act="luat"><header><h3>Bài tập 2. Support, confidence, lift</h3><span class="pts"></span></header><div class="in" id="g-luat"></div></div>
+
+  <h3>Luật kết hợp trong Python</h3>
+  <p>Bộ Groceries (Hahsler, Hornik và Reutterer, 2006) ghi 9.835 hóa đơn trong 30 ngày của một cửa hàng tạp hóa, gom thành 169 nhóm hàng. scikit-learn không có Apriori nên dùng thư viện mlxtend, cài bằng <code>pip install mlxtend</code>.</p>
+  <div class="code"><pre>import urllib.request
+
+import pandas as pd
+from mlxtend.frequent_patterns import apriori, association_rules
+from mlxtend.preprocessing import TransactionEncoder
+
+url = ("https://raw.githubusercontent.com/stedy/Machine-Learning-with-R-datasets/"
+       "master/groceries.csv")
+van_ban = urllib.request.urlopen(url).read().decode("utf-8")
+hoa_don = [dong.split(",") for dong in van_ban.splitlines() if dong]
+print("Số hóa đơn:", len(hoa_don))
+
+# Mỗi hóa đơn một dòng, mỗi mặt hàng một cột True/False
+te = TransactionEncoder()
+bang = pd.DataFrame(te.fit_transform(hoa_don), columns=te.columns_)
+print("Kích thước bảng:", bang.shape)
+print(bang.mean().sort_values(ascending=False).head(5).round(3))
+
+tap = apriori(bang, min_support=0.01, use_colnames=True)
+luat = association_rules(tap, metric="confidence", min_threshold=0.5)
+print("Tập phổ biến:", len(tap), "| luật:", len(luat))
+
+cot = ["antecedents", "consequents", "support", "confidence", "lift"]
+for c in cot[:2]:
+    luat[c] = luat[c].apply(lambda s: ", ".join(sorted(s)))
+print(luat.sort_values("lift", ascending=False)[cot].head(5).round(3).to_string(index=False))</pre></div>
+  <p>Ngưỡng support 0,01 nghĩa là ít nhất 99 hóa đơn. Có 333 tập phổ biến và 15 luật đạt confidence 0,5. Luật có lift cao nhất là {citrus fruit, root vegetables} → other vegetables: 58,6% hóa đơn có cam chanh và rau củ thì có thêm rau khác, gấp 3,03 lần mức chung 19,3%.</p>
+  <p>Đặt thêm vài luật hai món của cùng dữ liệu cạnh nhau để thấy vì sao phải nhìn lift:</p>
+  <div class="scroll"><table>
+    <tr><th>Luật</th><th>Support</th><th>Confidence</th><th>Lift</th><th>Cách đọc</th></tr>
+    <tr><td>yogurt → whole milk</td><td class="num">0,056</td><td class="num">0,402</td><td class="num">1,57</td><td>Người mua sữa chua mua sữa tươi nhiều hơn mức chung</td></tr>
+    <tr><td>rolls/buns → whole milk</td><td class="num">0,057</td><td class="num">0,308</td><td class="num">1,21</td><td>Có liên hệ nhưng yếu</td></tr>
+    <tr><td>soda → whole milk</td><td class="num">0,040</td><td class="num">0,230</td><td class="num">0,90</td><td>Cứ bốn người mua soda có gần một người mua sữa, vẫn thấp hơn mức chung 25,6%</td></tr>
+  </table></div>
+  <p>Khi dữ liệu lớn, thay <code>apriori</code> bằng <code>fpgrowth</code> của cùng thư viện. FP-Growth (Han, Pei và Yin, 2000) nén hóa đơn thành một cây tiền tố và không phải sinh ứng viên, kết quả giống hệt nhưng thường nhanh hơn.</p>
+
+  <h3>Bốn lưu ý khi dùng luật</h3>
+  <ul>
+    <li>Luật mô tả việc mua cùng, không chứng minh món này kéo theo món kia. Muốn biết giảm giá A có làm B bán chạy hơn hay không thì phải thử nghiệm.</li>
+    <li>Ngưỡng support quá thấp cho ra hàng nghìn luật, trong đó nhiều luật chỉ là trùng hợp. Nên kiểm tra lại luật trên hóa đơn của tháng sau.</li>
+    <li>Lift cao kèm support nhỏ là chuyện hay gặp với hàng hiếm. Xem cả ba chỉ số cùng lúc.</li>
+    <li>Biến số như tuổi hay giá phải chia khoảng thành nhãn trước, theo cách ở mục 3.4.</li>
+  </ul>
+</section>
+
 <!-- Ôn tập -->
 <section class="part" id="on-tap">
   <header><h2>Ôn tập cuối chương</h2></header>
@@ -381,6 +627,14 @@ plt.show()</pre></div>
     <li>Rousseeuw, P. J. (1987). Silhouettes: A graphical aid to the interpretation and validation of cluster analysis. Journal of Computational and Applied Mathematics, 20, 53–65. <a href="https://doi.org/10.1016/0377-0427(87)90125-7">doi:10.1016/0377-0427(87)90125-7</a></li>
     <li>Davies, D. L., Bouldin, D. W. (1979). A cluster separation measure. IEEE Transactions on Pattern Analysis and Machine Intelligence, PAMI-1(2), 224–227. <a href="https://doi.org/10.1109/TPAMI.1979.4766909">doi:10.1109/TPAMI.1979.4766909</a></li>
     <li>Caliński, T., Harabasz, J. (1974). A dendrite method for cluster analysis. Communications in Statistics. <a href="https://doi.org/10.1080/03610917408548446">doi:10.1080/03610917408548446</a></li>
+    <li>Campello, R. J. G. B., Moulavi, D., Sander, J. (2013). Density-based clustering based on hierarchical density estimates. PAKDD 2013, LNCS 7819, 160–172. <a href="https://doi.org/10.1007/978-3-642-37456-2_14">doi:10.1007/978-3-642-37456-2_14</a></li>
+    <li>Ward, J. H. (1963). Hierarchical grouping to optimize an objective function. Journal of the American Statistical Association, 58(301), 236–244. <a href="https://doi.org/10.1080/01621459.1963.10500845">doi:10.1080/01621459.1963.10500845</a></li>
+    <li>Dempster, A. P., Laird, N. M., Rubin, D. B. (1977). Maximum likelihood from incomplete data via the EM algorithm. Journal of the Royal Statistical Society: Series B, 39(1), 1–38. <a href="https://doi.org/10.1111/j.2517-6161.1977.tb01600.x">doi:10.1111/j.2517-6161.1977.tb01600.x</a></li>
+    <li>Schwarz, G. (1978). Estimating the dimension of a model. The Annals of Statistics, 6(2), 461–464. <a href="https://doi.org/10.1214/aos/1176344136">doi:10.1214/aos/1176344136</a></li>
+    <li>Agrawal, R., Imieliński, T., Swami, A. (1993). Mining association rules between sets of items in large databases. SIGMOD 1993, 207–216. <a href="https://doi.org/10.1145/170035.170072">doi:10.1145/170035.170072</a></li>
+    <li>Agrawal, R., Srikant, R. (1994). Fast algorithms for mining association rules. Proceedings of the 20th International Conference on Very Large Data Bases (VLDB), 487–499.</li>
+    <li>Han, J., Pei, J., Yin, Y. (2000). Mining frequent patterns without candidate generation. SIGMOD 2000. <a href="https://doi.org/10.1145/342009.335372">doi:10.1145/342009.335372</a></li>
+    <li>Hahsler, M., Hornik, K., Reutterer, T. (2006). Implications of probabilistic data modeling for mining association rules. From Data and Information Analysis to Knowledge Engineering, 598–605. <a href="https://doi.org/10.1007/3-540-31314-1_73">doi:10.1007/3-540-31314-1_73</a>. Nguồn của bộ Groceries.</li>
     <li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/generated/sklearn.cluster.DBSCAN.html">Tài liệu lớp DBSCAN</a>.</li>
   </ul>
 </div></footer>
