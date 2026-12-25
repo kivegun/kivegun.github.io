@@ -143,19 +143,50 @@
     for (let i = 0; i < todo.length; i += 40) { say(`Đang soạn đề, ${i}/${todo.length}…`); await F.commit(todo.slice(i, i + 40).flatMap((s, j) => { const m = De.make(B, O[i + j]); return [{ set: `exams/${ex.id}/papers/${s.id}`, data: { json: JSON.stringify(m.paper) } }, { set: `exams/${ex.id}/keys/${s.id}`, data: { json: JSON.stringify(m.key) } }]; })); }
     keys = papers = null; return todo.length;
   }
+  const pin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 9000 + 1000);
+  /* Tạo một kỳ cho một lớp rồi soạn đề, trả về số đề đã soạn */
+  async function room(title, lop, minutes, pass) {
+    const id = Fire.uid(), m = Math.min(180, Math.max(5, Math.round(+minutes || 60)));
+    await F.commit([{ set: "exams/" + id, data: { title: title || "Kiểm tra", lop, minutes: m, status: "cho", hasCode: !!pass, show: false, made: NOW } }, { set: `exams/${id}/private/code`, data: { code: pass } }]);
+    exams.unshift(await F.get("exams/" + id)); await choose(id); return fill();
+  }
+  const saveBank = async (b) => { await F.commit([{ set: "bank/main", data: { json: JSON.stringify(b), at: NOW } }]); bank = b; };
+  const isBank = (b) => { try { De.make(b); return !!b.plan; } catch (e) { return false; } };
+  /* Tệp phòng thi { bank?, rooms: [{ lop, title, minutes, students: [{ id, name }] }] }: tạo tài khoản, kỳ kiểm tra và đề cho nhiều lớp một lượt */
+  function pack(box, f) {
+    const R = f.rooms, ids = R.flatMap((r) => r.students.map((s) => s.id)), move = R.flatMap((r) => r.students.filter((s) => { const o = roster.find((x) => x.id === s.id); return o && o.lop && o.lop !== r.lop; }));
+    if (new Set(ids).size < ids.length) return box.replaceChildren(el("p", { class: "bad-t" }, "Có sinh viên nằm ở hai lớp trong tệp này."));
+    box.replaceChildren(...R.map((r) => el("details", {}, el("summary", {}, `${r.title}, lớp ${r.lop}: ${r.students.length} sinh viên, ${r.minutes} phút`), table([["Mã SV"], ["Họ tên"]], r.students.map((s) => el("tr", {}, el("td", {}, s.id), el("td", {}, s.name)))))),
+      move.length ? el("p", { class: "bad-t" }, `${move.length} sinh viên đang ở lớp khác sẽ chuyển sang lớp trong tệp: ${move.slice(0, 5).map((s) => s.name).join(", ")}${move.length > 5 ? "…" : ""}`) : "",
+      el("div", { class: "row" }, btn(`Tạo ${R.length} phòng thi`, act(async () => {
+        if (!(await getBank())) { if (!isBank(f.bank)) return say("Hãy nạp ngân hàng câu hỏi trước."); say("Đang nạp ngân hàng câu hỏi…"); await saveBank(f.bank); }
+        let made = 0, n = 0;
+        for (const r of R) {
+          made += await enroll(r.students, r.lop);
+          const old = exams.find((x) => x.status === "cho" && x.lop === r.lop && x.title === r.title);
+          if (old) { await choose(old.id); n += await fill(); } else n += await room(r.title, r.lop, r.minutes, pin());
+        }
+        tab = "gs"; paint(); say(`Đã có ${R.length} phòng thi, thêm ${made} tài khoản và ${n} đề. Chọn phòng ở ô Kỳ kiểm tra; đề chỉ mở khi bấm Bắt đầu làm bài.`);
+      }), "btn main")));
+  }
   function setup(v) {
     const file = el("input", { type: "file", accept: ".json", id: "bk" }), info = el("p", { role: "status" }, "Đang kiểm tra ngân hàng câu hỏi…"), prev = el("div");
     const T = el("input", { type: "text", id: "n-t", maxlength: "80" }), M = el("input", { type: "number", id: "n-m", min: "5", max: "180" }), C = el("input", { type: "text", id: "n-c", maxlength: "12" }), K = el("select", { id: "n-k" }, lops().map((l) => el("option", { value: l }, `${l} (${roster.filter((s) => s.lop === l).length} SV)`)), el("option", { value: "" }, `Tất cả (${roster.length} SV)`));
-    T.value = "Kiểm tra Khai phá dữ liệu"; M.value = 60; C.value = String(crypto.getRandomValues(new Uint32Array(1))[0] % 9000 + 1000);
+    T.value = "Kiểm tra Khai phá dữ liệu"; M.value = 60; C.value = pin();
     const tell = () => (info.textContent = bank ? `Đã có ${bank.mc.length} câu trắc nghiệm và ${Object.values(bank.tasks).reduce((s, t) => s + t.length, 0)} bài tương tác, trò chơi.` : "Chưa có ngân hàng câu hỏi. Chọn tệp ngan-hang-de.json để nạp.");
-    file.onchange = async () => { try { const b = JSON.parse(await file.files[0].text()); if (!b.mc || !b.tasks || !b.plan) throw new Error(); De.make(b); info.textContent = "Đang nạp…"; await F.commit([{ set: "bank/main", data: { json: JSON.stringify(b), at: NOW } }]); bank = b; tell(); } catch (x) { info.textContent = x.status || x.net ? Fire.explain(x) : "Tệp này không phải ngân hàng câu hỏi."; } };
-    v.replaceChildren(el("div", { class: "lab" }, el("h2", {}, "Ngân hàng câu hỏi"), info, el("label", { class: "f", for: "bk" }, "Nạp hoặc thay ngân hàng"), file,
+    file.onchange = async () => { try { const b = JSON.parse(await file.files[0].text()); if (!isBank(b)) throw new Error(); info.textContent = "Đang nạp…"; await saveBank(b); tell(); } catch (x) { info.textContent = x.status || x.net ? Fire.explain(x) : "Tệp này không phải ngân hàng câu hỏi."; } };
+    const many = el("input", { type: "file", accept: ".json", id: "rooms" }), plan = el("div");
+    many.onchange = async () => {
+      let f = null; try { f = JSON.parse(await many.files[0].text()); } catch (e) {}
+      const fine = f && Array.isArray(f.rooms) && f.rooms.length && f.rooms.every((r) => r.lop && r.title && r.minutes && Array.isArray(r.students) && r.students.length && r.students.every((s) => s.name && s.id && Fire.cleanSid(s.id) === s.id));
+      fine ? pack(plan, f) : plan.replaceChildren(el("p", { class: "bad-t" }, "Tệp này không phải danh sách phòng thi."));
+    };
+    v.replaceChildren(el("div", { class: "lab" }, el("h2", {}, "Tạo nhiều phòng thi từ tệp"), el("p", {}, "Một tệp chứa sẵn danh sách từng lớp. Trang sẽ tạo tài khoản, mỗi lớp một phòng, và đề riêng cho từng sinh viên."), el("label", { class: "f", for: "rooms" }, "Chọn tệp phòng thi"), many, plan),
+      el("div", { class: "lab" }, el("h2", {}, "Ngân hàng câu hỏi"), info, el("label", { class: "f", for: "bk" }, "Nạp hoặc thay ngân hàng"), file,
       el("div", { class: "row" }, btn("Xem thử một đề", act(async () => { if (await getBank()) sample(prev); })), btn("Xem mọi câu trắc nghiệm", act(async () => { const b = await getBank(); if (b) prev.replaceChildren(...[1, 2, 3, 4, 5, 6].map((c) => el("div", { class: "pv" }, el("h2", {}, `Chương ${c}. ${De.CH[c]}`), b.mc.filter((q) => q.ch === c).map((q) => el("p", {}, `${q.q} `, el("br"), el("span", { class: "ok-t" }, q.o[0]), " / " + q.o.slice(1).join(" / ")))))); }))), prev),
       el("div", { class: "lab" }, el("h2", {}, "Tạo kỳ kiểm tra"), el("div", { class: "form" }, el("label", {}, "Tên bài", T), el("label", {}, "Lớp", K), el("label", {}, "Số phút", M), el("label", {}, "Mã phòng thi (bỏ trống nếu không dùng)", C), btn("Tạo và soạn đề", act(async () => {
         if (!(await getBank())) return say("Hãy nạp ngân hàng câu hỏi trước."); if (!roster.some((s) => !K.value || s.lop === K.value)) return say("Chưa có sinh viên. Tạo ở thẻ Sinh viên trước.");
-        const id = Fire.uid(), m = Math.min(180, Math.max(5, Math.round(+M.value || 60)));
-        await F.commit([{ set: "exams/" + id, data: { title: T.value.trim() || "Kiểm tra", lop: K.value, minutes: m, status: "cho", hasCode: !!C.value.trim(), show: false, made: NOW } }, { set: `exams/${id}/private/code`, data: { code: C.value.trim() } }]);
-        exams.unshift(await F.get("exams/" + id)); await choose(id); const n = await fill(); tab = "gs"; paint(); say(`Đã soạn ${n} đề riêng. Đề chỉ mở khi bấm Bắt đầu làm bài.`);
+        const n = await room(T.value.trim(), K.value, M.value, C.value.trim()); tab = "gs"; paint(); say(`Đã soạn ${n} đề riêng. Đề chỉ mở khi bấm Bắt đầu làm bài.`);
       }), "btn main")), el("p", { class: "tip" }, "Mã phòng thi giúp người không có mặt trong phòng không vào thi được, kể cả khi biết mật khẩu của bạn mình.")),
       ex ? el("div", { class: "lab" }, el("h2", {}, "Kỳ đang chọn"), el("p", {}, `${ex.title}${ex.lop ? ", " + ex.lop : ""}. Xóa kỳ sẽ xóa đề, bài làm, điểm và nhật ký của kỳ này.`), btn("Xóa kỳ này", sure("Bấm lần nữa để xóa vĩnh viễn", wipe))) : "");
     getBank().then(tell).catch(fail);
@@ -187,21 +218,29 @@
     for (let n = from; n < from + 20; n++) { try { await F.signUp(Fire.email(sid, n), sid); return n; } catch (e) { if (!/EMAIL_EXISTS/.test(e.message)) throw e; } }
     throw new Error("Không tạo được tài khoản cho " + sid);
   }
+  /* Tạo tài khoản cho cả lớp, trả về số tài khoản mới. Chạy lại được: ai có rồi thì chỉ cập nhật tên và lớp */
+  async function enroll(list, lop) {
+    let done = 0, made = 0;
+    try {
+      for (const s of list) {
+        const r = roster.find((x) => x.id === s.id); say(`${lop}: đang tạo tài khoản ${done + 1}/${list.length}…`);
+        if (!r) { const n = await account(s.id, 0); await F.commit([{ set: "roster/" + s.id, data: { name: s.name, lop, email: Fire.email(s.id, n), n } }, { set: "logins/" + s.id, data: { n } }]); made++; }
+        else if (r.name !== s.name || r.lop !== lop) await F.commit([{ set: "roster/" + s.id, merge: true, exists: true, data: { name: s.name, lop } }]);
+        done++;
+      }
+    } catch (e) {
+      if (!/TOO_MANY/.test(e.message)) throw e;
+      throw new Error(`${lop}: đã xong ${done}/${list.length}. Firebase chỉ cho tạo 100 tài khoản mỗi giờ từ một mạng. Bấm lại sau khoảng một giờ, hoặc đổi sang mạng điện thoại.`);
+    } finally { roster = (await F.list("roster")).sort(byName); }
+    return made;
+  }
   function people(v) {
     const L = el("input", { type: "text", id: "lop", maxlength: "40", list: "lops" }), T = el("textarea", { id: "ds", spellcheck: "false" }), P = el("div");
     const check = () => {
       const { out, bad } = read(T.value), lop = L.value.replace(/\s+/g, " ").trim(); if (!out.length) return P.replaceChildren(T.value.trim() ? el("p", { class: "bad-t" }, "Chưa nhận ra mã sinh viên nào.") : "");
       P.replaceChildren(el("p", {}, `Nhận ra ${out.length} sinh viên, ${out.filter((s) => !roster.some((r) => r.id === s.id)).length} người chưa có tài khoản. Kiểm tra lại họ tên rồi bấm tạo.`), bad.length ? el("p", { class: "bad-t" }, `Bỏ qua ${bad.length} dòng: ${bad.slice(0, 3).join(" | ")}`) : null || "", table([["Mã SV"], ["Họ tên"]], out.map((s) => el("tr", {}, el("td", {}, s.id), el("td", {}, s.name)))), btn(`Tạo tài khoản cho ${out.length} sinh viên`, act(async () => {
-        if (!lop) return say("Hãy nhập tên lớp."); let done = 0, made = 0;
-        for (const s of out) {
-          const r = roster.find((x) => x.id === s.id); say(`Đang tạo ${done + 1}/${out.length}…`);
-          try {
-            if (r) await F.commit([{ set: "roster/" + s.id, merge: true, exists: true, data: { name: s.name, lop } }]);
-            else { const n = await account(s.id, 0); await F.commit([{ set: "roster/" + s.id, data: { name: s.name, lop, email: Fire.email(s.id, n), n } }, { set: "logins/" + s.id, data: { n } }]); made++; }
-          } catch (e) { if (!/TOO_MANY/.test(e.message)) throw e; roster = (await F.list("roster")).sort(byName); say(`Đã xong ${done}/${out.length}. Firebase chỉ cho tạo 100 tài khoản mỗi giờ từ một mạng. Giữ nguyên danh sách và bấm lại sau khoảng một giờ, hoặc đổi sang mạng điện thoại.`); return; }
-          done++;
-        }
-        roster = (await F.list("roster")).sort(byName); T.value = ""; paint(); say(`Xong: ${made} tài khoản mới, ${done - made} người cập nhật thông tin. Tên đăng nhập và mật khẩu ban đầu là mã sinh viên.`);
+        if (!lop) return say("Hãy nhập tên lớp."); const made = await enroll(out, lop), done = out.length;
+        T.value = ""; paint(); say(`Xong: ${made} tài khoản mới, ${done - made} người cập nhật thông tin. Tên đăng nhập và mật khẩu ban đầu là mã sinh viên.`);
       }), "btn main"));
     };
     T.oninput = L.oninput = check;
