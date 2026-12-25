@@ -1,0 +1,30 @@
+#view2{margin-top:1rem}
+#view2 table{margin:0;font-size:.92rem}
+#view2 td.n,#view2 th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#view2 th{background:#fff;white-space:nowrap}
+#view2 .lab{padding:1rem 1.2rem;margin:1rem 0}
+#view2 h2{font-size:1.25rem}
+.lab.tb{padding:0!important;overflow-x:auto}
+.head{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;align-items:center}
+.head .t{font:500 2rem/1.1 var(--mono)}
+.head .c{font:500 2rem/1.1 var(--mono);letter-spacing:.12em}
+.head small{display:block;font-size:.85rem;color:var(--ink-2)}
+.head .row{margin-left:auto}
+.st{display:inline-block;border-radius:6px;padding:.1rem .5rem;font-size:.86rem;font-weight:500;white-space:nowrap;background:var(--tint);color:var(--ink-2)}
+.st.lam{background:#e2ebfa;color:#1c4fa3}.st.nop{background:var(--ok-bg);color:var(--ok)}.st.w1{background:#fdebd9;color:#8a4207}.st.khoa{background:var(--no);color:#fff}
+tr.khoa{background:var(--no-bg)}
+.feed{max-height:17rem;overflow:auto;margin:.4rem 0 0;padding:0;list-style:none;max-width:none}
+.feed li{padding:.35rem 0;border-top:1px solid var(--line);margin:0;font-size:.94rem}
+.feed time{font-family:var(--mono);margin-right:.6rem}
+.feed .hot{color:var(--no);font-weight:500}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));gap:.8rem;align-items:end}
+.form label{font-size:.9rem;font-weight:500}
+.form input,.form select,textarea,#dbody input{font:400 1rem var(--body);width:100%;padding:.5rem .6rem;border:1.5px solid #a9b6cc;border-radius:8px;background:#fff;color:var(--ink);min-height:2.6rem}
+textarea{min-height:9rem;font:400 .92rem var(--mono)}
+.acts{display:flex;gap:.8rem;white-space:nowrap}
+.pv{border-top:1px solid var(--line);padding:1rem 0}
+.pv .a{background:var(--ok-bg);color:var(--ok);border-radius:8px;padding:.5rem .8rem;font-size:.92rem;margin-top:.5rem}
+.bad-t{color:var(--no)}.ok-t{color:var(--ok)}
+dialog.wide p{margin-inline:0;max-width:none}
+#view2 .tb td,#view2 .tb th{padding-inline:.5rem;font-size:.88rem}
+#view2 .tb .link{white-space:nowrap}

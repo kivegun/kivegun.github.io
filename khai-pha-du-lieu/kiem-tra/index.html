@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Kiểm tra Khai phá dữ liệu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="stylesheet" href="thi.css">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../" id="home">Khai phá dữ liệu</a>
+  <span id="me"></span>
+  <button type="button" id="pw" hidden>Đổi mật khẩu</button>
+  <button type="button" id="out" hidden>Đăng xuất</button>
+</div></div>
+
+<main class="wrap" id="v-login" hidden>
+  <form class="lab in signin" novalidate>
+    <h1>Đăng nhập để kiểm tra</h1>
+    <label class="f" for="sid">Mã sinh viên</label><input type="text" id="sid" autocomplete="username" autocapitalize="characters" spellcheck="false" maxlength="20">
+    <label class="f" for="pass">Mật khẩu</label><input type="password" id="pass" autocomplete="current-password">
+    <p class="err" role="alert" id="lerr"></p>
+    <button class="btn main" type="submit">Đăng nhập</button>
+    <p class="tip">Lần đầu, mật khẩu là mã sinh viên. Quên mật khẩu thì báo giảng viên đặt lại.</p>
+  </form>
+</main>
+
+<main class="wrap narrow" id="v-lobby" hidden></main>
+
+<main class="wrap narrow" id="v-exam" hidden>
+  <div class="exbar">
+    <span id="where"></span><span id="net" role="status"></span><b class="num" id="clock" role="timer"></b><button type="button" class="btn main" id="submit">Nộp bài</button>
+  </div>
+  <div class="lab in" id="q"></div>
+  <div class="row turn"><button type="button" class="btn" id="prev">Câu trước</button><button type="button" class="btn" id="flag" aria-pressed="false">Đánh dấu xem lại</button><button type="button" class="btn main" id="next">Câu sau</button></div>
+  <div id="grid"></div>
+</main>
+<div class="cover" id="cover" hidden role="alertdialog" aria-modal="true" aria-labelledby="cv-h"><div class="lab in" id="cv"></div></div>
+
+<dialog class="ask" id="pwbox"><form method="dialog" novalidate>
+  <h2>Đổi mật khẩu</h2>
+  <label class="f" for="p1">Mật khẩu mới</label><input type="password" id="p1" autocomplete="new-password">
+  <label class="f" for="p2">Nhập lại mật khẩu mới</label><input type="password" id="p2" autocomplete="new-password">
+  <p class="err" role="alert"></p>
+  <div class="row"><button class="btn main" type="submit">Lưu mật khẩu</button><button class="btn" type="button" data-x>Đóng</button></div>
+</form></dialog>
+<script src="../assets/config.js"></script><script src="../assets/fire.js"></script><script src="../assets/de.js"></script><script src="thi.js"></script>
+</body>
+</html>

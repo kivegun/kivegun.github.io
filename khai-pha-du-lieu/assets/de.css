@@ -1,0 +1,35 @@
+/* Các dạng câu trong đề, dùng ở trang thi và ở phần xem đề của giảng viên */
+.card-q{font-size:1.08rem;font-weight:500;max-width:none}
+div.card-q{font-weight:400;font-size:1rem}
+.tip{font-size:.88rem;color:var(--ink-2)}
+.choices{display:grid;gap:.6rem;margin:1rem 0 .4rem}
+.choice{display:flex;gap:.8rem;align-items:flex-start;text-align:left;font:400 1rem/1.5 var(--body);color:var(--ink);background:#fff;border:1.5px solid #a9b6cc;border-radius:10px;padding:.7rem .9rem;cursor:pointer;min-height:3rem}
+.choice i{font:500 .95rem/1.6 var(--mono);color:var(--ink-2)}
+.choice:hover{border-color:var(--ink)}
+.choice[aria-checked=true]{border-color:var(--c0);background:#e2ebfa;box-shadow:inset 0 0 0 1px var(--c0)}
+.choice[aria-checked=true] i{color:var(--c0)}
+.pills{display:flex;flex-wrap:wrap;gap:.4rem;margin:.3rem 0}
+.pill{--c:var(--ink);font:500 .9rem var(--body);background:#fff;color:var(--ink);border:1.5px solid #a9b6cc;border-radius:8px;padding:.45rem .8rem;min-height:2.6rem;cursor:pointer}
+.pill[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.sort{padding:.7rem 0;border-top:1px solid var(--line)}
+.sort p{margin:0 0 .4rem;max-width:none}
+.cmdline{margin:.9rem 0}
+.cmdline label{display:block;margin-bottom:.3rem}
+.cmdline div{display:flex;align-items:center;gap:.6rem;background:var(--ink);color:#cfdaf0;border-radius:8px;padding:.2rem .8rem;font:400 .92rem var(--mono)}
+.cmdline span{white-space:nowrap}
+.cmdline input{flex:1;min-width:0;background:none;border:0;color:#fff;font:400 1rem var(--mono);padding:.6rem 0}
+.cmdline div:focus-within{outline:3px solid var(--c1);outline-offset:2px}.cmdline input:focus{outline:none}
+.asks{display:grid;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr));gap:.8rem 1.4rem;margin:1rem 0 .4rem}
+.asks .ask{display:flex;flex-direction:column;justify-content:flex-end;gap:.3rem}
+.asks .ask input{font:400 1.05rem var(--mono);width:9rem;padding:.5rem .6rem;border:1.5px solid #a9b6cc;border-radius:8px;color:var(--ink);background:#fff}
+.asks .ask input.bad{border-color:var(--no)}
+svg.map{display:block;width:100%;background:var(--tint);border:1px solid var(--line);border-radius:10px;margin:.8rem 0;cursor:pointer;touch-action:manipulation;font-family:var(--body)}
+svg.strip{cursor:default}
+.panel{min-height:8.5rem}
+.quick{display:flex;flex-wrap:wrap;gap:.35rem;margin:.7rem 0}
+.quick button{font:500 .9rem var(--mono);width:2.5rem;height:2.5rem;border:1.5px solid #a9b6cc;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer}
+.quick .on{background:var(--c);border-color:var(--c);color:#fff}
+.quick [aria-pressed=true]{outline:3px solid var(--c0);outline-offset:1px}
+.round{padding:.6rem 0;border-top:1px solid var(--line)}
+.round h3{margin:.3rem 0}
+.round input[type=range]{width:100%;height:2.6rem;accent-color:var(--c0)}

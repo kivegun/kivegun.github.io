@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản lý bài kiểm tra Khai phá dữ liệu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/style.css"><link rel="stylesheet" href="../assets/de.css">
+<link rel="stylesheet" href="admin.css"><link rel="stylesheet" href="kiem-tra.css">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Khai phá dữ liệu</a>
+  <nav><a href="./">Luyện tập</a><a href="kiem-tra.html" class="on">Kiểm tra</a></nav>
+  <span id="me"></span>
+  <button type="button" id="out" hidden>Đăng xuất</button>
+</div></div>
+<main class="wrap" id="login" hidden>
+  <form class="lab in signin" novalidate>
+    <h1>Đăng nhập quản trị</h1>
+    <label class="f" for="email">Email</label><input type="email" id="email" autocomplete="username">
+    <label class="f" for="pass">Mật khẩu</label><input type="password" id="pass" autocomplete="current-password">
+    <p class="err" role="alert" id="lerr"></p>
+    <button class="btn main" type="submit">Đăng nhập</button>
+  </form>
+</main>
+<main class="wrap" id="app" hidden>
+  <h1>Bài kiểm tra</h1>
+  <div class="tools"><label>Kỳ kiểm tra<select id="ex"></select></label><button type="button" class="btn" id="sound" aria-pressed="true">Chuông báo: bật</button></div>
+  <p id="state" role="status"></p>
+  <div class="tabs" role="tablist">
+    <button role="tab" type="button" data-tab="gs">Giám sát</button><button role="tab" type="button" data-tab="diem">Điểm</button><button role="tab" type="button" data-tab="ky">Kỳ kiểm tra và đề</button><button role="tab" type="button" data-tab="sv">Sinh viên</button>
+  </div>
+  <div id="view2"></div>
+</main>
+<dialog id="dlg" class="wide"><div id="dbody"></div><button class="btn" type="button" id="dclose">Đóng</button></dialog>
+<script src="../assets/config.js"></script><script src="../assets/fire.js"></script><script src="../assets/de.js"></script><script src="xlsx.js"></script><script src="kiem-tra.js"></script>
+</body>
+</html>
