@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, $$, vn, Plot, axes, dragging, Score, game, deck, sheet, chapter, draw, shuffle, COLORS, NEUTRAL } = UI;
+  const { $, $$, vn, Plot, axes, dragging, Score, game, deck, sheet, chapter, draw, shuffle, COLORS, NEUTRAL, part } = UI;
   const C = Cluster, S = Sup, B = window.KPDL[4];
   const INK = "#16233f";
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -14,7 +14,7 @@
   deck($("#g-chiso"), "chiso", `Mỗi lượt có 8 tình huống, rút ngẫu nhiên từ ${B.chiso.length} tình huống.`, half("chiso", B.chiso, [B.PR, B.RE, B.MA, B.RM], 2), [B.PR, B.RE, B.MA, B.RM]);
 
   /* ===== Hình đầu trang: hồi quy logistic học ranh giới bằng hạ gradient ===== */
-  (function () {
+  part(function () {
     const r = C.rng(4), pts = Array.from({ length: 80 }, (_, i) => { const t = i % 2; return { x: clamp((t ? 66 : 34) + C.gauss(r) * 11, 3, 97), y: clamp((t ? 24 : 48) + C.gauss(r) * 10, 3, 69), t }; });
     const u = pts.map((q) => [(q.x - 50) / 20, (q.y - 36) / 20]);
     let w, n;
@@ -26,10 +26,10 @@
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) for (let i = 0; i < 400; i++) step();
     else setInterval(() => { if (document.hidden) return; n > 150 ? init() : step(); plot.draw(); }, 90);
     plot.draw();
-  })();
+  });
 
   /* ===== 4.3 Hồi quy tuyến tính ===== */
-  (function () {
+  part(function () {
     const H = [147, 150, 153, 158, 163, 165, 168, 170, 173, 175, 178, 180, 183], W = [49, 50, 51, 54, 58, 59, 60, 62, 63, 64, 66, 67, 68];
     const ax = axes({ x: [140, 190], y: [40, 90], xt: [140, 150, 160, 170, 180, 190], yt: [40, 50, 60, 70, 80, 90], xl: "Chiều cao (cm)", yl: "Cân nặng (kg)" });
     let d, sticks = true, m;
@@ -54,10 +54,10 @@
     $("#lr-x").oninput = paint; $("#lr-reset").onclick = reset;
     $("#lr-res").onclick = (e) => { sticks = !sticks; e.currentTarget.setAttribute("aria-pressed", sticks); plot.draw(); };
     reset();
-  })();
+  });
 
   /* ===== Trò chơi 2: kẻ đường thẳng ===== */
-  (function () {
+  part(function () {
     let L, lv = 0, h, shown = false, got = [];
     const yAt = (x) => h[0].y + ((x - h[0].x) / (h[1].x - h[0].x)) * (h[1].y - h[0].y);
     const best = (x) => L.m.w * x + L.m.b;
@@ -92,10 +92,10 @@
     };
     dragging(plot, () => (shown ? [] : h), (i, p) => { h[i] = { x: i ? 92 : 8, y: p.y }; plot.draw(); });
     game("duong", () => load(0));
-  })();
+  });
 
   /* ===== 4.4 Hồi quy logistic ===== */
-  (function () {
+  part(function () {
     const r = C.rng(5), xs = Array.from({ length: 36 }, () => Math.round((0.6 + r() * 8.8) * 10) / 10), ys = xs.map((x) => (r() < S.sigmoid(1.2 * (x - 5)) ? 1 : 0)), jit = xs.map(() => r());
     const fit = S.logistic(xs, ys), ax = axes({ x: [0, 10], y: [-0.12, 1.12], xt: [0, 2, 4, 6, 8, 10], yt: [0, 0.5, 1], xl: "Số giờ học", yl: "Xác suất đỗ" });
     const W = $("#lg-w"), X0 = $("#lg-c"), T = $("#lg-t");
@@ -118,7 +118,7 @@
     W.oninput = X0.oninput = T.oninput = paint;
     $("#lg-fit").onclick = () => { W.value = fit.w; X0.value = -fit.b / fit.w; paint(`Nghiệm có log loss nhỏ nhất: w ≈ ${vn(fit.w, 2)}, b ≈ ${vn(fit.b, 2)}, ranh giới ở ${vn(-fit.b / fit.w, 1)} giờ. Vẫn còn điểm sai vì hai lớp chồng lên nhau.`); };
     paint();
-  })();
+  });
 
   /* ===== 4.5 KNN ===== */
   const cloud = (r, n, cs, s) => Array.from({ length: n }, (_, i) => { const k = i % cs.length; return { x: clamp(cs[k][0] + C.gauss(r) * s, 3, 97), y: clamp(cs[k][1] + C.gauss(r) * s, 3, 69), t: k }; });
@@ -128,7 +128,7 @@
     moons: (r, n) => Array.from({ length: n }, (_, i) => { const t = i % 2, a = r() * Math.PI; return { x: (t ? 61 - 26 * Math.cos(a) : 39 + 26 * Math.cos(a)) + C.gauss(r) * 4.5, y: (t ? 29 + 24 * Math.sin(a) : 43 - 24 * Math.sin(a)) + C.gauss(r) * 4.5, t }; }),
   };
   const NAME = ["Tròn xanh", "Vuông cam", "Tam giác lục"];
-  (function () {
+  part(function () {
     let tr, te, q = null, mk = "l2";
     const K = $("#kn-k");
     const plot = new Plot($("#kn-cv"), (p) => {
@@ -149,10 +149,10 @@
     K.oninput = paint; $("#kn-data").onchange = load; $("#kn-m").onchange = (e) => { mk = e.target.value; paint(); };
     $("#kn-cv").onclick = (e) => { q = plot.pos(e); paint(); };
     load();
-  })();
+  });
 
   /* ===== Trò chơi 3: láng giềng bỏ phiếu ===== */
-  (function () {
+  part(function () {
     let cur, sel = -1, open = false;
     const plot = new Plot($("#g3-cv"), (p) => {
       if (!cur) return;
@@ -184,7 +184,7 @@
       pick() { open = true; plot.draw(); }, idle() { cur = null; plot.draw(); },
     });
     $("#g3-cv").onclick = (e) => { if (!cur || open) return; const p = plot.pos(e), n = S.neighbors(cur.pts, p, 1)[0]; sel = n.d < 6 ? n.i : -1; plot.draw(); };
-  })();
+  });
 
   /* Vẽ đường mức của hàm f trên khung (marching squares) */
   function contour(p, val, nx, ny, level, color, width, dash) {
@@ -199,7 +199,7 @@
   }
 
   /* ===== 4.6 SVM ===== */
-  (function () {
+  part(function () {
     const D = {
       sep: (r) => { const o = []; while (o.length < 40) { const t = o.length % 2, x = 50 + (t ? 1 : -1) * 20 + C.gauss(r) * 9, y = 36 + (t ? -1 : 1) * 9 + C.gauss(r) * 9; const d = (x - 50) * 0.9 - (y - 36) * 0.44; if (x > 4 && x < 96 && y > 4 && y < 68 && (t ? d > 6 : d < -6)) o.push({ x, y, t }); } return o; },
       mix: (r) => MAKE.two(r, 60), moons: (r) => MAKE.moons(r, 60),
@@ -226,10 +226,10 @@
     }
     const load = () => { pts = D[$("#sv-data").value](C.rng(8)); paint(); };
     $("#sv-data").onchange = load; $("#sv-ker").onchange = $("#sv-c").oninput = $("#sv-g").oninput = paint; load();
-  })();
+  });
 
   /* ===== Trò chơi 4: ranh giới rộng nhất ===== */
-  (function () {
+  part(function () {
     let L, lv = 0, h, shown = false, got = [];
     const far = (a, b) => { const d = Math.hypot(b.x - a.x, b.y - a.y) || 1, u = { x: ((b.x - a.x) / d) * 200, y: ((b.y - a.y) / d) * 200 }; return [{ x: a.x - u.x, y: a.y - u.y }, { x: a.x + u.x, y: a.y + u.y }]; };
     function make(i) {
@@ -270,10 +270,10 @@
     };
     dragging(plot, () => (shown ? [] : h), (i, p) => { h[i] = p; plot.draw(); });
     game("le", () => load(0));
-  })();
+  });
 
   /* ===== 4.8 Ngưỡng, ma trận nhầm lẫn, ROC trên 154 mẫu Pima ===== */
-  (function () {
+  part(function () {
     const { y, s } = window.PIMA, R = S.roc(y, s), r = C.rng(3), jit = y.map(() => r()), T = $("#ng-t");
     const ax = axes({ x: [0, 1], y: [0, 2], xt: [0, 0.2, 0.4, 0.6, 0.8, 1], yt: [], xl: "Xác suất mô hình dự đoán bị bệnh", yl: "" });
     const strip = new Plot($("#ng-cv"), (p) => {
@@ -299,7 +299,7 @@
     T.oninput = paint;
     dragging(strip, () => [{ x: ax.X(+T.value), y: 33 }], (_, p) => { T.value = ax.ix(p.x); paint(); }, (p) => { T.value = ax.ix(p.x); paint(); });
     paint();
-  })();
+  });
 
   /* ===== Bài tập 1: ma trận nhầm lẫn ===== */
   sheet($("#g-matran"), "matran", () => {
@@ -316,7 +316,7 @@
   });
 
   /* ===== 4.9 Ngoại lai và các chỉ số hồi quy ===== */
-  (function () {
+  part(function () {
     const r = C.rng(21), xs = Array.from({ length: 14 }, (_, i) => 0.8 + i * 0.65), base = xs.map((x) => 10 + 3 * x + C.gauss(r) * 1.6), pred = xs.map((x) => 10 + 3 * x), at = 9, O = $("#oi-d");
     const ax = axes({ x: [0, 10], y: [0, 80], xt: [0, 2, 4, 6, 8, 10], yt: [0, 20, 40, 60, 80], xl: "x", yl: "y" }), m0 = S.regMetrics(base, pred);
     const val = () => base.map((v, i) => (i === at ? v + +O.value : v));
@@ -330,7 +330,7 @@
     O.oninput = paint;
     dragging(plot, () => [ax.at(xs[at], val()[at])], (_, p) => { O.value = ax.iy(p.y) - base[at]; paint(); });
     paint();
-  })();
+  });
 
   /* ===== Bài tập 2: sai số hồi quy ===== */
   sheet($("#g-saiso"), "saiso", () => {
@@ -348,7 +348,7 @@
   });
 
   /* ===== 4.3 Hồi quy đa biến trên bộ dữ liệu quảng cáo ===== */
-  (function () {
+  part(function () {
     const Q = window.QC, NT = 160, VAR = { tv: ["TV", (i) => Q.tv[i]], radio: ["Radio", (i) => Q.radio[i]], bao: ["Báo", (i) => Q.bao[i]], tr: ["TV×Radio", (i) => Q.tv[i] * Q.radio[i]] };
     const on = { tv: false, radio: false, bao: true, tr: false }, ax = axes({ x: [0, 30], y: [0, 30], xt: [0, 5, 10, 15, 20, 25, 30], yt: [0, 5, 10, 15, 20, 25, 30], xl: "Doanh số thật (nghìn sản phẩm)", yl: "Doanh số dự đoán" }); let te = [], hat = [];
     const plot = new Plot($("#db-cv"), (p) => { ax.draw(p); p.line(ax.at(0, 0), ax.at(30, 30), "#8b99b3", 1.6); te.forEach((y, i) => { const v = clamp(hat[i], 0, 30); p.line(ax.at(y, v), ax.at(y, y), "#d3a27c", 1.2); p.dot(ax.at(y, v), COLORS[0]); }); });
@@ -369,7 +369,7 @@
     }
     $("#db-lab").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { on[b.dataset.v] = !on[b.dataset.v]; paint(); } }); paint();
     window.KPDL_DB = fit; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== 4.10 Quá khớp: đa thức ===== */
   const powers = (u, d) => Array.from({ length: d }, (_, k) => u ** (k + 1));
@@ -388,7 +388,7 @@
       p.text("huấn luyện", { x: 60, y: 3 }, { color: COLORS[0], bold: true }); p.text("dữ liệu mới", { x: 85, y: 3 }, { color: COLORS[1], bold: true });
     }, 0.47);
   }
-  (function () {
+  part(function () {
     const LAM = [0, 1e-4, 1e-2, 0.1, 1, 10], LT = ["không phạt", "0,0001", "0,01", "0,1", "1", "10"], ax = XY(), truth = (u) => Math.sin(2 * Math.PI * u); let seed = 3, pool, test, f, E;
     const make = () => { const r = C.rng(seed), one = () => { const x = r(); return { x, y: truth(x) + 0.25 * C.gauss(r) }; }; pool = Array.from({ length: 150 }, one); test = Array.from({ length: 200 }, one); };
     const plot = new Plot($("#kf-cv"), (p) => { ax.draw(p); test.slice(0, 90).forEach((q) => p.dot(ax.at(q.x, clamp(q.y, -2, 2)), "#c5d2e8", { r: p.r * 0.7 })); curve(p, ax, truth, NEUTRAL, 2, [6, 5]); curve(p, ax, f, COLORS[1], 3); pool.slice(0, +$("#kf-n").value).forEach((q) => p.dot(ax.at(q.x, clamp(q.y, -2, 2)), COLORS[0])); });
@@ -402,10 +402,10 @@
     }
     ["d", "n", "l"].forEach((i) => ($("#kf-" + i).oninput = paint)); $("#kf-new").onclick = () => { seed = rand(1, 1e6); make(); paint(); }; make(); paint();
     window.KPDL_KF = { get e() { return E; } }; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== Trò chơi 6: chọn bậc đa thức khi chỉ thấy tập huấn luyện ===== */
-  (function () {
+  part(function () {
     const el = $("#g-dophuctap"), ax = XY(), MAX = 12, ROUNDS = 4;
     const F = [() => { const a = pickOne([-1, 1]) * (0.8 + 0.6 * Math.random()); return (u) => a * (2 * u - 1); }, () => { const a = pickOne([-1, 1]) * 1.1, c = 0.35 + 0.3 * Math.random(); return (u) => a * (5 * (u - c) ** 2 - 0.7); }, () => { const s = pickOne([-1, 1]), h = 0.2 * Math.random(); return (u) => s * Math.sin(2 * Math.PI * (u + h)); }, () => { const s = pickOne([-1, 1]), h = 0.2 * Math.random(); return (u) => s * Math.sin(3 * Math.PI * (u + h)); }, () => { const s = pickOne([-1, 1]), h = 0.2 * Math.random(); return (u) => s * Math.sin(4 * Math.PI * (u + h)); }], NN = [[12, 15, 18], [12, 15, 18], [14, 18, 24], [24, 30], [32, 40]];
     function level(k) {
@@ -442,10 +442,10 @@
     }
     game("dophuctap", idle);
     window.KPDL_DP = { level, grade, get m() { return m; } }; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== Trò chơi 7: bắt bệnh mô hình qua đường cong học ===== */
-  (function () {
+  part(function () {
     let c = null;
     const plot = new Plot($("#bb-cv"), (p) => {
       const L = 12, R = 97, T = 8, Bt = 60, Y = (v) => Bt - (Bt - T) * v, X = (t) => L + (R - L) * t;
@@ -458,7 +458,7 @@
     });
     deck($("#g-batbenh"), "batbenh", `Mỗi lượt có 8 mô hình, rút ngẫu nhiên từ ${B.batbenh.length} mô hình. Nhìn hai con số cuối cùng của đường cong học rồi kết luận.`,
       () => shuffle([[B.CK, 3], [B.QK, 3], [B.VK, 2]].flatMap(([k, n]) => draw("batbenh", B.batbenh.filter((q) => q.a === k), n))), [B.CK, B.QK, B.VK], { show: (q) => { c = q; plot.draw(); }, idle: () => { c = null; plot.draw(); } });
-  })();
+  });
 
   /* ===== Bài tập 3: Gini ===== */
   const gini = (a) => { const n = a.reduce((x, y) => x + y, 0); return 1 - a.reduce((s, v) => s + (v / n) ** 2, 0); };
@@ -473,7 +473,7 @@
   });
 
   /* ===== 4.11 Một cây và Random Forest ===== */
-  (function () {
+  part(function () {
     const N = 150, r = C.rng(17); let D, T, one = true, key = "", tree, F;
     const pt = (r) => { const c = r() < 0.5 ? 0 : 1, a = Math.PI * r(), x = c ? 1 - Math.cos(a) : Math.cos(a), y = c ? 0.5 - Math.sin(a) : Math.sin(a); return { x: clamp(50 + (x + 0.35 * C.gauss(r) - 0.5) * 24, 2, 98), y: clamp(36 - (y + 0.35 * C.gauss(r) - 0.25) * 21, 2, 70), c }; };
     D = Array.from({ length: N }, () => pt(r)); T = Array.from({ length: 500 }, () => pt(r)); const v = (q) => [q.x, q.y];
@@ -492,10 +492,10 @@
     }
     $("#ct-d").oninput = $("#ct-t").oninput = paint; $("#ct-1").onclick = () => { one = true; paint(); }; $("#ct-n").onclick = () => { one = false; paint(); };
     $("#ct-new").onclick = () => { const ix = shuffle(D.map((_, i) => i)).slice(0, 15); ix.forEach((i) => (D[i] = pt(Math.random))); key = ""; paint(); }; paint();
-  })();
+  });
 
   /* ===== 4.12 Boosting một biến ===== */
-  (function () {
+  part(function () {
     const LR = [0.05, 0.1, 0.3, 0.6, 1], MAX = 200, ax = XY(), r = C.rng(21), truth = (u) => Math.sin(2 * Math.PI * u) * (u < 0.55 ? 1 : 0.55) + (u > 0.55 ? 0.35 : 0), mk = () => { const x = r(); return { x, y: truth(x) + 0.25 * C.gauss(r) }; }, D = Array.from({ length: 60 }, mk), T = Array.from({ length: 300 }, mk);
     let M, key = "", E, run = 0;
     const plot = new Plot($("#bo-cv"), (p) => { const t = +$("#bo-t").value, f = (u) => M.f([u], t); ax.draw(p); D.forEach((q) => p.line(ax.at(q.x, clamp(q.y, -2, 2)), ax.at(q.x, f(q.x)), "#c9d4e6", 1.2)); curve(p, ax, truth, NEUTRAL, 2, [6, 5]); curve(p, ax, f, COLORS[1], 3); D.forEach((q) => p.dot(ax.at(q.x, clamp(q.y, -2, 2)), COLORS[0])); });
@@ -514,7 +514,7 @@
     ["t", "l", "d"].forEach((i) => ($("#bo-" + i).oninput = () => { stop(); paint(); })); $("#bo-add").onclick = () => { stop(); const e = $("#bo-t"); e.value = Math.min(MAX, +e.value + 1); paint(); };
     $("#bo-run").onclick = () => { if (run) return stop(); const e = $("#bo-t"); if (+e.value >= MAX) e.value = 0; $("#bo-run").textContent = "Dừng"; run = setInterval(() => { e.value = +e.value + 1; paint(); if (+e.value >= MAX) stop(); }, 40); }; paint();
     window.KPDL_BO = () => E; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== Bài tập 4: boosting trên giấy ===== */
   sheet($("#g-boost"), "boost", () => {

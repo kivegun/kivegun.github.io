@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, $$, vn, Plot, axes, dragging, Score, game, deck, sheet, chapter, draw, shuffle, COLORS, NEUTRAL } = UI;
+  const { $, $$, vn, Plot, axes, dragging, Score, game, deck, sheet, chapter, draw, shuffle, COLORS, NEUTRAL, part } = UI;
   const C = Cluster, S = Sup, B = window.KPDL[3];
   const INK = "#16233f", OUT = "#c0321c";
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -24,7 +24,7 @@
   deck($("#g-rori"), "rori", `Mỗi lượt có 8 tình huống, rút ngẫu nhiên từ ${B.rori.length} tình huống. Chỉ ra chỗ rò rỉ, nếu có.`, each("rori", B.rori, B.RORI, 2), B.RORI);
 
   /* ===== Hình đầu trang: dữ liệu thô được sửa qua bốn bước ===== */
-  (function () {
+  part(function () {
     const r = C.rng(11), N = 46, pts = [];
     for (let i = 0; i < N; i++) { const u = C.gauss(r), v = 0.75 * u + 0.5 * C.gauss(r); pts.push({ u: clamp(u, -2.1, 2.1), v: clamp(v, -2, 2), miss: i % 9 === 4, bad: false }); }
     [[-1.6, 10], [0.4, -9.5], [1.8, 11]].forEach(([u, v]) => pts.push({ u, v, bad: true }));
@@ -46,11 +46,11 @@
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) t = 4 * LEN;
     else setInterval(() => { if (document.hidden) return; if (++t > 4 * LEN + 40) t = 0; plot.draw(); }, 40);
     plot.draw();
-  })();
+  });
 
   /* ===== Trò chơi 2: săn lỗi trong bảng =====
      Mỗi ô của bảng: {t: chữ hiện ra, e: mã lỗi hoặc undefined}. */
-  (function () {
+  part(function () {
     const el = $("#g-san"), TINH = ["Huế", "Đà Nẵng", "Quảng Trị", "Hà Nội"], KHAC = { "Huế": ["TP. Huế", "hue"], "Đà Nẵng": ["ĐN", "da nang"], "Quảng Trị": ["Q. Trị", "quang tri"], "Hà Nội": ["HN", "ha noi"] };
     const COT = ["Mã đơn", "Ngày mua", "Tuổi khách", "Tỉnh, thành", "Số lượng", "Đơn giá", "Thành tiền"], CHU = { 2: "hai", 3: "ba", 4: "bốn", 5: "năm" };
     const two = (n) => String(n).padStart(2, "0");
@@ -101,10 +101,10 @@
     }
     game("san", idle);
     window.KPDL_SAN = table; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== 3.2 Điền giá trị thiếu ===== */
-  (function () {
+  part(function () {
     const ax = axes({ x: [0, 20], y: [0, 10], xt: [0, 5, 10, 15, 20], yt: [0, 2, 4, 6, 8, 10], xl: "Số giờ tự học mỗi tuần", yl: "Điểm" });
     let D, seed = 3, F;
     const NOTE = {
@@ -136,10 +136,10 @@
     }
     $("#mv-p").oninput = $("#mv-kind").onchange = $("#mv-m").onchange = paint; $("#mv-new").onclick = () => { seed = rand(1, 1e6); make(); };
     make();
-  })();
+  });
 
   /* ===== 3.2 Ngoại lai: z-score và IQR ===== */
-  (function () {
+  part(function () {
     const BASE = [92, 97, 101, 104, 106, 109, 113, 118, 121, 126], X0 = 0, X1 = 400, X = (v) => 6 + (88 * (v - X0)) / (X1 - X0), V = (u) => X0 + ((u - 6) / 88) * (X1 - X0);
     let d;
     const Y = (i, k) => (k ? 53 : 21) + (i % 2 ? 2.2 : -2.2);
@@ -162,7 +162,7 @@
     dragging(plot, () => [0, 1].flatMap((k) => d.map((v, i) => ({ x: X(v), y: Y(i, k) }))), (i, p) => { d[i % d.length] = Math.round(clamp(V(p.x), X0, X1)); paint(); });
     $("#ol-k").oninput = paint; $("#ol-one").onclick = () => { d = [...BASE]; d[9] = 380; paint(); }; $("#ol-two").onclick = () => { d = [...BASE]; d[8] = 340; d[9] = 380; paint(); }; $("#ol-reset").onclick = reset; reset();
     window.KPDL_OL = { set: (a) => { d = a; paint(); }, calc }; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== Bài tập 1: làm trơn theo giỏ ===== */
   const gio = () => {
@@ -183,7 +183,7 @@
   });
 
   /* ===== 3.3 Nối hai bảng ===== */
-  (function () {
+  part(function () {
     const K = [["KH01", "Huế"], ["KH02", "Đà Nẵng"], ["KH03", "Quảng Trị"], ["KH04", "Huế"]], D = [["KH01", 120], ["KH01", 80], ["kh02", 200], ["KH05", 150]];
     const tb = (h, r, mark) => `<tr>${h.map((c) => `<th>${c}</th>`).join("")}</tr>${r.map((x) => `<tr>${x.map((v) => `<td${v == null || (mark && mark(v)) ? ' class="na"' : ""}>${v == null ? "NaN" : v}</td>`).join("")}</tr>`).join("")}`;
     function paint() {
@@ -197,10 +197,10 @@
       window.KPDL_JN = out.length;
     }
     $("#jn-how").onchange = paint; $("#jn-fix").onclick = (e) => { const b = e.currentTarget; b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); paint(); }; paint();
-  })();
+  });
 
   /* ===== 3.4 Đổi đơn vị, đổi láng giềng ===== */
-  (function () {
+  part(function () {
     const P = [["A", 24, 9], ["B", 27, 24], ["C", 31, 14], ["D", 38, 33], ["E", 42, 19], ["F", 47, 11], ["G", 53, 27], ["H", 58, 17], ["I", 62, 36]].map(([n, x, y]) => ({ n, x, y }));
     const ax = axes({ x: [18, 68], y: [0, 40], xt: [20, 30, 40, 50, 60], yt: [0, 10, 20, 30, 40], xl: "Tuổi", yl: "Thu nhập (triệu đồng)" });
     let q = { x: 40, y: 13 }, nb = [];
@@ -223,7 +223,7 @@
     dragging(plot, () => [ax.at(q.x, q.y)], (i, p) => { q = { x: clamp(ax.ix(p.x), 18, 68), y: clamp(ax.iy(p.y), 0, 40) }; paint(); });
     $("#sc-u").onchange = $("#sc-m").onchange = paint; paint();
     window.KPDL_SC = near; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== Bài tập 2: chuẩn hóa bằng tay ===== */
   sheet($("#g-chuan"), "chuan", () => {
@@ -237,7 +237,7 @@
   });
 
   /* ===== 3.4 Một cột, năm cách chuẩn hóa ===== */
-  (function () {
+  part(function () {
     const r = C.rng(8), N = 400, G = () => C.gauss(r), D = {
       tuoi: Array.from({ length: N }, () => clamp(40 + 9 * G(), 16, 66)), thu: Array.from({ length: N }, () => Math.exp(Math.log(12) + 0.62 * G())),
       diem: Array.from({ length: N }, () => clamp(7.4 + 1.6 * G(), 1, 10)), lai: Array.from({ length: N }, (_, i) => (i < 5 ? [310, 262, -145, 395, 224][i] : 6 + 14 * G())) };
@@ -277,10 +277,10 @@
     }
     $("#cg-c").onchange = $("#cg-m").onchange = paint; paint();
     window.KPDL_CG = { D, scale, sd, skew }; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== 3.6 Chia tập: 120 khách, 12 người rời mạng ===== */
-  (function () {
+  part(function () {
     const N = 120, K = 12, lab = Array.from({ length: N }, (_, i) => (i < K ? 1 : 0)); let strat = false, S0, H;
     function split(ratio) {
       const nt = Math.round(N * ratio), ids = lab.map((_, i) => i);
@@ -305,10 +305,10 @@
     }
     $("#tt-r").oninput = () => paint(); $("#tt-new").onclick = () => paint(); $("#tt-s").onclick = (e) => { strat = !strat; e.currentTarget.setAttribute("aria-pressed", strat); paint(); }; paint();
     window.KPDL_TT = { get s() { return S0; }, get h() { return H; }, cnt }; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== 3.6 Rò rỉ khi chọn biến: dữ liệu và nhãn đều ngẫu nhiên ===== */
-  (function () {
+  part(function () {
     const PS = [20, 100, 500, 2000, 5000], N = 60, KEEP = 20, SETS = 20; let res = null, base = 1;
     /* Chọn KEEP biến có chênh lệch trung bình giữa hai lớp lớn nhất so với độ lệch chuẩn, chỉ dựa vào các dòng trong rows */
     function pick(X, y, p, rows) {
@@ -346,10 +346,10 @@
     $("#rr-p").oninput = () => ($("#rr-po").textContent = vn(PS[+$("#rr-p").value])); $("#rr-p").onchange = paint; $("#rr-new").onclick = () => { base++; paint(); };
     $("#rr-po").textContent = vn(PS[3]); sayTo("#rr-say")("Đang tính.");
     const ob = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { ob.disconnect(); setTimeout(paint, 30); } }, { rootMargin: "300px" }); ob.observe($("#rr-lab"));
-  })();
+  });
 
   /* ===== 3.7 Cùng một kết quả, hai cách báo cáo ===== */
-  (function () {
+  part(function () {
     const M = window.KHACH, n = M.thu.length, st = [M.thu, M.chi].map((a) => ({ m: mean(a), s: sd(a) })), Zp = M.thu.map((v, i) => ({ x: (v - st[0].m) / st[0].s, y: (M.chi[i] - st[1].m) / st[1].s }));
     const km = C.bestKmeans(Zp, 5, 20, 7), REF = [[55, 50], [87, 82], [26, 79], [88, 17], [26, 21]], back = (c) => [c.x * st[0].s + st[0].m, c.y * st[1].s + st[1].m];
     const cents = km.cents || km.centroids, map = REF.map((q) => cents.map((c, i) => [Math.hypot(back(c)[0] - q[0], back(c)[1] - q[1]), i]).sort((a, b) => a[0] - b[0])[0][1]), lab = km.labels.map((l) => map.indexOf(l));
@@ -371,7 +371,7 @@
     $("#gt-z").onclick = () => { real = false; paint(); }; $("#gt-r").onclick = () => { real = true; paint(); };
     plot.cv.addEventListener("click", (e) => { const q = plot.pos(e); let b = -1, bd = 24 / plot.s; M.thu.forEach((v, i) => { const a = AR.at(v, M.chi[i]), d = Math.hypot(a.x - q.x, a.y - q.y); if (d < bd) { bd = d; b = i; } }); sel = b; paint(); });
     paint(); window.KPDL_GT = G; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== Bài tập 3: đổi về giá trị thật ===== */
   sheet($("#g-veth"), "veth", () => {
@@ -384,7 +384,7 @@
   });
 
   /* ===== Trò chơi 4: xoay trục tìm hướng có phương sai lớn nhất ===== */
-  (function () {
+  part(function () {
     const el = $("#g-pca"), O = { x: 50, y: 36 }, LV = [[17, 3.2], [15, 6], [13, 7.5]], NOTE = ["Màn 1: các điểm nằm gần một đường thẳng.", "Màn 2: các điểm tản rộng hơn.", "Màn 3: hai hướng gần bằng nhau, khó thấy hơn."];
     const pca = (P) => { const mx = mean(P.map((p) => p.x)), my = mean(P.map((p) => p.y)); let a = 0, b = 0, c = 0; P.forEach((p) => { a += (p.x - mx) ** 2; b += (p.x - mx) * (p.y - my); c += (p.y - my) ** 2; }); const n = P.length; a /= n; b /= n; c /= n; const th = 0.5 * Math.atan2(2 * b, a - c), v = (t) => a * Math.cos(t) ** 2 + 2 * b * Math.cos(t) * Math.sin(t) + c * Math.sin(t) ** 2; return { th, v, all: a + c, mx, my }; };
     /* Góc theo kiểu quen thuộc: ngược chiều kim đồng hồ, còn trục y của khung vẽ hướng xuống */
@@ -434,7 +434,7 @@
     }
     game("pca", idle);
     window.KPDL_PCA = { best: () => (((-m.th * 180) / Math.PI) % 180 + 180) % 180, get pts() { return P; }, keep: () => m.v(m.th) / m.all }; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== Ôn tập ===== */
   const q = (id, text, a, wrong, why) => { const o = [a, ...new Set(wrong.filter((w) => w !== a))].slice(0, 4); return o.length < 4 ? null : { id, q: text, a, o, why }; };

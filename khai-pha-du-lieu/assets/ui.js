@@ -7,6 +7,23 @@
   const $$ = (s, el) => [...(el || document).querySelectorAll(s)];
   const vn = (x, d) => Number(x).toLocaleString("vi-VN", { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }).replace("-", "−");
 
+  /* Thiếu tệp (trình chặn quảng cáo, mạng chập chờn) hoặc mã lỗi thì báo cho người xem, không để khung trống.
+     Bỏ qua lỗi của tiện ích trình duyệt và cảnh báo ResizeObserver. */
+  function broken() {
+    if ($("#broken") || !document.body) return;
+    const d = document.createElement("div"); d.id = "broken"; d.setAttribute("role", "alert");
+    d.innerHTML = '<p>Trang chưa tải đủ nên một số mô phỏng không chạy. Hãy tải lại trang. Nếu vẫn vậy, tắt trình chặn quảng cáo cho trang này rồi thử lại.</p><button class="btn" type="button">Tải lại trang</button>';
+    $("button", d).onclick = () => location.reload();
+    document.body.append(d);
+  }
+  window.addEventListener("error", (e) => {
+    const file = e.target && e.target.tagName === "SCRIPT" ? e.target.src : e.error ? e.filename : "";
+    if (file && file.startsWith(location.origin)) broken();
+  }, true);
+
+  /* Chạy từng mô phỏng, trò chơi riêng biệt: một phần hỏng thì các phần sau vẫn chạy */
+  function part(run) { try { run(); } catch (e) { console.error(e); broken(); } }
+
   /* ---------- Khung vẽ ---------- */
   class Plot {
     constructor(canvas, draw, ratio) {
@@ -398,5 +415,5 @@
     }
   });
 
-  window.UI = { $, $$, vn, Plot, axes, dragging, lineChart, Score, game, deck, sheet, chapter, draw, askPlayer, shuffle, COLORS, NEUTRAL };
+  window.UI = { $, $$, vn, Plot, axes, dragging, lineChart, Score, game, deck, sheet, chapter, draw, askPlayer, shuffle, part, COLORS, NEUTRAL };
 })();

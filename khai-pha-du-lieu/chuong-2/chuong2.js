@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, vn, Plot, Score, game, deck, chapter, draw, shuffle, COLORS } = UI;
+  const { $, vn, Plot, Score, game, deck, chapter, draw, shuffle, COLORS, part } = UI;
   const Sim = CondaSim, B = window.KPDL[2];
   const INK = "#16233f";
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -15,7 +15,7 @@
   deck($("#g-ide"), "ide", `Mỗi lượt có 8 tình huống, rút ngẫu nhiên từ ${B.ide.length} tình huống.`, each("ide", B.ide, [B.JL, B.SP, B.PC, B.CO], 2), [B.JL, B.SP, B.PC, B.CO]);
 
   /* ===== Hình đầu trang: ba môi trường, mỗi nơi một bộ gói ===== */
-  (function () {
+  part(function () {
     const box = [{ x: 3, n: "base", p: ["conda", "Python 3.13", "numpy 2.2"] }, { x: 35.5, n: "du-an-cu", p: ["Python 3.9", "numpy 1.26", "scipy 1.13", "pandas 2.2"] }, { x: 68, n: "kpdl", p: ["Python 3.12", "numpy 2.5", "scikit-learn", "opencv"] }];
     let t = 0;
     const order = [[0, 0], [0, 1], [0, 2], [1, 0], [2, 0], [1, 1], [2, 1], [1, 2], [2, 2], [1, 3], [2, 3]], N = 12;
@@ -31,7 +31,7 @@
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) t = 1e4;
     else setInterval(() => { if (document.hidden) return; if (++t > order.length * N + 90) t = 0; if (t <= order.length * N + 1) plot.draw(); }, 40);
     plot.draw();
-  })();
+  });
 
   /* ===== Cửa sổ lệnh giả lập =====
      o.after(kết quả, dòng lệnh) gọi sau mỗi lệnh. */
@@ -58,15 +58,15 @@
   }
 
   /* Phòng thí nghiệm */
-  (function () {
+  part(function () {
     const T = terminal($("#cd-term"), {}), TRY = ["conda --version", "conda info --envs", "conda create --name HUE python=3.12", "conda activate HUE", "conda install pandas", "conda list", "conda search scipy", "pip install opencv-python", "conda activate"];
     $("#cd-try").innerHTML = TRY.map((t) => `<button class="btn" type="button">${t}</button>`).join("");
     $("#cd-try").onclick = (e) => { if (e.target.matches(".btn")) T.exec(e.target.textContent); };
     $("#cd-reset").onclick = () => T.load(Sim.fresh());
-  })();
+  });
 
   /* ===== Trò chơi 2: tập gõ lệnh ===== */
-  (function () {
+  part(function () {
     const TEN = ["HUE", "CV", "kpdl", "baitap", "doan", "luanvan", "thunghiem", "nhom5"], GOI = ["pandas", "scipy", "seaborn", "matplotlib", "scikit-learn", "biopython", "keras"];
     const env = (py, pkg) => ({ py, pkg: { ...pkg } }), used = (l, re) => re.test(l.trim().replace(/—/g, "--"));
     /* Mỗi nhiệm vụ: de (đề), set(S) chuẩn bị, ok(S, dòng lệnh, kết quả), sol (lời giải) */
@@ -123,7 +123,7 @@
     }
     game("lenh", idle);
     window.KPDL_CMD = { ids: Object.keys(MAKE), build }; /* dùng khi kiểm thử */
-  })();
+  });
 
   /* ===== Ôn tập ===== */
   const TEN = ["HUE", "kpdl", "doan", "thunghiem", "luanvan", "nhom3"], GOI = ["pandas", "scipy", "seaborn", "matplotlib", "keras"];

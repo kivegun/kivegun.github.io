@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, $$, vn, Plot, lineChart, Score, game, deck, sheet, draw, shuffle, COLORS, NEUTRAL } = UI;
+  const { $, $$, vn, Plot, lineChart, Score, game, deck, sheet, draw, shuffle, COLORS, NEUTRAL, part } = UI;
   const C = Cluster, B = window.KPDL[5], ACTS = B.acts;
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
   const pickOne = (a) => a[rand(0, a.length - 1)];
@@ -152,7 +152,7 @@
   };
 
   /* ===== Bài tính tay: mỗi lượt sinh một bộ điểm mới ===== */
-  (function () {
+  part(function () {
     const el = $("#g-tinhtay"), N = "ABCDEF";
     let P, cents, prev, round, ok, tot, first;
     const f = (v) => vn(v, Math.abs(v - Math.round(v)) < 1e-9 ? 0 : 2), pt = (p) => `(${f(p.x)}; ${f(p.y)})`;
@@ -222,10 +222,10 @@
       Score.done("tinhtay", { score: sc, ok, total: tot });
     }
     game("tinhtay", start);
-  })();
+  });
 
   /* ===== Khuỷu tay ===== */
-  (function () {
+  part(function () {
     const cache = {}; let d = "blobs", k = 2;
     const get = () => cache[d] || (cache[d] = { pts: C.DATA[d](), runs: [1, 2, 3, 4, 5, 6, 7, 8].map((n) => C.bestKmeans(C.DATA[d](), n, 25)) });
     const chart = lineChart($("#el-chart"), () => ({ ys: get().runs.map((r) => r.sse), xs: [1, 2, 3, 4, 5, 6, 7, 8], xlab: "Số cụm k", ylab: "SSE tốt nhất", dots: true, mark: k - 1 }));
@@ -246,10 +246,10 @@
       if (n >= 1 && n <= 8) { k = n; $("#el-k").value = n; paint(); }
     };
     paint();
-  })();
+  });
 
   /* ===== Trò chơi 3: dữ liệu mới mỗi màn ===== */
-  (function () {
+  part(function () {
     const KS = [3, 4, 5];
     function make(k) {
       for (;;) {
@@ -291,10 +291,10 @@
     cl.onclick = () => { cs = []; paint(); };
     dragging(plot, () => (shown ? [] : cs), (i, p) => { cs[i] = p; plot.draw(); }, (p) => { if (L && !shown && cs.length < L.k) { cs.push(p); paint(); } });
     game("dattam", () => load(0));
-  })();
+  });
 
   /* ===== Phòng thí nghiệm DBSCAN ===== */
-  (function () {
+  part(function () {
     let pts = C.DATA.moons(), eps = 5.5, mp = 4, res, at = -1, timer = 0, sel = -1, live;
     const plot = new Plot($("#db-cv"), (p) => {
       if (at < 0) p.dbscan(pts, res);
@@ -346,10 +346,10 @@
       plot.draw();
     };
     calc();
-  })();
+  });
 
   /* ===== Trò chơi 4 ===== */
-  (function () {
+  part(function () {
     const L = "Điểm lõi", B = "Điểm biên", N = "Nhiễu", map = { core: L, border: B, noise: N };
     let cur, sel = -1, open = false;
     const plot = new Plot($("#g4-cv"), (p) => {
@@ -388,10 +388,10 @@
       idle() { cur = null; $("#g4-par").textContent = ""; plot.draw(); },
     });
     $("#g4-cv").onclick = (e) => { if (!cur) return; const q = plot.pos(e), i = C.nearest(q, cur.pts); sel = C.dist(q, cur.pts[i]) < 6 ? i : -1; plot.draw(); };
-  })();
+  });
 
   /* ===== Trò chơi 5: dữ liệu và tỉ lệ đổi mỗi lượt nên không có ε dùng chung ===== */
-  (function () {
+  part(function () {
     const T = {
       moons: "Tách đúng hai vầng trăng.", rings: "Tách vòng ngoài khỏi cụm ở giữa.", noisy: "Giữ hai cụm và đưa các điểm xa về nhiễu.",
       blobs: "Tách đúng ba cụm tròn.", five: "Tách đúng năm cụm.",
@@ -431,10 +431,10 @@
       say(t, pass ? "ok" : over ? "no" : "");
     };
     game("thamso", () => load(0));
-  })();
+  });
 
   /* ===== Trò chơi 6 ===== */
-  (function () {
+  part(function () {
     const K = "K-means", D = "DBSCAN", BO = "Cả hai như nhau";
     /* d: dữ liệu, k, dải ε, MinPts, đáp án */
     const TYPES = {
@@ -466,7 +466,7 @@
       pick() { open = true; $("#g6-al").textContent = `K-means, k = ${cur.k}`; $("#g6-bl").textContent = `DBSCAN, ε = ${vn(cur.eps, cur.eps % 1 ? 1 : 0)}, MinPts = ${cur.mp}: ${cur.db.k} cụm, ${cur.db.noise} nhiễu`; a.draw(); b.draw(); },
       idle() { cur = null; $("#g6-al").textContent = $("#g6-bl").textContent = ""; a.draw(); b.draw(); },
     });
-  })();
+  });
 
   /* ===== Phòng thí nghiệm đánh giá phân cụm ===== */
   const METRICS = {
@@ -474,7 +474,7 @@
     dbi: { n: "Davies-Bouldin", up: false, d: 2, f: C.daviesBouldin },
     ch: { n: "Calinski-Harabasz", up: true, d: 0, f: C.calinskiHarabasz },
   };
-  (function () {
+  part(function () {
     const cache = {}, DB = { blobs: 8.5, five: 8, moons: 5.5, uniform: 7 };
     let d = "blobs", k = 3, alg = "km", met = "sil", sel = -1, now;
     const get = () => cache[d] || (cache[d] = (() => {
@@ -530,10 +530,10 @@
       plot.draw(); bars.draw();
     };
     paint();
-  })();
+  });
 
   /* ===== Trò chơi 7 ===== */
-  (function () {
+  part(function () {
     const A = "Hình A", Bb = "Hình B";
     let cur, open = false;
     const show = (cv, k) => new Plot($(cv), (p) => { if (cur) cur.pts.forEach((q, i) => { const l = cur[k][i]; if (l < 0) p.cross(q); else p.dot(q, COLORS[l % 8]); }); });
@@ -561,10 +561,10 @@
     deck($("#g-chiso"), "chiso", "Mỗi lượt có 6 cặp hình sinh mới. Cùng một dữ liệu, hai cách chia cụm. Hãy đọc kỹ câu hỏi: có câu hỏi chỉ số cao hơn, có câu hỏi chỉ số thấp hơn.", plan, [A, Bb], {
       show(x) { cur = x; $("#g7-pair").hidden = false; pa.draw(); pb.draw(); }, idle() { cur = null; $("#g7-pair").hidden = true; },
     });
-  })();
+  });
 
   /* ===== Phòng thí nghiệm phân cụm phân cấp ===== */
-  (function () {
+  part(function () {
     const X0 = 9, X1 = 98, Y0 = 66, Y1 = 8;
     let pts, M, n, node, top, m, cut, hue, timer = 0;
     const say = (t) => ($("#pc-say").innerHTML = `<p>${t}</p>`), Y = (h) => Y0 - (h / top) * (Y0 - Y1);
@@ -634,10 +634,10 @@
     $("#pc-tree").onclick = (e) => setCut(((Y0 - tree.pos(e).y) / (Y0 - Y1)) * top);
     $("#pc-data").onchange = () => load(false); $("#pc-link").onchange = () => load(true);
     n = m = 0; load(false);
-  })();
+  });
 
   /* ===== Trò chơi 8. Cặp cụm nào nhập trước? ===== */
-  (function () {
+  part(function () {
     const N = ["A", "B", "C", "D"], PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]], name = (p) => `${N[p[0]]} và ${N[p[1]]}`;
     let cur, open = false;
     const plot = new Plot($("#g8-cv"), (p) => {
@@ -666,10 +666,10 @@
     deck($("#g-gop"), "gop", "Mỗi lượt có 6 hình sinh mới, mỗi hình bốn cụm nhỏ. Đọc kỹ cách nối trong câu hỏi: cùng một hình, hai cách nối có thể chọn hai cặp khác nhau.", plan, null, {
       show(x) { cur = x; open = false; $("#g8-box").hidden = false; plot.draw(); }, pick() { open = true; plot.draw(); }, idle() { cur = null; $("#g8-box").hidden = true; },
     });
-  })();
+  });
 
   /* ===== Phòng thí nghiệm Gaussian Mixture ===== */
-  (function () {
+  part(function () {
     const RGB = COLORS.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
     let pts, k = 3, M, E, it, timer = 0, best, km = null, done = false;
     const say = (t) => ($("#gm-say").innerHTML = `<p>${t}</p>`);
@@ -721,13 +721,13 @@
       say(`Xác suất của điểm này: ${E.R[i].map((r, j) => `cụm ${j + 1} là ${vn(r * 100, 1)}%`).join(", ")}. Khi cần một nhãn duy nhất, lấy cụm có xác suất lớn nhất.`);
     };
     load();
-  })();
+  });
 
   /* ===== Trò chơi 9 ===== */
   deck($("#g-chon"), "chon", `Mỗi lượt có 8 tình huống, rút ngẫu nhiên từ ${B.chon.length} tình huống. Dữ liệu trong mọi tình huống đều đã chuẩn hóa.`, half("chon", B.chon, [B.KM, B.MD, B.PH, B.GM], 2), [B.KM, B.MD, B.PH, B.GM]);
 
   /* ===== Phòng thí nghiệm luật kết hợp ===== */
-  (function () {
+  part(function () {
     const IT = ["Sữa", "Bánh mì", "Trứng", "Cà phê", "Mì gói", "Rau"], GOC = [[0, 1, 2], [0, 1, 2, 3], [0, 1, 2], [1, 2], [0, 1], [0, 4], [0, 3], [4, 5], [0, 4, 5], [1, 2, 3]];
     let T;
     const bits = (s) => IT.map((_, i) => i).filter((i) => (s >> i) & 1), ten = (s) => bits(s).map((i) => IT[i]).join(", "), bo = (s) => (bits(s).length > 1 ? `{${ten(s)}}` : ten(s)), dem = (s) => T.filter((t) => (t & s) === s).length;
@@ -758,7 +758,7 @@
     $("#lk-s").oninput = $("#lk-c").oninput = calc; $("#lk-re").onclick = reset;
     $("#lk-rnd").onclick = () => { const p = IT.map(() => 0.2 + Math.random() * 0.5); T = GOC.map(() => { let s = 0; do { s = IT.reduce((v, _, i) => v | (Math.random() < p[i] ? 1 << i : 0), 0); } while (!s); return s; }); table(); calc(); };
     reset();
-  })();
+  });
 
   /* ===== Bài tập 2. Support, confidence, lift ===== */
   sheet($("#g-luat"), "luat", () => {

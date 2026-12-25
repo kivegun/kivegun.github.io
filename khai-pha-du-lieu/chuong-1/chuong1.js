@@ -1,6 +1,6 @@
 (function () {
   "use strict";
-  const { $, $$, vn, Plot, axes, lineChart, Score, game, deck, chapter, draw, shuffle, COLORS } = UI;
+  const { $, $$, vn, Plot, axes, lineChart, Score, game, deck, chapter, draw, shuffle, COLORS, part } = UI;
   const C = Cluster, B = window.KPDL[1];
   const INK = "#16233f";
   const rand = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -15,7 +15,7 @@
   deck($("#g-kieu"), "kieu", `Mỗi lượt có 9 tình huống, rút ngẫu nhiên từ ${B.kieu.length} tình huống.`, each("kieu", B.kieu, [B.S, B.U, B.R], 3), [B.S, B.U, B.R]);
 
   /* ===== Hình đầu trang: càng nhiều dữ liệu, quy luật hiện ra càng rõ ===== */
-  (function () {
+  part(function () {
     const f = (x) => 36 - 17 * Math.sin((x - 8) / 13.4), r = C.rng(12);
     let pts;
     const fit = (x) => { let a = 0, b = 0; pts.forEach((q) => { const w = Math.exp(-(((q.x - x) / 6) ** 2) / 2); a += w * q.y; b += w; }); return b > 1e-6 ? a / b : 36; };
@@ -30,10 +30,10 @@
     if (matchMedia("(prefers-reduced-motion:reduce)").matches) add(150);
     else setInterval(() => { if (document.hidden) return; if (pts.length > 200) pts = []; add(pts.length < 40 ? 2 : 4); plot.draw(); }, 260);
     plot.draw();
-  })();
+  });
 
   /* ===== 1.2 Viết luật tay hay để máy học ===== */
-  (function () {
+  part(function () {
     /* 1: rác, 0: không rác. Tin nhắn do giảng viên soạn để minh họa. */
     const HOC = [
       [1, "chúc mừng bạn đã trúng thưởng xe máy bấm link nhận ngay"], [1, "vay nhanh không thế chấp giải ngân trong ngày"], [1, "nhận quà miễn phí tại link này"], [1, "bạn trúng thưởng 100 triệu gọi ngay để nhận"],
@@ -75,10 +75,10 @@
     }
     $("#sp-more").onclick = (e) => { more = !more; e.currentTarget.setAttribute("aria-pressed", more); paint(); };
     paint();
-  })();
+  });
 
   /* ===== 1.5 Học củng cố: tác tử tìm đường (Q-learning) ===== */
-  (function () {
+  part(function () {
     const NX = 7, NY = 5, WALL = new Set(["2,1", "2,2", "2,3", "4,0", "4,1", "4,3"]), PIT = "5,3", GOAL = "6,2", START = [0, 2], DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]];
     const W = 100 / NX, H = 72 / NY, key = (x, y) => x + "," + y, mid = (x, y) => ({ x: (x + 0.5) * W, y: (y + 0.5) * H });
     let Q, hist, me, trail, busy = 0;
@@ -133,10 +133,10 @@
     $("#rl-e").oninput = (e) => { $("#rl-eo").textContent = vn(+e.target.value * 100) + "%"; }; $("#rl-eo").textContent = "20%";
     reset();
     window.KPDL_RL = { episode, reset, row };
-  })();
+  });
 
   /* ===== Trò chơi 5: ba quán bún bò ===== */
-  (function () {
+  part(function () {
     const N = 20, TEN = ["Quán đầu hẻm", "Quán gần chợ", "Quán bên sông"], el = $("#g-bunbo");
     let p, log;
     /* Chiến lược của máy: ăn thử mỗi quán 3 lần rồi theo quán có tỉ lệ ngon cao nhất, tính trung bình 1.000 lần chơi */
@@ -161,7 +161,7 @@
     }
     function start() { const a = rand(70, 88) / 100, b = a - rand(15, 28) / 100, c = b - rand(8, 20) / 100; p = shuffle([a, b, c]); log = []; paint(); }
     game("bunbo", start);
-  })();
+  });
 
   /* ===== Ôn tập ===== */
   const q = (id, text, a, wrong, why) => { const o = [a, ...new Set(wrong.filter((w) => w !== a))].slice(0, 4); return o.length < 4 ? null : { id, q: text, a, o, why }; };

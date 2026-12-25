@@ -204,3 +204,5 @@ dialog::backdrop{background:rgba(22,35,63,.7)}
 dialog img{width:min(70vw,24rem);display:block;margin:0 auto 1rem}
 dialog p{overflow-wrap:anywhere;margin-inline:auto}
 [hidden]{display:none!important}
+#broken{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:50;display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;max-width:46rem;margin:auto;padding:.9rem 1.1rem;background:var(--no-bg);color:var(--no);border:1.5px solid var(--no);border-radius:10px}
+#broken p{margin:0;flex:1 1 18rem}
