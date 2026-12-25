@@ -6,7 +6,9 @@
     { id: "loai", n: "Trò chơi 1. Phân loại hay hồi quy?" }, { id: "duong", n: "Trò chơi 2. Kẻ đường thẳng bằng mắt" },
     { id: "langgieng", n: "Trò chơi 3. Láng giềng bỏ phiếu" }, { id: "le", n: "Trò chơi 4. Kẻ ranh giới rộng nhất" },
     { id: "matran", n: "Bài tập 1. Ma trận nhầm lẫn trên giấy" }, { id: "chiso", n: "Trò chơi 5. Chọn chỉ số nào?" },
-    { id: "saiso", n: "Bài tập 2. Sai số hồi quy trên giấy" }, { id: "ontap", n: "Ôn tập cuối chương" }];
+    { id: "saiso", n: "Bài tập 2. Sai số hồi quy trên giấy" },
+    { id: "dophuctap", n: "Trò chơi 6. Chọn độ phức tạp" }, { id: "batbenh", n: "Trò chơi 7. Bắt bệnh mô hình" },
+    { id: "gini", n: "Bài tập 3. Chọn nhánh bằng Gini" }, { id: "boost", n: "Bài tập 4. Boosting trên giấy" }, { id: "ontap", n: "Ôn tập cuối chương" }];
 
   const PL = "Phân loại", HQ = "Hồi quy";
   const loai = [
@@ -66,8 +68,38 @@
     [RM, "Muốn chỉ số cùng đơn vị với y và khớp với hàm mất mát bình phương mà hồi quy tuyến tính tối thiểu hóa.", "RMSE là căn của MSE, nên nhỏ nhất khi MSE nhỏ nhất."],
   ].map((r, i) => ({ id: "k-chiso-" + (i + 1), a: r[0], q: r[1], why: r[2] }));
 
+  /* Bắt bệnh: [bệnh, mô hình, điểm huấn luyện, điểm kiểm định chéo, mức cần đạt, giải thích, tên chỉ số] */
+  const CK = "Chưa khớp", QK = "Quá khớp", VK = "Vừa khớp";
+  const batbenh = [
+    [CK, "Hồi quy logistic đoán khách rời mạng, chỉ dùng một biến Giới tính.", 0.56, 0.55, 0.8, "Hai điểm gần nhau và cùng thấp. Mô hình thiếu thông tin, cần thêm biến."],
+    [CK, "Đường thẳng dự báo điện năng theo nhiệt độ, trong khi dữ liệu có hình chữ U.", 0.12, 0.1, 0.8, "Đường thẳng quá cứng cho quan hệ cong. Thử thêm biến nhiệt độ bình phương.", "R²"],
+    [CK, "Cây quyết định max_depth = 1, đoán bệnh từ 30 biến.", 0.64, 0.63, 0.85, "Một câu hỏi không đủ. Cho cây sâu hơn."],
+    [CK, "KNN với K = 900 trên 1.000 mẫu huấn luyện.", 0.61, 0.61, 0.85, "Gần như cả tập cùng bỏ phiếu, ranh giới quá trơn. Giảm K."],
+    [CK, "Ridge với mức phạt λ rất lớn.", 0.21, 0.2, 0.75, "Phạt quá tay, mọi hệ số bị ép về gần 0. Giảm λ.", "R²"],
+    [CK, "Mạng nơ-ron mới huấn luyện được 2 vòng.", 0.52, 0.51, 0.9, "Chưa kịp học. Huấn luyện thêm rồi mới kết luận."],
+    [CK, "SVM kernel tuyến tính, một lớp nằm giữa vòng tròn của lớp kia.", 0.55, 0.53, 0.9, "Không đường thẳng nào tách được vòng tròn. Đổi sang kernel RBF."],
+    [CK, "XGBoost chỉ có 3 cây, mỗi cây sâu 1 tầng, tốc độ học 0,01.", 0.6, 0.6, 0.85, "Ba cây đóng góp quá ít. Tăng số cây hoặc tốc độ học."],
+    [QK, "Cây quyết định không giới hạn độ sâu.", 1, 0.71, 0.8, "Đúng tuyệt đối trên dữ liệu đã học, thua xa trên dữ liệu mới. Giới hạn độ sâu hoặc chuyển sang Random Forest."],
+    [QK, "KNN với K = 1 trên dữ liệu nhiều nhiễu.", 1, 0.68, 0.8, "Mỗi điểm nhiễu tạo ra một vùng riêng. Tăng K."],
+    [QK, "Đa thức bậc 15 khớp vào 20 mẫu.", 0.99, 0.22, 0.8, "Số hệ số gần bằng số mẫu. Giảm bậc, thêm dữ liệu hoặc dùng Ridge.", "R²"],
+    [QK, "XGBoost 3.000 cây sâu 10 tầng, 500 dòng dữ liệu, không dừng sớm.", 1, 0.74, 0.82, "Cây sau học cả nhiễu. Dùng dừng sớm và cây nông hơn."],
+    [QK, "SVM kernel RBF với gamma = 100.", 0.99, 0.58, 0.85, "Ranh giới ôm sát từng điểm. Giảm gamma."],
+    [QK, "Hồi quy tuyến tính với 90 biến trên 100 mẫu.", 0.97, 0.31, 0.7, "Quá nhiều biến so với số mẫu. Bớt biến hoặc dùng Lasso.", "R²"],
+    [QK, "Mạng nơ-ron 500 vòng, sai số validation tăng lại từ vòng 40.", 0.99, 0.76, 0.85, "Từ vòng 40 mô hình chỉ học thêm nhiễu. Dừng sớm ở quanh đó."],
+    [QK, "Cây quyết định có cả Mã sinh viên làm biến đầu vào.", 0.98, 0.6, 0.8, "Cây dùng mã để nhớ từng người. Bỏ cột mã."],
+    [VK, "Hồi quy logistic với 8 biến đã chuẩn hóa.", 0.86, 0.85, 0.82, "Hai điểm sát nhau và đều vượt mức cần đạt."],
+    [VK, "Cây quyết định max_depth = 4, chọn bằng kiểm định chéo.", 0.84, 0.82, 0.8, "Chênh 0,02 là bình thường, kết quả vượt yêu cầu."],
+    [VK, "XGBoost có dừng sớm trên tập validation.", 0.93, 0.9, 0.88, "Có chênh lệch nhưng nhỏ, điểm trên dữ liệu mới đạt yêu cầu."],
+    [VK, "KNN với K chọn bằng kiểm định chéo.", 0.9, 0.88, 0.85, "Hai điểm gần nhau và đủ cao."],
+    [VK, "Hồi quy đa biến dự báo doanh số từ chi phí TV và radio.", 0.9, 0.89, 0.8, "Đây gần đúng là kết quả trên bộ dữ liệu quảng cáo ở mục 4.3.", "R²"],
+    [VK, "SVM kernel RBF, C và gamma dò bằng GridSearchCV.", 0.94, 0.92, 0.9, "Điểm trên dữ liệu mới vượt yêu cầu, chênh lệch nhỏ."],
+    [VK, "Random Forest với min_samples_leaf = 10.", 0.89, 0.87, 0.85, "Lá đủ lớn nên rừng không thuộc lòng tập huấn luyện."],
+    [VK, "Đa thức bậc 3 trên dữ liệu cong nhẹ, 200 mẫu.", 0.88, 0.86, 0.8, "Độ cong của mô hình hợp với dữ liệu.", "R²"],
+  ].map((r, i) => ({ id: "k-batbenh-" + (i + 1), a: r[0], q: `${r[1]} ${r[6] || "Accuracy"} huấn luyện ${String(r[2].toFixed(2)).replace(".", ",")}, kiểm định chéo ${String(r[3].toFixed(2)).replace(".", ",")}, mức cần đạt ${String(r[4].toFixed(2)).replace(".", ",")}.`, tr: r[2], va: r[3], goal: r[4], why: r[5], m: r[6] || "Accuracy" }));
+
   /* Ôn tập: [phần, câu hỏi, [đáp án đúng, ba lựa chọn sai], giải thích]
-     A: giới thiệu; H: hồi quy tuyến tính, logistic; N: KNN; S: SVM, LazyPredict; P: đánh giá phân loại; R: đánh giá hồi quy */
+     A: giới thiệu; H: hồi quy tuyến tính, logistic; N: KNN; S: SVM, LazyPredict; P: đánh giá phân loại; R: đánh giá hồi quy;
+     M: quá khớp, chưa khớp, chọn mô hình; T: cây quyết định, Random Forest, XGBoost */
   const ontap = [
     ["A", "Dữ liệu huấn luyện của học có giám sát gồm những gì?", ["Đầu vào x kèm nhãn y", "Chỉ có đầu vào x", "Chỉ có nhãn y", "Tâm cụm và số cụm k"], "Mô hình học cách đi từ x đến y nhờ các cặp đã biết đáp án."],
     ["A", "Phân loại và hồi quy khác nhau ở điểm nào?", ["Kiểu giá trị của đầu ra", "Số lượng biến đầu vào", "Kích thước tập dữ liệu", "Ngôn ngữ lập trình"], "Phân loại cho giá trị rời rạc, hồi quy cho giá trị liên tục."],
@@ -142,6 +174,33 @@
     ["R", "Mô hình A: MAE 3, RMSE 3,1. Mô hình B: MAE 3, RMSE 7,5. Khác nhau ở đâu?", ["B có một số cú sai rất lớn", "A có một số cú sai rất lớn", "B đúng hơn A ở mọi mẫu", "Hai mô hình sai giống hệt nhau"], "RMSE cách xa MAE là dấu hiệu sai số phân bố không đều."],
     ["R", "Mô hình luôn đoán bằng trung bình của y trên chính tập đang xét thì R² bằng bao nhiêu?", ["0", "1", "0,5", "−1"], "Khi đó SSE = SST, nên R² = 1 − 1 = 0."],
     ["R", "RMSE = 5 là tốt hay kém?", ["Phải so với thang giá trị của y", "Tốt, vì RMSE nhỏ hơn 10 là đạt", "Kém, vì RMSE phải nhỏ hơn 1", "Tốt, vì RMSE là một số nguyên"], "Lệch 5 điểm trên thang 10 là rất kém, lệch 5 triệu trên căn nhà 3 tỷ là rất tốt."],
+    ["H", "Trong hồi quy đa biến, hệ số của biến TV bằng 0,045 nghĩa là gì?", ["TV tăng 1, các biến khác giữ nguyên, ŷ tăng 0,045", "TV tăng 1 thì ŷ tăng 4,5%, dù biến khác đổi thế nào", "TV giải thích được 4,5% biến thiên của doanh số", "Tương quan giữa TV và doanh số bằng 0,045"], "Vế giữ nguyên các biến khác là điểm khác với hồi quy đơn."],
+    ["H", "Một mình Báo có hệ số 0,060. Thêm TV và Radio vào, hệ số của Báo còn 0,003. Vì sao?", ["Báo tương quan với Radio nên được hưởng công", "Phần mềm tính sai khi có từ ba biến trở lên", "TV và Radio có đơn vị đo khác với Báo", "Số dòng dữ liệu giảm khi thêm biến"], "Khi đã biết chi phí radio, chi thêm cho báo gần như không cho biết gì mới."],
+    ["H", "Thêm một biến toàn số ngẫu nhiên vào hồi quy đa biến. R² trên tập huấn luyện sẽ thế nào?", ["Không giảm, thường tăng một chút", "Giảm hẳn vì biến đó chỉ là nhiễu", "Về 0 vì mô hình bị hỏng", "Luôn bằng Adjusted R²"], "Vì vậy phải nhìn Adjusted R² và kết quả trên dữ liệu mới."],
+    ["H", "VIF của một biến bằng 25. Điều đó cho biết gì?", ["Biến này gần như suy ra được từ các biến khác", "Biến này giải thích 25% biến thiên của y", "Biến này có 25 giá trị ngoại lai cần xử lý", "Biến này phải nhân với 25 trước khi dùng"], "VIF = 1/(1 − R²). VIF 25 ứng với R² = 0,96 khi đoán biến đó từ các biến còn lại."],
+    ["H", "Biến Khu vực có 3 giá trị. Đưa vào hồi quy đa biến thế nào?", ["One-hot rồi bỏ bớt một cột", "Đánh số 1, 2, 3 rồi đưa vào", "Để nguyên chữ rồi đưa vào", "Bỏ đi vì không phải biến số"], "Hệ số của hai cột còn lại là chênh lệch so với khu vực bị bỏ."],
+    ["M", "Dấu hiệu nào cho thấy mô hình quá khớp?", ["Huấn luyện rất tốt, dữ liệu mới kém hẳn", "Huấn luyện kém, dữ liệu mới cũng kém", "Huấn luyện kém, dữ liệu mới rất tốt", "Hai kết quả gần bằng nhau và đều tốt"], "Khoảng cách lớn giữa hai con số là dấu hiệu chính."],
+    ["M", "Mô hình chưa khớp. Việc nào không giúp được?", ["Tăng mức phạt điều chuẩn", "Thêm biến đầu vào có ích", "Dùng mô hình linh hoạt hơn", "Huấn luyện thêm nhiều vòng"], "Tăng điều chuẩn làm mô hình cứng hơn, tức là càng chưa khớp."],
+    ["M", "Việc nào thường giúp giảm quá khớp?", ["Thu thập thêm dữ liệu huấn luyện", "Tăng độ sâu của cây quyết định", "Giảm K của KNN xuống còn 1", "Bỏ hết mức phạt trong Ridge"], "Có nhiều mẫu thì khó thuộc lòng hơn."],
+    ["M", "Tăng dần bậc đa thức, sai số trên tập huấn luyện và trên dữ liệu mới thường thay đổi thế nào?", ["Huấn luyện giảm mãi, dữ liệu mới giảm rồi tăng", "Cả hai cùng giảm mãi, không bao giờ tăng lại", "Huấn luyện tăng mãi, dữ liệu mới giảm dần", "Cả hai cùng giảm tới một mức rồi cùng tăng"], "Điểm quay đầu của sai số trên dữ liệu mới cho biết độ phức tạp hợp lý."],
+    ["M", "Kiểm định chéo 5 phần huấn luyện bao nhiêu lần cho một bộ tham số?", ["5 lần, mỗi lần để một phần ra chấm", "1 lần trên cả 5 phần dữ liệu", "10 lần, mỗi phần được dùng hai lần", "4 lần, vì có một phần để dành"], "Điểm cuối cùng là trung bình của 5 lần chấm."],
+    ["M", "Lasso khác Ridge ở điểm nào?", ["Lasso đưa được một số hệ số về đúng 0", "Lasso không cần chuẩn hóa các biến", "Lasso chỉ dùng cho bài toán phân loại", "Lasso làm mọi hệ số lớn hơn trước"], "Nhờ vậy Lasso chọn biến luôn trong lúc huấn luyện."],
+    ["M", "Độ chệch (bias) cao thường đi với hiện tượng nào?", ["Chưa khớp", "Quá khớp", "Rò rỉ dữ liệu", "Lớp mất cân bằng"], "Mô hình quá cứng nên sai một cách có hệ thống."],
+    ["M", "Đổi vài dòng huấn luyện mà mô hình thay đổi hẳn. Mô hình có gì cao?", ["Phương sai", "Độ chệch", "Precision", "Độ tin cậy"], "Phương sai cao thường đi với quá khớp. Cây quyết định sâu là ví dụ điển hình."],
+    ["M", "Tập dữ liệu có 90% mẫu lớp 0. Mô hình đạt Accuracy 0,90. Nên kết luận thế nào?", ["Chưa chắc hơn việc luôn đoán lớp 0", "Rất tốt vì đúng tới chín phần mười", "Chưa khớp vì chưa đạt tới 0,95", "Quá khớp vì điểm cao hơn 0,8"], "Luôn so với mô hình mốc, ví dụ DummyClassifier."],
+    ["M", "SMOTE nên dùng ở đâu?", ["Chỉ trên tập huấn luyện, sau khi chia", "Trên toàn bộ dữ liệu, trước khi chia", "Chỉ trên tập kiểm tra, trước khi chấm", "Trên cả hai tập, sau khi đã chia"], "Tập kiểm tra phải giữ tỉ lệ thật để kết quả đúng với thực tế."],
+    ["T", "Một nút của cây chỉ còn mẫu của một lớp. Gini bằng bao nhiêu?", ["0", "0,5", "1", "0,25"], "Gini = 1 − 1² = 0, nút đã thuần."],
+    ["T", "Cây quyết định chọn cách chia nào ở mỗi nút?", ["Cách làm hai nhánh thuần nhất", "Cách chia đôi số mẫu bằng nhau", "Cách dùng biến đầu tiên của bảng", "Cách dùng nhiều biến cùng lúc nhất"], "Độ thuần đo bằng Gini hoặc entropy, tính trung bình theo số mẫu của hai nhánh."],
+    ["T", "Vì sao cây quyết định không giới hạn độ sâu dễ quá khớp?", ["Nó chia tới khi mỗi lá chỉ còn một lớp", "Nó chỉ dùng được một biến đầu vào", "Nó cần mọi biến phải được chuẩn hóa", "Nó luôn dừng lại ở tầng thứ hai"], "Lá chứa một mẫu nhiễu cũng thành một luật."],
+    ["T", "Các cây trong Random Forest khác nhau nhờ điều gì?", ["Mẫu bootstrap và nhóm biến ngẫu nhiên", "Mỗi cây dùng một thuật toán khác nhau", "Mỗi cây học phần sai của cây trước", "Mỗi cây dùng một chỉ số đánh giá riêng"], "Học phần sai của cây trước là boosting."],
+    ["T", "Điểm OOB của Random Forest tính trên những dòng nào?", ["Dòng mà từng cây không rút trúng", "Dòng nằm trong tập kiểm tra", "Dòng có giá trị bị thiếu", "Dòng mà cả rừng đoán sai"], "Mỗi cây bỏ lại khoảng 37% số dòng."],
+    ["T", "Tăng số cây của Random Forest từ 200 lên 2.000 thì sao?", ["Ổn định hơn, chạy lâu hơn", "Quá khớp nặng hơn hẳn", "Ranh giới thành đường thẳng", "Mỗi cây trở nên nông hơn"], "Thêm cây chỉ làm trung bình ổn định hơn."],
+    ["T", "Trong boosting, cây thứ hai học cái gì?", ["Phần mà cây thứ nhất còn sai", "Đúng dữ liệu của cây thứ nhất", "Một mẫu bootstrap mới của dữ liệu", "Kết quả bỏ phiếu của các cây"], "Với sai số bình phương, phần còn sai chính là phần dư y − F."],
+    ["T", "Tốc độ học (learning_rate) của XGBoost có tác dụng gì?", ["Thu nhỏ phần đóng góp của mỗi cây", "Quyết định máy tính chạy nhanh hay chậm", "Chọn số biến được xét ở mỗi nút", "Đặt số tầng tối đa cho mỗi cây"], "Tốc độ học nhỏ thì cần nhiều cây hơn."],
+    ["T", "early_stopping_rounds=50 trong XGBoost nghĩa là gì?", ["Dừng khi 50 cây liền không cải thiện", "Dừng lại ngay sau khi trồng 50 cây", "Chạy lại toàn bộ mô hình 50 lần", "Bỏ đi 50 cây đầu tiên của mô hình"], "Sai số được theo dõi trên tập validation, không phải tập kiểm tra."],
+    ["T", "Trước khi đưa dữ liệu vào XGBoost, việc nào không bắt buộc?", ["Chuẩn hóa thang đo các biến số", "Bỏ các cột làm lộ đáp án", "Chia tập huấn luyện, kiểm tra", "Tách tập validation để dừng sớm"], "Cây chỉ so từng biến với một ngưỡng nên thang đo không quan trọng."],
+    ["T", "Bảng có 700 dòng. XGBoost được 0,765, hồi quy logistic được 0,777, độ lệch chuẩn giữa các lần chia là 0,03. Nên làm gì?", ["Dùng hồi quy logistic vì đơn giản hơn", "Dùng XGBoost vì thuật toán mới hơn", "Bỏ cả hai vì chưa đạt đến 0,9", "Kết luận XGBoost là thuật toán kém"], "Hai mô hình ngang nhau thì chọn mô hình dễ giải thích."],
+    ["T", "Với dữ liệu dạng bảng cỡ vài nghìn đến vài chục nghìn dòng, nhóm mô hình nào thường đứng đầu?", ["Mô hình gộp nhiều cây", "Mạng nơ-ron tích chập", "Hồi quy tuyến tính đơn", "Phân cụm K-means"], "Kết quả so sánh của Grinsztajn và cộng sự (2022)."],
   ].map((r, i) => ({ id: "k-ontap-" + (i + 1), sec: r[0], q: r[1], o: r[2], a: r[2][0], why: r[3] }));
 
   /* Tên gọi các dạng câu tự sinh số liệu, để trang quản trị hiển thị */
@@ -151,7 +210,11 @@
     "t-logit": "Dự đoán nhãn bằng hồi quy logistic", "t-phieu": "KNN bỏ phiếu theo bảng khoảng cách", "t-knnhq": "KNN hồi quy", "t-manhattan": "Tính khoảng cách Manhattan", "t-phia": "Xác định phía của ranh giới SVM",
     "p-knn": "Trò chơi 3: đếm phiếu của K láng giềng",
     "m-fp": "Bài tập 1: tìm FP", "m-fn": "Bài tập 1: tìm FN", "m-tn": "Bài tập 1: tìm TN", "m-acc": "Bài tập 1: Accuracy", "m-pr": "Bài tập 1: Precision", "m-re": "Bài tập 1: Recall", "m-f1": "Bài tập 1: F1",
-    "e-mae": "Bài tập 2: MAE", "e-mse": "Bài tập 2: MSE", "e-rmse": "Bài tập 2: RMSE", "e-r2": "Bài tập 2: R²", "e-mape": "Bài tập 2: MAPE" };
+    "e-mae": "Bài tập 2: MAE", "e-mse": "Bài tập 2: MSE", "e-rmse": "Bài tập 2: RMSE", "e-r2": "Bài tập 2: R²", "e-mape": "Bài tập 2: MAPE",
+    "d-thap": "Trò chơi 6: chọn bậc quá thấp", "d-cao": "Trò chơi 6: chọn bậc quá cao",
+    "g-cha": "Bài tập 3: Gini của nút cha", "g-trai": "Bài tập 3: Gini nhánh trái", "g-phai": "Bài tập 3: Gini nhánh phải", "g-tb": "Bài tập 3: Gini trung bình", "g-giam": "Bài tập 3: mức giảm Gini",
+    "b-f0": "Bài tập 4: dự đoán ban đầu", "b-du": "Bài tập 4: phần dư", "b-la": "Bài tập 4: giá trị lá", "b-moi": "Bài tập 4: dự đoán sau một cây", "b-du2": "Bài tập 4: phần dư mới", "b-lam": "Bài tập 4: giá trị lá có λ",
+    "t-gini": "Tính Gini của một nút", "t-la": "Giá trị lá của XGBoost", "t-luoi": "Đếm số lần huấn luyện khi dò lưới", "t-dabien": "Dự đoán bằng hồi quy đa biến" };
 
-  (window.KPDL = window.KPDL || {})[4] = { title: "Chương 4", acts: ACTS, loai, chiso, ontap, sinh, PL, HQ, PR, RE, MA, RM };
+  (window.KPDL = window.KPDL || {})[4] = { title: "Chương 4", acts: ACTS, loai, chiso, batbenh, ontap, sinh, PL, HQ, PR, RE, MA, RM, CK, QK, VK };
 })();

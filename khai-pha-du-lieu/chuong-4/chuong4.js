@@ -347,6 +347,186 @@
     }
   });
 
+  /* ===== 4.3 Hồi quy đa biến trên bộ dữ liệu quảng cáo ===== */
+  (function () {
+    const Q = window.QC, NT = 160, VAR = { tv: ["TV", (i) => Q.tv[i]], radio: ["Radio", (i) => Q.radio[i]], bao: ["Báo", (i) => Q.bao[i]], tr: ["TV×Radio", (i) => Q.tv[i] * Q.radio[i]] };
+    const on = { tv: false, radio: false, bao: true, tr: false }, ax = axes({ x: [0, 30], y: [0, 30], xt: [0, 5, 10, 15, 20, 25, 30], yt: [0, 5, 10, 15, 20, 25, 30], xl: "Doanh số thật (nghìn sản phẩm)", yl: "Doanh số dự đoán" }); let te = [], hat = [];
+    const plot = new Plot($("#db-cv"), (p) => { ax.draw(p); p.line(ax.at(0, 0), ax.at(30, 30), "#8b99b3", 1.6); te.forEach((y, i) => { const v = clamp(hat[i], 0, 30); p.line(ax.at(y, v), ax.at(y, y), "#d3a27c", 1.2); p.dot(ax.at(y, v), COLORS[0]); }); });
+    function fit(ks) {
+      const row = (i) => ks.map((k) => VAR[k][1](i)), tr = Array.from({ length: NT }, (_, i) => i), ts = Array.from({ length: Q.y.length - NT }, (_, i) => NT + i), y = tr.map((i) => Q.y[i]), yt = ts.map((i) => Q.y[i]), my = y.reduce((a, b) => a + b, 0) / NT;
+      const m = ks.length ? S.lsq(tr.map(row), y) : { w: [], b: my, f: () => my };
+      return { m, tr: S.regMetrics(y, tr.map((i) => m.f(row(i))), ks.length || 1), te: S.regMetrics(yt, ts.map((i) => m.f(row(i)))), yt, hat: ts.map((i) => m.f(row(i))) };
+    }
+    const dg = (v) => vn(Math.abs(v), Math.abs(v) < 0.01 ? 4 : 3);
+    function paint() {
+      const ks = Object.keys(on).filter((k) => on[k]), r = fit(ks); te = r.yt; hat = r.hat;
+      $$("[data-v]", $("#db-lab")).forEach((b) => b.setAttribute("aria-pressed", on[b.dataset.v]));
+      $("#db-eq").textContent = `Doanh số = ${vn(r.m.b, 2)}${ks.map((k, j) => ` ${r.m.w[j] < 0 ? "−" : "+"} ${dg(r.m.w[j])}·${VAR[k][0]}`).join("")}`;
+      $("#db-r2").textContent = vn(r.tr.r2, 3); $("#db-adj").textContent = ks.length ? vn(r.tr.adj, 3) : "–"; $("#db-r2t").textContent = vn(r.te.r2, 3); $("#db-rm").textContent = vn(r.te.rmse, 2);
+      const key = ks.join(), w = Object.fromEntries(ks.map((k, j) => [k, r.m.w[j]]));
+      const T = { "": "Chưa có biến nào nên mô hình chỉ biết đoán bằng trung bình. Đây là mốc để so sánh.", bao: `Chi thêm 1 nghìn USD cho báo ứng với khoảng ${vn(w.bao * 1000)} sản phẩm bán thêm, nhưng R² rất thấp. Bật thêm Radio xem hệ số của Báo đổi thế nào.`, tv: "Một mình TV đã giải thích phần lớn biến thiên. Thử thêm Radio.", radio: "Radio có ích, nhưng một mình thì chưa đủ.", "radio,bao": `Có Radio rồi, hệ số của Báo chỉ còn ${dg(w.bao || 0)}. Phần lớn công trước đây của Báo thực ra là của Radio.`, "tv,radio": "Hai biến, R² kiểm tra khoảng 0,90. Các chấm bám sát đường chéo.", "tv,radio,bao": `Thêm Báo, hệ số chỉ ${dg(w.bao || 0)}, R² huấn luyện nhích lên nhưng kết quả kiểm tra không tốt hơn. Báo là biến thừa.`, "tv,radio,tr": "Tích TV × Radio cho biết hai kênh hỗ trợ nhau: nơi chi nhiều cho radio thì mỗi đồng cho TV hiệu quả hơn. R² kiểm tra tăng rõ." };
+      sayTo("#db-say")(T[key] || (on.tr && !(on.tv && on.radio) ? "Khi dùng tích của hai biến, nên giữ cả hai biến gốc trong mô hình để đọc được hệ số." : on.tr ? "Có tích rồi, thêm Báo vẫn không giúp gì." : "Thử bật cả TV và Radio."), key === "tv,radio" || key === "tv,radio,tr" ? "ok" : ""); plot.draw();
+    }
+    $("#db-lab").addEventListener("click", (e) => { const b = e.target.closest("[data-v]"); if (b) { on[b.dataset.v] = !on[b.dataset.v]; paint(); } }); paint();
+    window.KPDL_DB = fit; /* dùng khi kiểm thử */
+  })();
+
+  /* ===== 4.10 Quá khớp: đa thức ===== */
+  const powers = (u, d) => Array.from({ length: d }, (_, k) => u ** (k + 1));
+  const rmse = (f, D) => Math.sqrt(D.reduce((s, q) => s + (q.y - f(q.x)) ** 2, 0) / D.length);
+  const poly = (D, d, lam) => { const m = S.lsq(D.map((q) => powers(q.x, d)), D.map((q) => q.y), lam); return (u) => m.f(powers(u, d)); };
+  const curve = (p, ax, f, color, w, dash) => { const g = p.g; g.save(); g.beginPath(); g.rect(ax.X(0) * p.s, 2 * p.s, (ax.X(1) - ax.X(0)) * p.s, (ax.Y(-2) - 2) * p.s); g.clip(); g.beginPath(); for (let i = 0; i <= 240; i++) { const u = i / 240, a = ax.at(u, clamp(f(u), -9, 9)); i ? g.lineTo(a.x * p.s, a.y * p.s) : g.moveTo(a.x * p.s, a.y * p.s); } g.setLineDash(dash || []); g.strokeStyle = color; g.lineWidth = w; g.stroke(); g.restore(); };
+  const XY = () => axes({ x: [0, 1], y: [-2, 2], xt: [0, 0.2, 0.4, 0.6, 0.8, 1], yt: [-2, -1, 0, 1, 2], xl: "x", yl: "y" });
+  /* Hai đường sai số theo độ phức tạp; giá trị vượt quá cap thì vẽ ở mép trên */
+  function errPlot(cv, get) {
+    return new Plot(cv, (p) => {
+      const o = get(); if (!o) return; const L = 10, R = 95, T = 8, Bt = 38, n = o.tr.length, cap = o.cap, X = (i) => L + ((R - L) * i) / Math.max(1, n - 1), Y = (v) => Bt - ((Bt - T) * Math.min(v, cap)) / cap;
+      [0, 0.5, 1].forEach((k) => { p.line({ x: L, y: Y(k * cap) }, { x: R, y: Y(k * cap) }, "#d3dbe8"); p.text(vn(k * cap, 2), { x: L - 1, y: Y(k * cap) }, { align: "right" }); });
+      p.text("RMSE", { x: 1, y: 3 }, { align: "left" }); p.text(o.xl, { x: R, y: Bt + 6.6 }, { align: "right" }); o.xt.forEach(([i, t]) => p.text(t, { x: X(i), y: Bt + 3 }));
+      [[o.tr, COLORS[0]], [o.te, COLORS[1]]].forEach(([a, c]) => { for (let i = 1; i < n; i++) p.line({ x: X(i - 1), y: Y(a[i - 1]) }, { x: X(i), y: Y(a[i]) }, c, 2.4); });
+      p.line({ x: X(o.at), y: T - 2 }, { x: X(o.at), y: Bt }, INK, 1.2); p.dot({ x: X(o.at), y: Y(o.tr[o.at]) }, COLORS[0], { r: p.r * 1.1 }); p.dot({ x: X(o.at), y: Y(o.te[o.at]) }, COLORS[1], { r: p.r * 1.1 });
+      p.text("huấn luyện", { x: 60, y: 3 }, { color: COLORS[0], bold: true }); p.text("dữ liệu mới", { x: 85, y: 3 }, { color: COLORS[1], bold: true });
+    }, 0.47);
+  }
+  (function () {
+    const LAM = [0, 1e-4, 1e-2, 0.1, 1, 10], LT = ["không phạt", "0,0001", "0,01", "0,1", "1", "10"], ax = XY(), truth = (u) => Math.sin(2 * Math.PI * u); let seed = 3, pool, test, f, E;
+    const make = () => { const r = C.rng(seed), one = () => { const x = r(); return { x, y: truth(x) + 0.25 * C.gauss(r) }; }; pool = Array.from({ length: 150 }, one); test = Array.from({ length: 200 }, one); };
+    const plot = new Plot($("#kf-cv"), (p) => { ax.draw(p); test.slice(0, 90).forEach((q) => p.dot(ax.at(q.x, clamp(q.y, -2, 2)), "#c5d2e8", { r: p.r * 0.7 })); curve(p, ax, truth, NEUTRAL, 2, [6, 5]); curve(p, ax, f, COLORS[1], 3); pool.slice(0, +$("#kf-n").value).forEach((q) => p.dot(ax.at(q.x, clamp(q.y, -2, 2)), COLORS[0])); });
+    const er = errPlot($("#kf-er"), () => E);
+    function paint() {
+      const d = +$("#kf-d").value, n = +$("#kf-n").value, k = +$("#kf-l").value, D = pool.slice(0, n), all = Array.from({ length: 15 }, (_, i) => poly(D, i + 1, LAM[k])); f = all[d - 1];
+      const tr = all.map((g) => rmse(g, D)), te = all.map((g) => rmse(g, test)), best = te.indexOf(Math.min(...te)); E = { tr, te, at: d - 1, cap: 1, xl: "Bậc của đa thức", xt: [0, 2, 4, 6, 8, 10, 12, 14].map((i) => [i, i + 1]) };
+      $("#kf-do").textContent = d; $("#kf-no").textContent = n; $("#kf-lo").textContent = LT[k]; const big = (v) => (v > 99 ? "trên 99" : vn(v, 2)); $("#kf-tr").textContent = big(tr[d - 1]); $("#kf-te").textContent = big(te[d - 1]);
+      const a = tr[d - 1], b = te[d - 1], over = b > 1.5 * a && b > te[best] * 1.15, under = a > 0.33;
+      sayTo("#kf-say")(under ? `Chưa khớp. ${d === 1 ? "Đường thẳng" : "Mô hình"} không theo được chỗ cong nên sai cả trên dữ liệu đã học.${k >= 3 && d > 3 ? " Mức phạt đang quá lớn." : ""}` : over ? `Quá khớp. Đường cam uốn theo từng chấm xanh, sai số trên dữ liệu mới gấp ${b / a > 99 ? "hơn 99" : vn(b / a, 1)} lần trên tập huấn luyện. Thử thêm mẫu, giảm bậc hoặc tăng mức phạt.` : `Vừa khớp. Sai số trên dữ liệu mới gần mức nhiễu 0,25 nên khó giảm thêm.${n >= 100 && d >= 10 ? " Nhiều mẫu thì mô hình phức tạp cũng khó thuộc lòng." : ""}`, under || over ? "no" : "ok"); plot.draw(); er.draw();
+    }
+    ["d", "n", "l"].forEach((i) => ($("#kf-" + i).oninput = paint)); $("#kf-new").onclick = () => { seed = rand(1, 1e6); make(); paint(); }; make(); paint();
+    window.KPDL_KF = { get e() { return E; } }; /* dùng khi kiểm thử */
+  })();
+
+  /* ===== Trò chơi 6: chọn bậc đa thức khi chỉ thấy tập huấn luyện ===== */
+  (function () {
+    const el = $("#g-dophuctap"), ax = XY(), MAX = 12, ROUNDS = 4;
+    const F = [() => { const a = pickOne([-1, 1]) * (0.8 + 0.6 * Math.random()); return (u) => a * (2 * u - 1); }, () => { const a = pickOne([-1, 1]) * 1.1, c = 0.35 + 0.3 * Math.random(); return (u) => a * (5 * (u - c) ** 2 - 0.7); }, () => { const s = pickOne([-1, 1]), h = 0.2 * Math.random(); return (u) => s * Math.sin(2 * Math.PI * (u + h)); }, () => { const s = pickOne([-1, 1]), h = 0.2 * Math.random(); return (u) => s * Math.sin(3 * Math.PI * (u + h)); }, () => { const s = pickOne([-1, 1]), h = 0.2 * Math.random(); return (u) => s * Math.sin(4 * Math.PI * (u + h)); }], NN = [[12, 15, 18], [12, 15, 18], [14, 18, 24], [24, 30], [32, 40]];
+    function level(k) {
+      const truth = F[k](), n = pickOne(NN[k]), sg = pickOne([0.2, 0.25, 0.3]), one = (x) => ({ x, y: truth(x) + sg * C.gauss(Math.random) });
+      const D = Array.from({ length: n }, (_, i) => one(clamp((i + Math.random()) / n, 0, 1))), T = Array.from({ length: 400 }, () => one(0.02 + 0.96 * Math.random())), all = Array.from({ length: MAX }, (_, i) => poly(D, i + 1, 0)), tr = all.map((f) => rmse(f, D)), te = all.map((f) => rmse(f, T));
+      return { truth, D, T, all, tr, te, best: te.indexOf(Math.min(...te)) + 1, n, sg };
+    }
+    const grade = (m, d) => clamp(1 - (m.te[d - 1] / m.te[m.best - 1] - 1.04) / 0.3, 0, 1);
+    let ord, at, got, miss, m, done, d, plot, er;
+    function idle() {
+      el.innerHTML = `<p>Có ${ROUNDS} màn. Mỗi màn bạn chỉ thấy tập huấn luyện và chọn bậc của đa thức. Chốt xong, máy chấm bằng 400 điểm mới mà mô hình chưa gặp. Càng gần kết quả tốt nhất càng nhiều điểm. Đừng tin sai số huấn luyện: bậc càng cao nó càng nhỏ.</p><button class="btn main" type="button">Bắt đầu</button>`;
+      $(".btn", el).onclick = begin;
+    }
+    function begin() {
+      ord = shuffle([0, 1, pickOne([2, 3]), 4]); at = 0; got = []; miss = [];
+      el.innerHTML = `<p class="num" data-lv></p><div class="two"><div><canvas class="plot" aria-label="Tập huấn luyện và đường cong đang chọn"></canvas><canvas data-er style="margin-top:.8rem" aria-label="Sai số theo bậc, hiện sau khi chốt" hidden></canvas></div><div><label class="f" for="dp-d">Bậc của đa thức <output id="dp-do"></output></label><input type="range" id="dp-d" min="1" max="${MAX}" step="1" value="1"><div class="stats"><span>RMSE huấn luyện <b data-tr></b></span></div><div class="say" aria-live="polite"></div><div class="row"><button class="btn main" type="button">Chốt</button></div></div></div>`;
+      plot = new Plot($("canvas", el), (p) => { if (!m) return; ax.draw(p); if (done) { m.T.slice(0, 150).forEach((q) => p.dot(ax.at(q.x, clamp(q.y, -2, 2)), "#c5d2e8", { r: p.r * 0.7 })); curve(p, ax, m.truth, NEUTRAL, 2, [6, 5]); if (m.best !== d) curve(p, ax, m.all[m.best - 1], COLORS[2], 3); } curve(p, ax, m.all[d - 1], COLORS[1], 3); m.D.forEach((q) => p.dot(ax.at(q.x, clamp(q.y, -2, 2)), COLORS[0])); });
+      er = errPlot($("[data-er]", el), () => (m && done ? { tr: m.tr, te: m.te, at: d - 1, cap: Math.max(0.8, 1.6 * m.te[m.best - 1]), xl: "Bậc của đa thức", xt: m.tr.map((_, i) => [i, i + 1]) } : null));
+      $("#dp-d", el).oninput = (e) => { d = +e.target.value; paint(); }; $(".btn", el).onclick = go; next();
+    }
+    const say = (t, c) => { const s = $(".say", el); s.className = "say " + (c || ""); s.innerHTML = `<p>${t}</p>`; };
+    const paint = () => { $("#dp-do", el).textContent = d; $("[data-tr]", el).textContent = vn(m.tr[d - 1], 2); plot.draw(); };
+    function next() { m = level(ord[at]); d = 1; done = false; $("[data-lv]", el).textContent = `Màn ${at + 1}/${ROUNDS}, ${m.n} mẫu huấn luyện`; const r = $("#dp-d", el); r.value = 1; r.disabled = false; $("[data-er]", el).hidden = true; say("Kéo thanh trượt rồi chốt bậc bạn cho là hợp lý."); $(".btn", el).textContent = "Chốt"; paint(); }
+    function go() {
+      if (!done) {
+        done = true; const s = grade(m, d), y = m.te[d - 1]; got.push(s); if (s < 0.7) miss.push(d < m.best ? "d-thap" : "d-cao"); $("#dp-d", el).disabled = true; $("[data-er]", el).hidden = false;
+        say(`Bậc ${d} có RMSE ${y > 99 ? "trên 99" : vn(y, 2)} trên dữ liệu mới. Tốt nhất là bậc ${m.best} với ${vn(m.te[m.best - 1], 2)}, nhiễu trong dữ liệu là ${vn(m.sg, 2)}. ${s >= 0.7 ? "Lựa chọn của bạn tốt." : d < m.best ? "Bạn chọn quá thấp, mô hình chưa khớp." : "Bạn chọn quá cao, mô hình quá khớp."}${m.best !== d ? " Đường lục là bậc tốt nhất." : ""} Màn này được ${vn(s * 10, 1)}/10 điểm.`, s >= 0.7 ? "ok" : "no");
+        $(".btn", el).textContent = at < ROUNDS - 1 ? "Màn tiếp" : "Xem kết quả"; plot.draw(); er.draw(); return;
+      }
+      if (++at < ROUNDS) return next();
+      const s = (got.reduce((a, b) => a + b, 0) / ROUNDS) * 10, k = got.filter((v) => v >= 0.7).length;
+      el.innerHTML = `<p class="card-q">Bạn đạt ${vn(s, 1)}/10 điểm, ${k}/${ROUNDS} màn chọn được bậc hợp lý.</p><button class="btn main" type="button">Chơi lại với dữ liệu khác</button>`; $(".btn", el).onclick = begin;
+      Score.done("dophuctap", { score: s, ok: k, total: ROUNDS, miss });
+    }
+    game("dophuctap", idle);
+    window.KPDL_DP = { level, grade, get m() { return m; } }; /* dùng khi kiểm thử */
+  })();
+
+  /* ===== Trò chơi 7: bắt bệnh mô hình qua đường cong học ===== */
+  (function () {
+    let c = null;
+    const plot = new Plot($("#bb-cv"), (p) => {
+      const L = 12, R = 97, T = 8, Bt = 60, Y = (v) => Bt - (Bt - T) * v, X = (t) => L + (R - L) * t;
+      [0, 0.2, 0.4, 0.6, 0.8, 1].forEach((v) => { p.line({ x: L, y: Y(v) }, { x: R, y: Y(v) }, "#d3dbe8"); p.text(vn(v, 1), { x: L - 1.4, y: Y(v) }, { align: "right" }); });
+      p.line({ x: L, y: Bt }, { x: R, y: Bt }, "#8b99b3", 1.4); p.text("Số mẫu huấn luyện", { x: R, y: 66 }, { align: "right" }); p.text(c ? c.m : "Điểm", { x: 1, y: 3 }, { align: "left" });
+      if (!c) { p.text("Bấm Bắt đầu để xem đường cong học", { x: 54, y: 34 }); return; }
+      p.g.save(); p.g.setLineDash([6, 4]); p.line({ x: L, y: Y(c.goal) }, { x: R, y: Y(c.goal) }, INK, 1.6); p.g.restore(); p.text("mức cần đạt", { x: 14, y: Y(c.goal) - 2.6 }, { align: "left", color: INK });
+      const tr = (t) => c.tr + (Math.min(1, c.tr + 0.3) - c.tr) * Math.exp(-5 * t), va = (t) => Math.max(0.02, c.va - (c.va * 0.55) * Math.exp(-4.2 * t));
+      [[tr, COLORS[0]], [va, COLORS[1]]].forEach(([f, col], k) => { const P = Array.from({ length: 9 }, (_, i) => { const t = 0.06 + (0.94 * i) / 8; return { x: X(t), y: Y(clamp(f(t) - (f(1) - (k ? c.va : c.tr)), 0, 1)) }; }); P.forEach((q, i) => { if (i) p.line(P[i - 1], q, col, 2.6); }); P.forEach((q) => p.mark(q, k, { color: col })); });
+    });
+    deck($("#g-batbenh"), "batbenh", `Mỗi lượt có 8 mô hình, rút ngẫu nhiên từ ${B.batbenh.length} mô hình. Nhìn hai con số cuối cùng của đường cong học rồi kết luận.`,
+      () => shuffle([[B.CK, 3], [B.QK, 3], [B.VK, 2]].flatMap(([k, n]) => draw("batbenh", B.batbenh.filter((q) => q.a === k), n))), [B.CK, B.QK, B.VK], { show: (q) => { c = q; plot.draw(); }, idle: () => { c = null; plot.draw(); } });
+  })();
+
+  /* ===== Bài tập 3: Gini ===== */
+  const gini = (a) => { const n = a.reduce((x, y) => x + y, 0); return 1 - a.reduce((s, v) => s + (v / n) ** 2, 0); };
+  sheet($("#g-gini"), "gini", () => {
+    let L, R, P, g, w; do { L = [rand(8, 18), rand(1, 7)]; R = [rand(1, 7), rand(8, 18)]; P = [L[0] + R[0], L[1] + R[1]]; g = [P, L, R].map(gini); w = ((L[0] + L[1]) * g[1] + (R[0] + R[1]) * g[2]) / (P[0] + P[1]); } while (Math.abs(g[1] - g[2]) < 0.03);
+    const [t, n] = pickOne([["Số lần nghỉ học > 4", ["Đạt", "Trượt"]], ["Thu nhập > 15 triệu", ["Không vay", "Có vay"]], ["Tuổi > 45", ["Khỏe", "Mắc bệnh"]]]), nl = L[0] + L[1], nr = R[0] + R[1], N = nl + nr, f = (a) => `1 − (${a[0]}/${a[0] + a[1]})² − (${a[1]}/${a[0] + a[1]})²`;
+    return {
+      de: `<p>Một nút có ${N} mẫu. Thuật toán thử câu hỏi "${t}?".</p><div class="scroll"><table><tr><th></th><th>${n[0]}</th><th>${n[1]}</th><th>Tổng</th></tr><tr><td>Nút cha</td><td class="num">${P[0]}</td><td class="num">${P[1]}</td><td class="num">${N}</td></tr><tr><td>Nhánh trái (Không)</td><td class="num">${L[0]}</td><td class="num">${L[1]}</td><td class="num">${nl}</td></tr><tr><td>Nhánh phải (Có)</td><td class="num">${R[0]}</td><td class="num">${R[1]}</td><td class="num">${nr}</td></tr></table></div>`,
+      items: [{ id: "g-cha", n: "Gini của nút cha", v: g[0] }, { id: "g-trai", n: "Gini của nhánh trái", v: g[1] }, { id: "g-phai", n: "Gini của nhánh phải", v: g[2] }, { id: "g-tb", n: "Trung bình Gini hai nhánh, tính theo số mẫu", v: w }, { id: "g-giam", n: "Gini giảm được bao nhiêu nhờ câu hỏi này?", v: g[0] - w }],
+      why: `<p>Nút cha: ${f(P)} = ${vn(g[0], 3)}. Nhánh trái: ${f(L)} = ${vn(g[1], 3)}. Nhánh phải: ${f(R)} = ${vn(g[2], 3)}.</p><p>Trung bình: (${nl} × ${vn(g[1], 3)} + ${nr} × ${vn(g[2], 3)}) / ${N} = ${vn(w, 3)}. Mức giảm: ${vn(g[0], 3)} − ${vn(w, 3)} = ${vn(g[0] - w, 3)}. Cây chọn câu hỏi có mức giảm lớn nhất.</p>`,
+    };
+  });
+
+  /* ===== 4.11 Một cây và Random Forest ===== */
+  (function () {
+    const N = 150, r = C.rng(17); let D, T, one = true, key = "", tree, F;
+    const pt = (r) => { const c = r() < 0.5 ? 0 : 1, a = Math.PI * r(), x = c ? 1 - Math.cos(a) : Math.cos(a), y = c ? 0.5 - Math.sin(a) : Math.sin(a); return { x: clamp(50 + (x + 0.35 * C.gauss(r) - 0.5) * 24, 2, 98), y: clamp(36 - (y + 0.35 * C.gauss(r) - 0.25) * 21, 2, 70), c }; };
+    D = Array.from({ length: N }, () => pt(r)); T = Array.from({ length: 500 }, () => pt(r)); const v = (q) => [q.x, q.y];
+    const prob = (q) => (one ? S.leafOf(tree, v(q)).p[1] : S.forestProb(F, v(q), +$("#ct-t").value)[1]);
+    const plot = new Plot($("#ct-cv"), (p) => {
+      const n = 75, m = Math.round(n * 0.72), o = document.createElement("canvas"); o.width = n; o.height = m; const g = o.getContext("2d");
+      for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const a = prob({ x: ((i + 0.5) / n) * 100, y: ((j + 0.5) / m) * 72 }), k = a > 0.5 ? 1 : 0; g.globalAlpha = 0.06 + 0.26 * Math.abs(2 * a - 1); g.fillStyle = COLORS[k]; g.fillRect(i, j, 1, 1); }
+      p.g.save(); p.g.imageSmoothingEnabled = false; p.g.drawImage(o, 0, 0, p.w, p.h); p.g.restore(); D.forEach((q) => p.mark(q, q.c));
+    });
+    function paint() {
+      const d = +$("#ct-d").value, t = +$("#ct-t").value, X = D.map(v), y = D.map((q) => q.c);
+      if (one) tree = S.cart(X, y, { K: 2, depth: d }); else if (key !== "f" + d) { F = S.forest(X, y, { K: 2, depth: d, trees: 100, r: C.rng(5) }); key = "f" + d; }
+      const acc = (A) => A.filter((q) => (prob(q) > 0.5 ? 1 : 0) === q.c).length / A.length, a = acc(D), b = acc(T); $("#ct-do").textContent = d; $("#ct-to").textContent = one ? "–" : t; $("#ct-t").disabled = one; $("#ct-1").setAttribute("aria-pressed", one); $("#ct-n").setAttribute("aria-pressed", !one);
+      $("#ct-tr").textContent = vn(a * 100, 1) + "%"; $("#ct-te").textContent = vn(b * 100, 1) + "%";
+      sayTo("#ct-say")(one ? (d <= 1 ? "Một câu hỏi chỉ kẻ được một đường ngang hoặc dọc. Mô hình chưa khớp." : a - b > 0.09 ? `Cây có ${S.leaves(tree)} lá, nhiều ô nhỏ chỉ để ôm vài điểm nhiễu. Đúng ${vn(a * 100, 1)}% khi học nhưng chỉ ${vn(b * 100, 1)}% trên 500 điểm mới: quá khớp.` : `Cây có ${S.leaves(tree)} lá. Hai con số chưa cách xa nhau.`) : t < 5 ? `Mới có ${t} cây, ranh giới còn thô. Kéo số cây lên.` : `${t} cây cùng bỏ phiếu. Ranh giới mềm hơn, chỗ hai lớp lẫn vào nhau thì màu nhạt, tức là rừng không chắc.${a - b > 0.09 ? " Điểm huấn luyện vẫn rất cao, đó là chuyện bình thường của rừng, hãy nhìn điểm kiểm tra." : ""}`, one && a - b > 0.09 ? "no" : ""); plot.draw();
+    }
+    $("#ct-d").oninput = $("#ct-t").oninput = paint; $("#ct-1").onclick = () => { one = true; paint(); }; $("#ct-n").onclick = () => { one = false; paint(); };
+    $("#ct-new").onclick = () => { const ix = shuffle(D.map((_, i) => i)).slice(0, 15); ix.forEach((i) => (D[i] = pt(Math.random))); key = ""; paint(); }; paint();
+  })();
+
+  /* ===== 4.12 Boosting một biến ===== */
+  (function () {
+    const LR = [0.05, 0.1, 0.3, 0.6, 1], MAX = 200, ax = XY(), r = C.rng(21), truth = (u) => Math.sin(2 * Math.PI * u) * (u < 0.55 ? 1 : 0.55) + (u > 0.55 ? 0.35 : 0), mk = () => { const x = r(); return { x, y: truth(x) + 0.25 * C.gauss(r) }; }, D = Array.from({ length: 60 }, mk), T = Array.from({ length: 300 }, mk);
+    let M, key = "", E, run = 0;
+    const plot = new Plot($("#bo-cv"), (p) => { const t = +$("#bo-t").value, f = (u) => M.f([u], t); ax.draw(p); D.forEach((q) => p.line(ax.at(q.x, clamp(q.y, -2, 2)), ax.at(q.x, f(q.x)), "#c9d4e6", 1.2)); curve(p, ax, truth, NEUTRAL, 2, [6, 5]); curve(p, ax, f, COLORS[1], 3); D.forEach((q) => p.dot(ax.at(q.x, clamp(q.y, -2, 2)), COLORS[0])); });
+    const er = errPlot($("#bo-er"), () => E && { ...E, at: +$("#bo-t").value });
+    function paint() {
+      const t = +$("#bo-t").value, lr = LR[+$("#bo-l").value], d = +$("#bo-d").value, k = lr + "-" + d;
+      if (k !== key) {
+        key = k; M = S.boost(D.map((q) => [q.x]), D.map((q) => q.y), { trees: MAX, lr, depth: d }); const go = (A) => { const s = A.map(() => M.b), o = [], e = () => Math.sqrt(A.reduce((a, q, i) => a + (q.y - s[i]) ** 2, 0) / A.length); o.push(e()); M.T.forEach((c) => { A.forEach((q, i) => (s[i] += lr * S.leafOf(c, [q.x]).v)); o.push(e()); }); return o; };
+        E = { tr: go(D), te: go(T), cap: 0.8, xl: "Số cây", xt: [0, 50, 100, 150, 200].map((i) => [i, i]) }; E.best = E.te.indexOf(Math.min(...E.te));
+      }
+      $("#bo-to").textContent = t; $("#bo-lo").textContent = vn(lr, 2); $("#bo-do").textContent = d; $("#bo-tr").textContent = vn(E.tr[t], 2); $("#bo-te").textContent = vn(E.te[t], 2); $("#bo-be").textContent = `${E.best} cây`;
+      const over = t > E.best && E.te[t] > E.te[E.best] * 1.06;
+      sayTo("#bo-say")(t === 0 ? "Chưa có cây nào, mô hình đoán bằng trung bình của y. Vạch xám là phần dư mà cây đầu tiên phải học." : over ? `Quá khớp. Tốt nhất là dừng ở ${E.best} cây (RMSE ${vn(E.te[E.best], 2)}), nay đã lên ${vn(E.te[t], 2)}. Đây là lý do cần dừng sớm.` : t < E.best * 0.6 ? `Cây thứ ${t} vừa học phần dư còn lại. Phần dư ngắn dần, còn học thêm được.` : `Gần điểm tốt nhất. Phần dư còn lại chủ yếu là nhiễu, độ lệch chuẩn 0,25.`, over ? "no" : t && t >= E.best * 0.6 ? "ok" : ""); plot.draw(); er.draw();
+    }
+    const stop = () => { clearInterval(run); run = 0; $("#bo-run").textContent = "Chạy đến 200 cây"; };
+    ["t", "l", "d"].forEach((i) => ($("#bo-" + i).oninput = () => { stop(); paint(); })); $("#bo-add").onclick = () => { stop(); const e = $("#bo-t"); e.value = Math.min(MAX, +e.value + 1); paint(); };
+    $("#bo-run").onclick = () => { if (run) return stop(); const e = $("#bo-t"); if (+e.value >= MAX) e.value = 0; $("#bo-run").textContent = "Dừng"; run = setInterval(() => { e.value = +e.value + 1; paint(); if (+e.value >= MAX) stop(); }, 40); }; paint();
+    window.KPDL_BO = () => E; /* dùng khi kiểm thử */
+  })();
+
+  /* ===== Bài tập 4: boosting trên giấy ===== */
+  sheet($("#g-boost"), "boost", () => {
+    let y; do { const lo = rand(4, 12), hi = lo + rand(6, 14); y = [lo + rand(0, 4), lo + rand(0, 4), hi + rand(0, 4), hi + rand(0, 4)]; } while (y[0] === y[1] || y[2] === y[3]);
+    const F0 = (y[0] + y[1] + y[2] + y[3]) / 4, e = y.map((v) => v - F0), la = (e[0] + e[1]) / 2, eta = pickOne([0.1, 0.2, 0.3, 0.5]), nw = F0 + eta * la, lam = (e[0] + e[1]) / 3, s = (v) => (v < 0 ? "−" : "+");
+    return {
+      de: `<p>Bốn căn phòng trọ có diện tích x và giá thuê y như bảng. Cây đầu tiên chia ở x = 25: hai phòng nhỏ vào lá trái, hai phòng lớn vào lá phải. Tốc độ học η = ${vn(eta, 1)}.</p><div class="scroll"><table><tr><th>Phòng</th><th>A</th><th>B</th><th>C</th><th>D</th></tr><tr><td>x (m²)</td><td class="num">15</td><td class="num">20</td><td class="num">30</td><td class="num">35</td></tr><tr><td>y (trăm nghìn đồng)</td>${y.map((v) => `<td class="num">${v}</td>`).join("")}</tr></table></div>`,
+      items: [{ id: "b-f0", n: "Dự đoán ban đầu F₀", v: F0 }, { id: "b-du", n: "Phần dư của phòng A", v: e[0] }, { id: "b-la", n: "Giá trị lá trái, bằng trung bình phần dư", v: la }, { id: "b-moi", n: "Dự đoán mới cho phòng A sau cây đầu tiên", v: nw }, { id: "b-du2", n: "Phần dư mới của phòng A", v: y[0] - nw }, { id: "b-lam", n: "Giá trị lá trái theo XGBoost với λ = 1", v: lam }],
+      why: `<p>F₀ = (${y.join(" + ")}) / 4 = ${vn(F0, 2)}. Phần dư của A là ${y[0]} − ${vn(F0, 2)} = ${vn(e[0], 2)}, của B là ${vn(e[1], 2)}. Lá trái: (${vn(e[0], 2)} ${s(e[1])} ${vn(Math.abs(e[1]), 2)}) / 2 = ${vn(la, 2)}.</p><p>Dự đoán mới: ${vn(F0, 2)} ${s(la)} ${vn(eta, 1)} × ${vn(Math.abs(la), 2)} = ${vn(nw, 2)}, phần dư còn ${vn(y[0] - nw, 2)}. Với λ = 1, XGBoost chia tổng phần dư cho 2 + 1: ${vn(e[0] + e[1], 2)} / 3 = ${vn(lam, 2)}, gần 0 hơn nên thận trọng hơn.</p>`,
+    };
+  });
+
   /* ===== Ôn tập ===== */
   const GEN = (function () {
     const q = (id, text, a, wrong, why) => { const o = [a, ...new Set(wrong.filter((w) => w !== a))].slice(0, 4); return o.length < 4 ? null : { id, q: text, a, o, why }; };
@@ -371,10 +551,14 @@
       () => { const d = shuffle([1, 2, 3, 4, 5]), y = d.map(() => rand(10, 60)), o = d.map((v, i) => [v, y[i]]).sort((a, b) => a[0] - b[0]), s = o[0][1] + o[1][1] + o[2][1], all = y.reduce((a, b) => a + b, 0); if (s % 3) return null; return q("t-knnhq", `KNN hồi quy với K = 3. Năm mẫu có (khoảng cách; y): ${d.map((v, i) => `(${v}; ${y[i]})`).join(", ")}. Dự đoán bằng bao nhiêu?`, vn(s / 3, 1), shuffle([vn(all / 5, 1), vn(s, 1), vn(o[0][1], 1), vn((o[2][1] + o[3][1] + o[4][1]) / 3, 1)]), `Ba mẫu gần nhất có y = ${o[0][1]}, ${o[1][1]}, ${o[2][1]}, trung bình ${s / 3}.`); },
       () => { const [u, v, h] = pickOne([[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 6, 10], [4, 3, 5]]), x = rand(0, 5), y = rand(0, 5); return q("t-manhattan", `Khoảng cách Manhattan giữa (${x}; ${y}) và (${x + u}; ${y + v}) là bao nhiêu?`, String(u + v), shuffle([String(h), String(u * v), String(Math.abs(u - v)), String(u + v + 2)]), `|${u}| + |${v}| = ${u + v}. Còn ${h} là khoảng cách Euclid.`); },
       () => { const a = rand(1, 4), b = rand(1, 4), c = rand(6, 20), x = rand(0, 6), y = rand(0, 6), f = a * x + b * y - c; if (!f) return null; return { id: "t-phia", q: `SVM có f(x₁, x₂) = ${a === 1 ? "" : a}x₁ + ${b === 1 ? "" : b}x₂ − ${c}, lớp dương khi f > 0. Điểm (${x}; ${y}) thuộc phía nào?`, a: f > 0 ? "Lớp dương" : "Lớp âm", o: ["Lớp dương", "Lớp âm", "Nằm trên ranh giới"], why: `f = ${a * x} + ${b * y} − ${c} = ${vn(f)}.` }; },
+      () => { const a = rand(1, 15), b = rand(1, 15), n = a + b, g = 1 - (a / n) ** 2 - (b / n) ** 2; if (a === b) return null; return q("t-gini", `Một nút của cây có ${a} mẫu lớp 0 và ${b} mẫu lớp 1. Gini bằng bao nhiêu?`, vn(g, 2), shuffle([vn(1 - g, 2), vn(g / 2, 2), vn(Math.min(a, b) / n, 2), vn(Math.max(a, b) / n, 2), vn(Math.min(1, g + 0.2), 2)]), `1 − (${a}/${n})² − (${b}/${n})² = ${vn(g, 2)}.`); },
+      () => { const n = rand(2, 7), L = pickOne([1, 2, 3]), w = pickOne([-4, -3, -2, 2, 3, 4, 5]), t = w * (n + L); return q("t-la", `Một lá của XGBoost (sai số bình phương) có ${n} mẫu, tổng phần dư bằng ${vn(t)}, λ = ${L}. Giá trị lá là bao nhiêu?`, vn(w, 1), shuffle([vn(t / n, 1), vn(t, 1), vn(t / L, 1), vn(-w, 1), vn(w + 1, 1)]), `Tổng phần dư chia cho (số mẫu + λ): ${vn(t)}/(${n} + ${L}) = ${vn(w)}.`); },
+      () => { const a = rand(3, 7), b = rand(2, 6), k = pickOne([5, 10]); return q("t-luoi", `GridSearchCV dò ${a} giá trị max_depth và ${b} giá trị min_samples_leaf với cv = ${k}. Phải huấn luyện bao nhiêu mô hình, chưa kể lần cuối trên cả tập?`, vn(a * b * k), shuffle([vn(a * b), vn((a + b) * k), vn(a * b * (k - 1)), vn(a + b + k), vn(a * b + k)]), `${a} × ${b} = ${a * b} bộ tham số, mỗi bộ ${k} lần, được ${a * b * k}.`); },
+      () => { const b0 = rand(5, 30), w1 = rand(2, 9), w2 = -rand(1, 6), x1 = rand(2, 9), x2 = rand(1, 8), v = b0 + w1 * x1 + w2 * x2; return q("t-dabien", `Mô hình ŷ = ${b0} + ${w1}x₁ − ${-w2}x₂. Với x₁ = ${x1}, x₂ = ${x2}, dự đoán bằng bao nhiêu?`, vn(v), shuffle([vn(b0 + w1 * x1 - w2 * x2), vn(v - b0), vn(b0 + w1 * x1), vn(b0 + w1 * x2 + w2 * x1), vn(v + 2)]), `${b0} + ${w1} × ${x1} − ${-w2} × ${x2} = ${vn(v)}.`); },
     ];
   })();
   const gen = (g) => { for (;;) { const r = g(); if (r) return r; } };
   deck($("#g-ontap"), "ontap", `Mỗi lượt có 15 câu: 12 câu rút từ ${B.ontap.length} câu trong ngân hàng và 3 câu tính toán có số liệu sinh ngẫu nhiên. Lượt sau ưu tiên câu bạn chưa gặp.`,
-    () => shuffle([..."AHNSPR".split("").flatMap((s) => draw("ontap", B.ontap.filter((q) => q.sec === s), 2)), ...shuffle(GEN).slice(0, 3).map(gen)]));
+    () => shuffle([...Object.entries({ A: 1, H: 2, N: 1, S: 1, P: 2, R: 1, M: 2, T: 2 }).flatMap(([s, n]) => draw("ontap", B.ontap.filter((q) => q.sec === s), n)), ...shuffle(GEN).slice(0, 3).map(gen)]));
   window.KPDL_GEN = GEN.map((g) => () => gen(g)); /* dùng khi kiểm thử */
 })();

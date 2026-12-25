@@ -100,5 +100,66 @@
     return { pts: out, auc: sum(out.slice(1), (p, i) => ((p.x - out[i].x) * (p.y + out[i].y)) / 2) };
   }
 
-  window.Sup = { ols, regMetrics, sigmoid, logistic, logLoss, D, neighbors, vote, knn, svm, side, halfMargin, maxMargin, confusion, clsMetrics, roc };
+  /* Hồi quy nhiều biến, có thể kèm mức phạt Ridge lam (trên các cột đã chuẩn hóa z-score, như StandardScaler + Ridge).
+     X là mảng các dòng. Giải bằng phép chiếu Householder nên vẫn ổn khi các cột gần trùng nhau. Trả về hệ số theo đơn vị gốc. */
+  function lsq(X, y, lam) {
+    const n = X.length, p = X[0].length, my = mean(y), mu = [], sd = [];
+    for (let j = 0; j < p; j++) { const c = X.map((r) => r[j]); mu[j] = mean(c); sd[j] = Math.sqrt(sum(c, (v) => (v - mu[j]) ** 2) / n) || 1; }
+    const A = X.map((r) => r.map((v, j) => (v - mu[j]) / sd[j])), b = y.map((v) => v - my);
+    if (lam) for (let j = 0; j < p; j++) { A.push(A[0].map((_, k) => (k === j ? Math.sqrt(lam) : 0))); b.push(0); }
+    const m = A.length, z = Array(p).fill(0), R = [];
+    for (let j = 0; j < Math.min(p, m); j++) {
+      let nr = 0; for (let i = j; i < m; i++) nr += A[i][j] ** 2; nr = Math.sqrt(nr); if (nr < 1e-12) { R[j] = 0; continue; }
+      const al = A[j][j] > 0 ? -nr : nr, v = []; for (let i = j; i < m; i++) v.push(A[i][j]); v[0] -= al; const vv = sum(v, (t) => t * t);
+      for (let k = j; k < p; k++) { let d = 0; for (let i = j; i < m; i++) d += v[i - j] * A[i][k]; d = (2 * d) / vv; for (let i = j; i < m; i++) A[i][k] -= d * v[i - j]; }
+      let d = 0; for (let i = j; i < m; i++) d += v[i - j] * b[i]; d = (2 * d) / vv; for (let i = j; i < m; i++) b[i] -= d * v[i - j];
+      R[j] = A[j][j];
+    }
+    for (let j = Math.min(p, m) - 1; j >= 0; j--) { if (Math.abs(R[j]) < 1e-11) continue; let t = b[j]; for (let k = j + 1; k < p; k++) t -= A[j][k] * z[k]; z[j] = t / A[j][j]; }
+    const w = z.map((v, j) => v / sd[j]);
+    return { w, z, b: my - sum(w, (v, j) => v * mu[j]), f: (r) => my + sum(z, (v, j) => (v * (r[j] - mu[j])) / sd[j]) };
+  }
+
+  /* Cây CART. X là mảng các dòng; phân loại (o.K lớp) chia theo Gini, hồi quy chia theo tổng bình phương sai số.
+     o: {K, depth, leaf: số mẫu ít nhất ở lá, mtry: số biến xét ở mỗi nút, r: hàm ngẫu nhiên, lam: λ ở giá trị lá khi hồi quy} */
+  function cart(X, y, o, idx, dep) {
+    idx = idx || y.map((_, i) => i); dep = dep || 0; const n = idx.length, K = o.K || 0, leaf = o.leaf || 1, node = { n, dep };
+    let cnt, S1 = 0, imp;
+    if (K) { cnt = Array(K).fill(0); idx.forEach((i) => cnt[y[i]]++); node.p = cnt.map((c) => c / n); node.v = cnt.indexOf(Math.max(...cnt)); imp = n - sum(cnt, (c) => c * c) / n; }
+    else { S1 = sum(idx, (i) => y[i]); node.v = S1 / (n + (o.lam || 0)); imp = sum(idx, (i) => (y[i] - S1 / n) ** 2); }
+    if (dep >= (o.depth == null ? 99 : o.depth) || n < 2 * leaf || imp < 1e-9) return node;
+    let fs = X[0].map((_, j) => j); if (o.mtry && o.mtry < fs.length) { for (let i = fs.length - 1; i > 0; i--) { const j = Math.floor(o.r() * (i + 1)); [fs[i], fs[j]] = [fs[j], fs[i]]; } fs = fs.slice(0, o.mtry); }
+    let best = null;
+    fs.forEach((f) => {
+      const s = idx.slice().sort((a, b) => X[a][f] - X[b][f]), L = K ? Array(K).fill(0) : null; let sl = 0;
+      for (let k = 1; k < n; k++) {
+        if (K) L[y[s[k - 1]]]++; else sl += y[s[k - 1]];
+        if (k < leaf || n - k < leaf || X[s[k]][f] - X[s[k - 1]][f] < 1e-12) continue;
+        let g; if (K) { let a = 0, b = 0; for (let c = 0; c < K; c++) { a += L[c] ** 2; b += (cnt[c] - L[c]) ** 2; } g = a / k + b / (n - k); } else g = (sl * sl) / k + ((S1 - sl) ** 2) / (n - k);
+        if (!best || g > best.g + 1e-10) best = { g, f, t: (X[s[k]][f] + X[s[k - 1]][f]) / 2 };
+      }
+    });
+    if (!best) return node;
+    node.f = best.f; node.t = best.t; const go = (i) => X[i][best.f] <= best.t;
+    node.l = cart(X, y, o, idx.filter(go), dep + 1); node.r = cart(X, y, o, idx.filter((i) => !go(i)), dep + 1);
+    return node;
+  }
+  const leafOf = (t, x) => { while (t.l) t = x[t.f] <= t.t ? t.l : t.r; return t; };
+  const leaves = (t) => (t.l ? leaves(t.l) + leaves(t.r) : 1), depthOf = (t) => (t.l ? 1 + Math.max(depthOf(t.l), depthOf(t.r)) : 0);
+  /* Rừng ngẫu nhiên: mỗi cây học trên một mẫu bootstrap, xác suất của rừng là trung bình các cây */
+  function forest(X, y, o) {
+    const n = y.length, out = [];
+    for (let t = 0; t < o.trees; t++) { const ix = Array.from({ length: n }, () => Math.floor(o.r() * n)), inb = new Set(ix), T = cart(X, y, { ...o, mtry: o.mtry || Math.max(1, Math.floor(Math.sqrt(X[0].length))) }, ix); T.oob = y.map((_, i) => i).filter((i) => !inb.has(i)); out.push(T); }
+    return out;
+  }
+  const forestProb = (F, x, m) => { const p = Array(F[0].p.length).fill(0), k = m || F.length; for (let t = 0; t < k; t++) leafOf(F[t], x).p.forEach((v, c) => (p[c] += v / k)); return p; };
+  const argmax = (a) => a.indexOf(Math.max(...a));
+  /* Boosting cho hồi quy với sai số bình phương: mỗi cây học phần dư của tổng các cây trước */
+  function boost(X, y, o) {
+    const b = mean(y), T = []; let F = y.map(() => b);
+    for (let t = 0; t < o.trees; t++) { const res = y.map((v, i) => v - F[i]), c = cart(X, res, { depth: o.depth, leaf: o.leaf, lam: o.lam }); T.push(c); F = F.map((v, i) => v + o.lr * leafOf(c, X[i]).v); }
+    return { b, T, f: (x, m) => { let s = b; for (let t = 0, k = m == null ? T.length : m; t < k; t++) s += o.lr * leafOf(T[t], x).v; return s; } };
+  }
+
+  window.Sup = { lsq, cart, leafOf, leaves, depthOf, forest, forestProb, argmax, boost, ols, regMetrics, sigmoid, logistic, logLoss, D, neighbors, vote, knn, svm, side, halfMargin, maxMargin, confusion, clsMetrics, roc };
 })();

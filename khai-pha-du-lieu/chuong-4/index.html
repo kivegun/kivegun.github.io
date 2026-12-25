@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chương 4: Học có giám sát, từ hồi quy tuyến tính đến đánh giá mô hình</title>
-<meta name="description" content="Hồi quy tuyến tính, hồi quy logistic, KNN, SVM, LazyPredict và cách đánh giá mô hình phân loại, hồi quy qua mô phỏng và trò chơi. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<title>Chương 4: Học có giám sát, từ hồi quy tuyến tính đến XGBoost</title>
+<meta name="description" content="Hồi quy tuyến tính, hồi quy đa biến, hồi quy logistic, KNN, SVM, cây quyết định, Random Forest, XGBoost, cách đánh giá mô hình và chống quá khớp qua mô phỏng và trò chơi. Học phần Khai phá dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/style.css">
@@ -13,7 +13,7 @@
 <div class="bar"><div class="wrap">
   <a class="home" href="../">Khai phá dữ liệu</a>
   <nav aria-label="Các mục trong chương">
-    <a href="#gioi-thieu" title="Học có giám sát">4.1</a><a href="#hai-bai-toan" title="Phân loại và hồi quy">4.2</a><a href="#tuyen-tinh" title="Hồi quy tuyến tính">4.3</a><a href="#logistic" title="Hồi quy logistic">4.4</a><a href="#knn">4.5 KNN</a><a href="#svm">4.6 SVM</a><a href="#lazypredict" title="LazyPredict">4.7</a><a href="#danh-gia-phan-loai" title="Đánh giá mô hình phân loại">4.8 Đánh giá</a><a href="#danh-gia-hoi-quy" title="Đánh giá mô hình hồi quy">4.9</a><a href="#on-tap">Ôn tập</a>
+    <a href="#gioi-thieu" title="Học có giám sát">4.1</a><a href="#hai-bai-toan" title="Phân loại và hồi quy">4.2</a><a href="#tuyen-tinh" title="Hồi quy tuyến tính">4.3</a><a href="#logistic" title="Hồi quy logistic">4.4</a><a href="#knn">4.5 KNN</a><a href="#svm">4.6 SVM</a><a href="#lazypredict" title="LazyPredict">4.7</a><a href="#danh-gia-phan-loai" title="Đánh giá mô hình phân loại">4.8 Đánh giá</a><a href="#danh-gia-hoi-quy" title="Đánh giá mô hình hồi quy">4.9</a><a href="#qua-khop" title="Quá khớp, chưa khớp và chọn mô hình">4.10 Quá khớp</a><a href="#cay" title="Cây quyết định và Random Forest">4.11 Random Forest</a><a href="#xgboost" title="XGBoost">4.12 XGBoost</a><a href="#on-tap">Ôn tập</a>
   </nav>
   <button type="button" id="who">Nhập tên</button>
   <button type="button" id="qr">Mã QR</button>
@@ -24,7 +24,7 @@
 <header class="hero"><div class="wrap">
   <div>
     <h1>Học có giám sát: dự đoán và chấm điểm dự đoán</h1>
-    <p>Hình bên là một mô hình phân loại đang tự xoay ranh giới để tách hai lớp điểm, sai ở đâu thì sửa ở đó. Chương này có hai nửa. Nửa đầu là bốn thuật toán: hồi quy tuyến tính, hồi quy logistic, KNN và SVM. Nửa sau trả lời câu hỏi mà người mới hay bỏ qua: mô hình vừa huấn luyện có tốt không, và tốt theo nghĩa nào. Hết chương, bạn đọc được ma trận nhầm lẫn, chọn được chỉ số hợp với bài toán và viết được đoạn code Python để tính chúng.</p>
+    <p>Hình bên là một mô hình phân loại đang tự xoay ranh giới để tách hai lớp điểm, sai ở đâu thì sửa ở đó. Chương này có ba phần. Phần đầu là các thuật toán nền tảng: hồi quy tuyến tính, hồi quy logistic, KNN và SVM. Phần hai trả lời câu hỏi mà người mới hay bỏ qua: mô hình vừa huấn luyện có tốt không, tốt theo nghĩa nào, đang quá khớp hay chưa khớp. Phần cuối là hai mô hình mạnh nhất cho dữ liệu dạng bảng: Random Forest và XGBoost.</p>
     <p class="who">Chương 4, học phần Khai phá dữ liệu. TS. Hoàng Hữu Trung</p>
   </div>
   <canvas id="hero" aria-label="Minh họa một mô hình phân loại đang học ranh giới giữa hai lớp điểm"></canvas>
@@ -49,6 +49,7 @@
     <dt>Quá khớp (overfitting)</dt><dd>Mô hình thuộc lòng tập huấn luyện, kể cả nhiễu. Điểm huấn luyện cao, điểm kiểm tra thấp.</dd>
     <dt>Chưa khớp (underfitting)</dt><dd>Mô hình quá đơn giản so với dữ liệu. Điểm thấp ở cả hai tập.</dd>
   </dl>
+  <p>Cách nhận ra và cách chữa hai bệnh này có ở <a href="#qua-khop">mục 4.10</a>, kèm trò chơi.</p>
   <p>Ứng dụng có ở nhiều nơi: chẩn đoán bệnh từ hồ sơ khám, lọc thư rác, nhận dạng giọng nói, dự báo doanh thu, chấm điểm tín dụng.</p>
 </section>
 
@@ -72,7 +73,7 @@
   <header><div class="sec">4.3</div><h2>Hồi quy tuyến tính</h2></header>
   <p>Hồi quy tuyến tính giả định y thay đổi theo x gần như một đường thẳng. Với một biến đầu vào, mô hình là</p>
   <p class="math">ŷ = w·x + b</p>
-  <p>w là hệ số góc: x tăng một đơn vị thì dự đoán đổi w đơn vị. b là hệ số chặn. Với nhiều biến, mỗi biến có một hệ số riêng: ŷ = w₁x₁ + w₂x₂ + … + b.</p>
+  <p>w là hệ số góc: x tăng một đơn vị thì dự đoán đổi w đơn vị. b là hệ số chặn. Trường hợp nhiều biến có ở <a href="#da-bien">phần hồi quy đa biến</a> bên dưới.</p>
   <p>Có vô số đường thẳng đi qua gần các điểm. Phương pháp bình phương tối thiểu chọn đường có tổng bình phương phần dư nhỏ nhất, trong đó phần dư là đoạn lệch thẳng đứng y − ŷ.</p>
   <p class="math">SSE = Σ (y<sub>i</sub> − ŷ<sub>i</sub>)²</p>
   <div class="lab" id="lr-lab"><header><h3>Phòng thí nghiệm hồi quy tuyến tính</h3></header><div class="in two"><div><canvas class="plot tap" id="lr-cv" aria-label="Đồ thị cân nặng theo chiều cao"></canvas><div class="key"><span>Chấm đen: dữ liệu, kéo được</span><span>Đoạn cam: phần dư</span><span>Chấm cam: dự đoán</span></div></div><div><div class="say" id="lr-say" aria-live="polite"></div><div class="stats"><span>w <b id="lr-w"></b></span><span>b <b id="lr-b"></b></span><span>SSE <b id="lr-sse"></b></span></div><label class="f" for="lr-x">Dự đoán cho người cao <output id="lr-xo"></output></label><input type="range" id="lr-x" min="140" max="190" step="1" value="160"><p>Kéo một điểm lên thật cao, hoặc chạm vào chỗ trống ở góc trên bên phải để thêm một điểm ngoại lai. Đường thẳng xoay theo ngay.</p><div class="row"><button class="btn" id="lr-res" type="button" aria-pressed="true">Hiện phần dư</button><button class="btn" id="lr-reset" type="button">Dữ liệu ban đầu</button></div></div></div></div>
@@ -109,6 +110,41 @@ plt.xlabel("Chiều cao (cm)")
 plt.ylabel("Cân nặng (kg)")
 plt.show()</pre></div>
   <p>Kết quả: w = 0,559, b = −33,74. Hai dự đoán là 52,94 kg và 55,74 kg, lệch chưa tới 1 kg so với cân nặng thật. Ví dụ lấy từ sách Machine Learning cơ bản của Vũ Hữu Tiệp.</p>
+  <h3 id="da-bien">Hồi quy đa biến</h3>
+  <p>Ít khi y chỉ phụ thuộc vào một biến. Hồi quy đa biến, còn gọi là hồi quy bội (multiple linear regression), dùng nhiều biến đầu vào cùng lúc:</p>
+  <p class="math">ŷ = b + w₁x₁ + w₂x₂ + … + w<sub>p</sub>x<sub>p</sub></p>
+  <p>Hệ số w₁ cho biết dự đoán đổi bao nhiêu khi x₁ tăng một đơn vị <em>và các biến khác giữ nguyên</em>. Vế sau hay bị bỏ quên, mà nó làm thay đổi cả kết luận. Nghiệm vẫn là bình phương tối thiểu, viết gọn bằng ma trận: <span class="num">w = (XᵀX)⁻¹Xᵀy</span>, với X có thêm một cột toàn số 1 cho hệ số chặn.</p>
+  <p>Mô phỏng dùng bộ dữ liệu quảng cáo trong sách của James và cộng sự (2013): 200 thị trường, chi phí quảng cáo TV, radio, báo tính bằng nghìn USD, doanh số tính bằng nghìn sản phẩm. Hãy bật riêng biến Báo, đọc hệ số, rồi bật thêm Radio.</p>
+  <div class="lab" id="db-lab"><header><h3>Phòng thí nghiệm hồi quy đa biến</h3></header><div class="in two"><div><canvas class="plot" id="db-cv" aria-label="Doanh số thật và doanh số dự đoán trên 40 thị trường kiểm tra"></canvas><div class="key"><span>Mỗi chấm là một thị trường trong tập kiểm tra</span><span>Đường chéo: dự đoán đúng hoàn toàn</span></div></div><div><div class="row"><button class="btn" type="button" data-v="tv" aria-pressed="false">TV</button><button class="btn" type="button" data-v="radio" aria-pressed="false">Radio</button><button class="btn" type="button" data-v="bao" aria-pressed="true">Báo</button><button class="btn" type="button" data-v="tr" aria-pressed="false">TV × Radio</button></div><p class="num" id="db-eq"></p><div class="stats"><span>R² huấn luyện <b id="db-r2"></b></span><span>Adjusted R² <b id="db-adj"></b></span><span>R² kiểm tra <b id="db-r2t"></b></span><span>RMSE kiểm tra <b id="db-rm"></b></span></div><div class="say" id="db-say" aria-live="polite"></div></div></div></div>
+  <p>Một mình Báo, mỗi nghìn USD đi kèm khoảng 60 sản phẩm bán thêm. Thêm Radio và TV vào, con số đó rơi xuống gần 0. Lý do là nơi chi nhiều cho báo thường cũng chi nhiều cho radio (tương quan 0,35), nên khi đứng một mình Báo được hưởng công của Radio. Hồi quy đơn trả lời "nơi chi nhiều cho báo có bán chạy hơn không", hồi quy đa biến trả lời "nếu giữ nguyên TV và radio thì chi thêm cho báo có ích không". Cả hai vẫn chỉ là tương quan, muốn kết luận nhân quả phải làm thí nghiệm.</p>
+  <p>Những việc cần nhớ khi có nhiều biến:</p>
+  <ul>
+    <li>Thêm biến nào vào thì R² trên tập huấn luyện cũng không giảm, kể cả biến vô ích. Hãy nhìn Adjusted R² và kết quả trên tập kiểm tra.</li>
+    <li>Kiểm tra đa cộng tuyến bằng VIF, tính từ R² khi lấy một biến làm đích và các biến còn lại làm đầu vào: <span class="num">VIF = 1 / (1 − R²)</span>. VIF trên 5 đến 10 là dấu hiệu hệ số không còn đáng tin để diễn giải.</li>
+    <li>Biến định danh phải one-hot và bỏ bớt một cột (<code>drop="first"</code>). Mỗi hệ số khi đó là chênh lệch so với nhóm bị bỏ.</li>
+    <li>Muốn so biến nào ảnh hưởng mạnh hơn, đừng so hệ số khác đơn vị. Chuẩn hóa z-score rồi so, còn khi viết báo cáo thì đổi về đơn vị thật như ở <a href="../chuong-3/#pipeline">chương 3</a>.</li>
+  </ul>
+  <div class="code"><pre>import pandas as pd
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import root_mean_squared_error
+from sklearn.model_selection import train_test_split
+
+url = "https://raw.githubusercontent.com/selva86/datasets/master/Advertising.csv"
+df = pd.read_csv(url, index_col=0)        # TV, radio, newspaper: nghìn USD; sales: nghìn sản phẩm
+X, y = df[["TV", "radio", "newspaper"]], df["sales"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+for cot in [["newspaper"], ["TV"], ["TV", "radio"], ["TV", "radio", "newspaper"]]:
+    m = LinearRegression().fit(X_train[cot], y_train)
+    rmse = root_mean_squared_error(y_test, m.predict(X_test[cot]))
+    print(cot, "hệ số", m.coef_.round(3), "chặn", round(m.intercept_, 2),
+          "R2", round(m.score(X_test[cot], y_test), 3), "RMSE", round(rmse, 2))
+
+print(X.corr().round(2))                  # xem trước các biến có trùng thông tin không
+for c in X:                               # VIF: trên 5 đến 10 là đáng lo
+    khac = X.drop(columns=c)
+    print(c, "VIF", round(1 / (1 - LinearRegression().fit(khac, X[c]).score(khac, X[c])), 2))</pre></div>
+  <p>Trên 40 thị trường kiểm tra, TV cho R² 0,677. Thêm Radio lên 0,901, thêm cả Báo thì còn 0,899. Mô hình hai biến vừa gọn vừa tốt hơn: tăng 1.000 USD cho TV, giữ nguyên radio, doanh số dự đoán tăng khoảng 45 sản phẩm, còn 1.000 USD cho radio ứng với khoảng 190 sản phẩm. VIF của cả ba biến đều dưới 1,2 nên hệ số ở đây ổn định.</p>
   <p>Bài tập về nhà: tìm một bộ dữ liệu dạng .csv hoặc .xlsx có quan hệ gần tuyến tính, dùng đoạn code trên để phân tích.</p>
 </section>
 
@@ -235,7 +271,7 @@ X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_
 clf = LazyClassifier(verbose=0, ignore_warnings=True)
 models, predictions = clf.fit(X_train, X_test, y_train, y_test)
 print(models)</pre></div>
-  <p>Chạy với lazypredict 0.4.0, đoạn này so sánh 23 mô hình trên bộ dữ liệu ung thư vú. Vài dòng trong bảng kết quả:</p>
+  <p>Chạy với lazypredict 0.4.0, đoạn này so sánh 23 mô hình trên bộ dữ liệu ung thư vú, máy nào đã cài xgboost thì có thêm XGBClassifier. Vài dòng trong bảng kết quả:</p>
   <div class="scroll"><table>
     <tr><th>Mô hình</th><th>Accuracy</th><th>Số mẫu đúng trên 114</th></tr>
     <tr><td>BernoulliNB</td><td class="num">0,982</td><td class="num">112</td></tr>
@@ -376,6 +412,261 @@ print(f"MAPE: {np.mean(np.abs((y_test - y_pred) / y_test)) * 100:.1f}%")</pre></
   <p>Kết quả: MAE 1,183, MSE 2,615, RMSE 1,617, R² 0,969, Adjusted R² 0,967, MAPE 12,3%. Dữ liệu được sinh với nhiễu có độ lệch chuẩn 2, nên RMSE của một mô hình tốt cũng ở quanh mức đó. Không mô hình nào giảm được phần nhiễu này.</p>
 </section>
 
+<!-- 4.10 -->
+<section class="part" id="qua-khop">
+  <header><div class="sec">4.10</div><h2>Quá khớp, chưa khớp và chọn mô hình</h2></header>
+  <h3 style="margin-top:0">Hai kiểu học dở</h3>
+  <p>Hãy hình dung ba sinh viên ôn thi bằng cùng một bộ 20 câu. Người thứ nhất chỉ nhớ một quy tắc rồi áp cho mọi câu: làm đề ôn cũng sai, đi thi cũng sai. Đó là chưa khớp (underfitting). Người thứ hai học thuộc từng đáp án, kể cả câu in nhầm: đề ôn được 10 điểm, đề thi đổi số là hỏng. Đó là quá khớp (overfitting). Người thứ ba hiểu cách giải, đề ôn sai một hai câu nhưng đề thi vẫn làm được.</p>
+  <p>Mô hình cũng vậy, và chỉ nhìn được bệnh khi đặt hai con số cạnh nhau: kết quả trên tập huấn luyện và kết quả trên dữ liệu chưa gặp.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>Tập huấn luyện</th><th>Dữ liệu mới</th><th>Chuyện gì xảy ra</th></tr>
+    <tr><td>Chưa khớp</td><td>Kém</td><td>Kém, gần bằng nhau</td><td>Mô hình quá đơn giản, bỏ lỡ quy luật</td></tr>
+    <tr><td>Vừa khớp</td><td>Tốt</td><td>Tốt, kém hơn một chút</td><td>Học được quy luật, bỏ qua nhiễu</td></tr>
+    <tr><td>Quá khớp</td><td>Rất tốt</td><td>Kém hơn hẳn</td><td>Học cả nhiễu của tập huấn luyện</td></tr>
+  </table></div>
+  <p>Sai số trên dữ liệu mới gồm ba phần. Độ chệch (bias) là phần sai do mô hình quá cứng. Phương sai (variance) là phần sai do mô hình thay đổi quá nhiều khi đổi tập huấn luyện. Phần còn lại là nhiễu, không mô hình nào bỏ được. Tăng độ phức tạp thì độ chệch giảm và phương sai tăng, nên sai số trên dữ liệu mới thường giảm trước rồi tăng lại.</p>
+  <div class="lab" id="kf-lab"><header><h3>Phòng thí nghiệm quá khớp</h3></header><div class="in two"><div><canvas class="plot" id="kf-cv" aria-label="Đa thức khớp vào dữ liệu"></canvas><div class="key"><span>Chấm đậm: tập huấn luyện</span><span>Chấm nhạt: tập kiểm tra</span><span>Đường đứt: quy luật thật</span><span>Đường cam: mô hình</span></div><canvas id="kf-er" style="margin-top:.8rem" aria-label="Sai số theo bậc đa thức trên hai tập"></canvas></div><div><label class="f" for="kf-d">Bậc của đa thức <output id="kf-do"></output></label><input type="range" id="kf-d" min="1" max="15" step="1" value="1"><label class="f" for="kf-n">Số mẫu huấn luyện <output id="kf-no"></output></label><input type="range" id="kf-n" min="10" max="150" step="10" value="20"><label class="f" for="kf-l">Mức phạt Ridge <output id="kf-lo"></output></label><input type="range" id="kf-l" min="0" max="5" step="1" value="0"><div class="stats"><span>RMSE huấn luyện <b id="kf-tr"></b></span><span>RMSE kiểm tra <b id="kf-te"></b></span></div><div class="say" id="kf-say" aria-live="polite"></div><div class="row"><button class="btn main" type="button" id="kf-new">Lấy mẫu khác</button></div></div></div></div>
+  <p>Ba thí nghiệm nên thử. Kéo bậc từ 1 lên 15: sai số huấn luyện giảm mãi, sai số kiểm tra quay đầu tăng. Giữ bậc 15 rồi tăng số mẫu lên 150: hết quá khớp mà không cần đổi mô hình. Quay lại 20 mẫu, bậc 15, tăng mức phạt Ridge: đường cong dịu xuống, phạt quá tay thì lại thành chưa khớp.</p>
+  <div class="lab" data-act="dophuctap"><header><h3>Trò chơi 6. Chọn độ phức tạp</h3><span class="pts"></span></header><div class="in" id="g-dophuctap"></div></div>
+  <div class="lab" data-act="batbenh"><header><h3>Trò chơi 7. Bắt bệnh mô hình</h3><span class="pts"></span></header><div class="in two"><div><canvas class="plot" id="bb-cv" aria-label="Đường cong học của mô hình đang xét"></canvas><div class="key"><span>Xanh: tập huấn luyện</span><span>Cam: kiểm định chéo</span></div></div><div id="g-batbenh"></div></div></div>
+  <h3>Cách chữa</h3>
+  <div class="scroll"><table>
+    <tr><th>Bệnh</th><th>Việc nên thử</th><th>Ví dụ</th></tr>
+    <tr><td>Chưa khớp</td><td>Thêm biến có ích, dùng mô hình linh hoạt hơn, giảm điều chuẩn, huấn luyện lâu hơn</td><td>Thêm x², đổi từ đường thẳng sang XGBoost, tăng <code>max_depth</code>, tăng C của SVM</td></tr>
+    <tr><td>Quá khớp</td><td>Thêm dữ liệu, giảm độ phức tạp, tăng điều chuẩn, dừng sớm, gộp nhiều mô hình</td><td>Tăng K của KNN, giảm <code>max_depth</code>, dùng Ridge, dùng Random Forest thay cho một cây</td></tr>
+  </table></div>
+  <p>Điều chuẩn (regularization) là cộng thêm mức phạt cho hệ số lớn vào hàm cần tối thiểu. Ridge phạt tổng bình phương hệ số nên kéo mọi hệ số nhỏ lại (Hoerl và Kennard, 1970). Lasso phạt tổng trị tuyệt đối nên đưa hẳn một số hệ số về 0, tức là tự chọn biến (Tibshirani, 1996).</p>
+  <p class="math">Ridge: SSE + λ Σ w<sub>j</sub>² &nbsp;&nbsp;&nbsp; Lasso: SSE + λ Σ |w<sub>j</sub>|</p>
+  <div class="code"><pre>import numpy as np
+from sklearn.linear_model import LinearRegression, Ridge
+from sklearn.metrics import root_mean_squared_error
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler
+
+rng = np.random.default_rng(1)
+def lay_mau(n):                           # quy luật thật là hình sin, nhiễu có độ lệch chuẩn 0,25
+    x = rng.uniform(0, 1, n)
+    return x.reshape(-1, 1), np.sin(2 * np.pi * x) + rng.normal(0, 0.25, n)
+
+X_train, y_train = lay_mau(20)
+X_test, y_test = lay_mau(200)
+
+def thu(ten, bac, hoi_quy):
+    m = make_pipeline(PolynomialFeatures(bac, include_bias=False), StandardScaler(), hoi_quy)
+    m.fit(X_train, y_train)
+    print(ten, "| huấn luyện", round(root_mean_squared_error(y_train, m.predict(X_train)), 2),
+          "| kiểm tra", round(root_mean_squared_error(y_test, m.predict(X_test)), 2))
+
+thu("Bậc 1       ", 1, LinearRegression())
+thu("Bậc 4       ", 4, LinearRegression())
+thu("Bậc 15      ", 15, LinearRegression())
+thu("Bậc 15, Ridge", 15, Ridge(alpha=0.01))</pre></div>
+  <p>Bậc 1 sai cả hai phía: 0,38 và 0,54. Bậc 15 có sai số huấn luyện nhỏ nhất, 0,20, nhưng ra tập kiểm tra vọt lên 2,66. Bậc 4 và bậc 15 có Ridge cùng dừng ở 0,31, gần mức nhiễu 0,25 mà ta tự cài vào dữ liệu.</p>
+  <h3>Kiểm định chéo và chọn tham số</h3>
+  <p>Chọn bậc đa thức, K hay <code>max_depth</code> bằng tập kiểm tra là một kiểu rò rỉ dữ liệu, như đã nói ở <a href="../chuong-3/#chia-tap">chương 3</a>. Kiểm định chéo k phần (k-fold cross-validation) giải quyết việc này ngay trong tập huấn luyện: chia thành k phần, lần lượt để một phần ra chấm, học trên k − 1 phần còn lại, rồi lấy trung bình k điểm số. Hay dùng k = 5 hoặc 10.</p>
+  <div class="scroll"><table class="cm">
+    <tr><th></th><th>Phần 1</th><th>Phần 2</th><th>Phần 3</th><th>Phần 4</th><th>Phần 5</th></tr>
+    <tr><th>Lần 1</th><td class="f">chấm</td><td class="t">học</td><td class="t">học</td><td class="t">học</td><td class="t">học</td></tr>
+    <tr><th>Lần 2</th><td class="t">học</td><td class="f">chấm</td><td class="t">học</td><td class="t">học</td><td class="t">học</td></tr>
+    <tr><th>Lần 3</th><td class="t">học</td><td class="t">học</td><td class="f">chấm</td><td class="t">học</td><td class="t">học</td></tr>
+    <tr><th>Lần 4</th><td class="t">học</td><td class="t">học</td><td class="t">học</td><td class="f">chấm</td><td class="t">học</td></tr>
+    <tr><th>Lần 5</th><td class="t">học</td><td class="t">học</td><td class="t">học</td><td class="t">học</td><td class="f">chấm</td></tr>
+  </table></div>
+  <p>Đoạn code sau tìm độ sâu hợp lý cho một cây quyết định trên bộ Pima, rồi dò hai tham số cùng lúc bằng <code>GridSearchCV</code>.</p>
+  <div class="code"><pre>import pandas as pd
+from sklearn.model_selection import GridSearchCV, train_test_split, validation_curve
+from sklearn.tree import DecisionTreeClassifier
+
+url = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+names = ["Pregnancies", "Glucose", "BloodPressure", "SkinThickness", "Insulin",
+         "BMI", "DiabetesPedigreeFunction", "Age", "Outcome"]
+df = pd.read_csv(url, names=names)
+X, y = df.drop("Outcome", axis=1), df["Outcome"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+sau = [1, 2, 3, 4, 5, 6, 8, 10, 15]
+hl, kd = validation_curve(DecisionTreeClassifier(random_state=42), X_train, y_train,
+                          param_name="max_depth", param_range=sau, cv=5)
+for d, a, b in zip(sau, hl.mean(axis=1), kd.mean(axis=1)):
+    print(f"max_depth={d:2}  huấn luyện {a:.3f}  kiểm định chéo {b:.3f}")
+
+luoi = {"max_depth": sau, "min_samples_leaf": [1, 5, 10, 20, 40]}
+tim = GridSearchCV(DecisionTreeClassifier(random_state=42), luoi, cv=5).fit(X_train, y_train)
+print(tim.best_params_, "kiểm định chéo", round(tim.best_score_, 3))
+print("Tập kiểm tra, chỉ đo một lần:", round(tim.score(X_test, y_test), 3))</pre></div>
+  <p>Cây sâu 15 tầng đúng 99,9% trên tập huấn luyện nhưng kiểm định chéo chỉ 0,721, kém cả cây sâu 2 tầng (0,756). Khoảng cách giữa hai cột số lớn dần theo độ sâu chính là quá khớp. Lưới tham số chọn <code>max_depth=4</code>, <code>min_samples_leaf=10</code> với 0,769, còn trên 154 mẫu kiểm tra được 0,701. Điểm kiểm tra thấp hơn vì hai lẽ: 0,769 là điểm cao nhất trong 45 bộ tham số nên hơi lạc quan, và với 154 mẫu thì riêng may rủi đã làm Accuracy xê dịch vài phần trăm. Gặp trường hợp này, báo cáo cả hai con số, không quay lại dò tham số cho đến khi điểm kiểm tra đẹp lên.</p>
+  <h3>Lớp mất cân bằng và mô hình mốc</h3>
+  <p>Trước khi khen một mô hình, hãy so với cách đoán ngây thơ nhất: luôn trả lời lớp đông. Ở bộ Pima cách đó đã đúng 64,3%. Khi lớp dương ít, mô hình có xu hướng bỏ sót nó. Có ba cách hay dùng: tăng trọng số cho lớp ít (<code>class_weight="balanced"</code>), hạ ngưỡng phân loại như ở mục 4.8, hoặc sinh thêm mẫu nhân tạo bằng SMOTE (Chawla và cộng sự, 2002). SMOTE chỉ được dùng trên tập huấn luyện, sau khi đã chia.</p>
+  <div class="code"><pre>import pandas as pd
+from sklearn.dummy import DummyClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, precision_score, recall_score
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+
+url = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+df = pd.read_csv(url, header=None)
+X, y = df.iloc[:, :8], df[8]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print("Luôn đoán lớp đông:", round(DummyClassifier().fit(X_train, y_train).score(X_test, y_test), 3))
+for w in [None, "balanced"]:
+    m = make_pipeline(StandardScaler(), LogisticRegression(class_weight=w)).fit(X_train, y_train)
+    p = m.predict(X_test)
+    print("class_weight =", w, confusion_matrix(y_test, p).ravel(),
+          f"Accuracy {accuracy_score(y_test, p):.3f}  Precision {precision_score(y_test, p):.3f}",
+          f"Recall {recall_score(y_test, p):.3f}")</pre></div>
+  <p>Đặt trọng số cân bằng thì Recall tăng từ 0,673 lên 0,709, đổi lại Precision giảm từ 0,649 xuống 0,557 và Accuracy giảm từ 0,753 xuống 0,695. Không có gì miễn phí: chọn bên nào tùy cái giá của việc bỏ sót so với báo nhầm.</p>
+</section>
+
+<!-- 4.11 -->
+<section class="part" id="cay">
+  <header><div class="sec">4.11</div><h2>Cây quyết định và Random Forest</h2></header>
+  <h3 style="margin-top:0">Cây quyết định</h3>
+  <p>Cây quyết định hỏi từng câu có hoặc không, mỗi câu so một biến với một ngưỡng: Glucose có lớn hơn 127,5 không, BMI có lớn hơn 29,95 không. Đi hết các câu hỏi thì tới một lá, lá trả lời bằng lớp đông nhất ở đó (phân loại) hoặc trung bình của y (hồi quy).</p>
+  <p>Ở mỗi nút, thuật toán thử mọi biến, mọi ngưỡng và chọn cách chia làm hai nhánh thuần nhất. Độ thuần đo bằng chỉ số Gini, trong đó p<sub>k</sub> là tỉ lệ lớp k trong nút:</p>
+  <p class="math">Gini = 1 − Σ p<sub>k</sub>²</p>
+  <p>Nút chỉ có một lớp thì Gini bằng 0. Nút có hai lớp ngang nhau thì Gini bằng 0,5, mức cao nhất của bài toán hai lớp. Chất lượng của một cách chia là trung bình Gini của hai nhánh, tính theo số mẫu, càng nhỏ càng tốt. Entropy, <span class="num">−Σ p<sub>k</sub> log₂ p<sub>k</sub></span>, là lựa chọn khác và thường cho cây gần giống.</p>
+  <div class="lab" data-act="gini"><header><h3>Bài tập 3. Chọn nhánh bằng Gini</h3><span class="pts"></span></header><div class="in" id="g-gini"></div></div>
+  <p>Cây dễ đọc, không cần chuẩn hóa, dùng được cho quan hệ cong. Nhược điểm là rất dễ quá khớp: để mọc tự do, cây chia đến khi mỗi lá chỉ còn một lớp. Thêm bớt vài mẫu cũng có thể ra một cây khác hẳn, tức là phương sai lớn.</p>
+  <h3>Random Forest</h3>
+  <p>Random Forest (Breiman, 2001) biến nhược điểm đó thành ưu điểm: trồng nhiều cây khác nhau rồi lấy ý kiến chung. Các cây khác nhau nhờ hai lần ngẫu nhiên.</p>
+  <ol>
+    <li>Mỗi cây học trên một mẫu bootstrap: rút n dòng có hoàn lại từ n dòng ban đầu. Trung bình khoảng 63% số dòng có mặt, phần còn lại gọi là out-of-bag (OOB).</li>
+    <li>Ở mỗi nút, cây chỉ được chọn trong một nhóm biến rút ngẫu nhiên. Mặc định với phân loại là √p biến. Nhờ vậy các cây không cùng bám vào một biến mạnh.</li>
+    <li>Dự đoán bằng cách bỏ phiếu hoặc lấy trung bình xác suất. Từng cây sai theo kiểu riêng nên phần sai bù trừ nhau.</li>
+  </ol>
+  <div class="lab" id="ct-lab"><header><h3>Phòng thí nghiệm: một cây và cả rừng</h3></header><div class="in two"><div><canvas class="plot" id="ct-cv" aria-label="Vùng dự đoán của cây hoặc rừng"></canvas><div class="key"><span>Màu nền: lớp dự đoán, càng đậm càng chắc</span></div></div><div><div class="row"><button class="btn" type="button" id="ct-1" aria-pressed="true">Một cây</button><button class="btn" type="button" id="ct-n" aria-pressed="false">Random Forest</button></div><label class="f" for="ct-d">Độ sâu tối đa <output id="ct-do"></output></label><input type="range" id="ct-d" min="1" max="12" step="1" value="1"><label class="f" for="ct-t">Số cây <output id="ct-to"></output></label><input type="range" id="ct-t" min="1" max="100" step="1" value="50"><div class="stats"><span>Đúng trên tập huấn luyện <b id="ct-tr"></b></span><span>Đúng trên tập kiểm tra <b id="ct-te"></b></span></div><div class="say" id="ct-say" aria-live="polite"></div><div class="row"><button class="btn main" type="button" id="ct-new">Đổi 15 mẫu huấn luyện</button></div></div></div></div>
+  <p>Đặt độ sâu 12 rồi bấm nút đổi 15 mẫu vài lần. Ranh giới của một cây nhảy lung tung, ranh giới của rừng gần như đứng yên. Đó là phương sai giảm nhờ lấy trung bình.</p>
+  <p>Ba tham số đáng chú ý: <code>n_estimators</code> là số cây, càng nhiều càng ổn định và không gây quá khớp, chỉ tốn thời gian. <code>max_features</code> là số biến xét ở mỗi nút. <code>min_samples_leaf</code> là số mẫu ít nhất ở lá, tăng lên khi dữ liệu nhiều nhiễu.</p>
+  <div class="code"><pre>import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+url = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+names = ["Pregnancies", "Glucose", "BloodPressure", "SkinThickness", "Insulin",
+         "BMI", "DiabetesPedigreeFunction", "Age", "Outcome"]
+df = pd.read_csv(url, names=names)
+X, y = df.drop("Outcome", axis=1), df["Outcome"]
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+cay = DecisionTreeClassifier(max_depth=2, random_state=42).fit(X_train, y_train)
+print(export_text(cay, feature_names=list(X.columns)))      # đọc được như một bộ luật
+
+day_du = DecisionTreeClassifier(random_state=42).fit(X_train, y_train)
+rung = RandomForestClassifier(n_estimators=500, oob_score=True, random_state=42).fit(X_train, y_train)
+for ten, m in [("Cây sâu 2 tầng", cay), ("Cây không giới hạn", day_du), ("Random Forest", rung)]:
+    print(ten, "| huấn luyện", round(m.score(X_train, y_train), 3),
+          "| kiểm tra", round(m.score(X_test, y_test), 3))
+print("OOB:", round(rung.oob_score_, 3))
+
+anh_huong = permutation_importance(rung, X_test, y_test, n_repeats=30, random_state=42)
+print(pd.Series(anh_huong.importances_mean, X.columns).sort_values(ascending=False).round(3))</pre></div>
+  <p>Cây hai tầng đọc lên thành luật: Glucose trên 127,5 và BMI trên 29,95 thì đoán mắc bệnh. Cây không giới hạn và Random Forest đều đúng 100% trên tập huấn luyện, nên con số đó không nói lên điều gì. Trên 154 mẫu kiểm tra, cây hai tầng được 0,773, rừng được 0,734, chênh nhau 6 bệnh nhân. Điểm OOB của rừng là 0,767, tính từ những dòng mà từng cây không thấy, tương đương một lần kiểm định chéo miễn phí. Muốn so các mô hình cho chắc phải lặp lại nhiều lần chia, làm ở mục 4.12.</p>
+  <p>Hoán vị ngẫu nhiên cột Glucose làm Accuracy giảm 0,093, cột BMI giảm 0,025, các cột khác quanh 0. Nên dùng <code>permutation_importance</code> trên tập kiểm tra thay cho <code>feature_importances_</code>, vì thuộc tính sau thiên vị những biến có nhiều giá trị khác nhau. Độ quan trọng cũng không phải quan hệ nhân quả.</p>
+</section>
+
+<!-- 4.12 -->
+<section class="part" id="xgboost">
+  <header><div class="sec">4.12</div><h2>XGBoost</h2></header>
+  <h3 style="margin-top:0">Boosting: cây sau sửa lỗi cây trước</h3>
+  <p>Random Forest trồng các cây độc lập rồi lấy trung bình. Boosting trồng lần lượt, mỗi cây nhỏ học đúng phần mà các cây trước còn sai (Friedman, 2001). Với bài toán hồi quy:</p>
+  <ol>
+    <li>Bắt đầu bằng dự đoán F₀ là trung bình của y.</li>
+    <li>Tính phần dư r = y − F cho từng mẫu.</li>
+    <li>Trồng một cây nông để đoán r.</li>
+    <li>Cộng thêm một phần nhỏ của cây đó: F ← F + η × cây. Hệ số η là tốc độ học (learning rate).</li>
+    <li>Quay lại bước 2 cho đến khi đủ số cây hoặc sai số trên tập validation ngừng giảm.</li>
+  </ol>
+  <div class="lab" id="bo-lab"><header><h3>Phòng thí nghiệm boosting</h3></header><div class="in two"><div><canvas class="plot" id="bo-cv" aria-label="Dự đoán của mô hình boosting và phần dư"></canvas><div class="key"><span>Chấm: dữ liệu huấn luyện</span><span>Đường cam: tổng các cây</span><span>Đường đứt: quy luật thật</span></div><canvas id="bo-er" style="margin-top:.8rem" aria-label="Sai số theo số cây"></canvas></div><div><label class="f" for="bo-t">Số cây <output id="bo-to"></output></label><input type="range" id="bo-t" min="0" max="200" step="1" value="0"><label class="f" for="bo-l">Tốc độ học η <output id="bo-lo"></output></label><input type="range" id="bo-l" min="0" max="4" step="1" value="1"><label class="f" for="bo-d">Độ sâu mỗi cây <output id="bo-do"></output></label><input type="range" id="bo-d" min="1" max="5" step="1" value="2"><div class="stats"><span>RMSE huấn luyện <b id="bo-tr"></b></span><span>RMSE kiểm tra <b id="bo-te"></b></span><span>Tốt nhất ở <b id="bo-be"></b></span></div><div class="say" id="bo-say" aria-live="polite"></div><div class="row"><button class="btn main" type="button" id="bo-add">Thêm một cây</button><button class="btn" type="button" id="bo-run">Chạy đến 200 cây</button></div></div></div></div>
+  <p>Khác với Random Forest, boosting thêm cây mãi thì quá khớp, vì cây sau bắt đầu học cả nhiễu. Tốc độ học nhỏ cần nhiều cây hơn nhưng thường cho kết quả tốt hơn.</p>
+  <div class="lab" data-act="boost"><header><h3>Bài tập 4. Boosting trên giấy</h3><span class="pts"></span></header><div class="in" id="g-boost"></div></div>
+  <h3>XGBoost thêm gì so với boosting thường?</h3>
+  <p>XGBoost (eXtreme Gradient Boosting) của Chen và Guestrin (2016) giữ nguyên ý tưởng trên và cải tiến ở những điểm sau:</p>
+  <ul>
+    <li>Hàm mục tiêu có mức phạt cho độ phức tạp của cây: γ cho mỗi lá và λ cho độ lớn của giá trị lá. Với sai số bình phương, giá trị lá là tổng phần dư chia cho (số mẫu + λ), nên lá ít mẫu bị kéo về 0.</li>
+    <li>Dùng cả đạo hàm bậc một và bậc hai của hàm mất mát, nhờ đó áp dụng được cho nhiều bài toán: phân loại, xếp hạng, đếm.</li>
+    <li>Tự học hướng đi cho ô thiếu ở mỗi nút, nên không bắt buộc phải điền giá trị thiếu trước.</li>
+    <li>Rút ngẫu nhiên một phần dòng và cột cho mỗi cây để giảm quá khớp, đồng thời tính song song nên rất nhanh.</li>
+  </ul>
+  <p>Trong bài so sánh trên các bộ dữ liệu dạng bảng cỡ khoảng 10.000 mẫu, Grinsztajn và cộng sự (2022) thấy các mô hình dựa trên cây như XGBoost và Random Forest vẫn dẫn đầu, vượt các mạng học sâu được thử. Với ảnh, âm thanh, văn bản thì ngược lại, nên dùng học sâu.</p>
+  <div class="scroll"><table>
+    <tr><th>Tham số</th><th>Ý nghĩa</th><th>Khoảng hay thử</th><th>Khi quá khớp</th></tr>
+    <tr><td><code>learning_rate</code></td><td>Phần đóng góp của mỗi cây</td><td>0,01 đến 0,3</td><td>Giảm, tăng số cây</td></tr>
+    <tr><td><code>n_estimators</code></td><td>Số cây</td><td>Đặt lớn, để dừng sớm quyết định</td><td>Giảm</td></tr>
+    <tr><td><code>max_depth</code></td><td>Độ sâu mỗi cây</td><td>3 đến 8</td><td>Giảm</td></tr>
+    <tr><td><code>min_child_weight</code></td><td>Lượng dữ liệu ít nhất ở lá</td><td>1 đến 10</td><td>Tăng</td></tr>
+    <tr><td><code>subsample</code>, <code>colsample_bytree</code></td><td>Tỉ lệ dòng, cột dùng cho mỗi cây</td><td>0,6 đến 1</td><td>Giảm</td></tr>
+    <tr><td><code>reg_lambda</code></td><td>Mức phạt λ ở giá trị lá</td><td>1 đến 10</td><td>Tăng</td></tr>
+  </table></div>
+  <h3>Random Forest hay XGBoost?</h3>
+  <div class="scroll"><table>
+    <tr><th></th><th>Random Forest</th><th>XGBoost</th></tr>
+    <tr><td>Cách ghép cây</td><td>Song song, lấy trung bình</td><td>Nối tiếp, cây sau sửa cây trước</td></tr>
+    <tr><td>Mỗi cây</td><td>Sâu</td><td>Nông</td></tr>
+    <tr><td>Giảm chủ yếu</td><td>Phương sai</td><td>Độ chệch</td></tr>
+    <tr><td>Thêm nhiều cây</td><td>Không quá khớp thêm</td><td>Có thể quá khớp, cần dừng sớm</td></tr>
+    <tr><td>Chỉnh tham số</td><td>Mặc định đã khá</td><td>Cần dò cẩn thận</td></tr>
+  </table></div>
+  <p>Ví dụ dưới đây dự đoán giá kim cương, cùng dữ liệu và cùng cách chia với <a href="../chuong-3/#pipeline">ví dụ ở chương 3</a>. Tập validation tách ra từ tập huấn luyện để quyết định dừng ở cây thứ mấy, tập kiểm tra chỉ dùng một lần ở cuối.</p>
+  <div class="code"><pre># pip install xgboost
+import pandas as pd
+from sklearn.metrics import mean_absolute_error, r2_score
+from sklearn.model_selection import train_test_split
+from xgboost import XGBRegressor
+
+url = "https://raw.githubusercontent.com/mwaskom/seaborn-data/master/diamonds.csv"
+df = pd.read_csv(url)
+chu = ["cut", "color", "clarity"]
+df[chu] = df[chu].astype("category")      # XGBoost tự xử lý biến định danh, không cần one-hot
+X, y = df[["carat", "depth", "table"] + chu], df["price"]
+
+X_tam, X_test, y_tam, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+X_train, X_val, y_train, y_val = train_test_split(X_tam, y_tam, test_size=0.2, random_state=42)
+
+model = XGBRegressor(n_estimators=5000, learning_rate=0.05, max_depth=6,
+                     subsample=0.8, colsample_bytree=0.8, enable_categorical=True,
+                     early_stopping_rounds=50, eval_metric="mae", random_state=42)
+model.fit(X_train, y_train, eval_set=[(X_val, y_val)], verbose=False)
+
+p = model.predict(X_test)                 # tự dùng số cây tốt nhất trên tập validation
+print("Số cây giữ lại:", model.best_iteration + 1)
+print("MAE:", round(mean_absolute_error(y_test, p)), "USD   R2:", round(r2_score(y_test, p), 3))
+print(pd.Series(model.feature_importances_, X.columns).sort_values(ascending=False).round(3))</pre></div>
+  <p>Đặt tối đa 5.000 cây, mô hình dừng ở 883 cây. Sai số trung bình 294 USD, trong khi hồi quy tuyến tính có biến đổi log ở chương 3 lệch 400 USD. XGBoost không cần log, không cần chuẩn hóa, không cần one-hot, và dự đoán đã ở đơn vị USD nên không phải đổi ngược.</p>
+  <p>Mô hình mạnh không phải lúc nào cũng thắng. So năm mô hình trên bộ Pima chỉ có 768 dòng, mỗi mô hình 25 lần chia:</p>
+  <div class="code"><pre>import pandas as pd
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.tree import DecisionTreeClassifier
+from xgboost import XGBClassifier
+
+url = "https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians-diabetes.data.csv"
+df = pd.read_csv(url, header=None)
+X, y = df.iloc[:, :8], df[8]
+cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=5, random_state=0)
+
+mo_hinh = {
+    "Logistic": make_pipeline(StandardScaler(), LogisticRegression()),
+    "Một cây": DecisionTreeClassifier(random_state=0),
+    "Random Forest": RandomForestClassifier(300, random_state=0, n_jobs=-1),
+    "XGBoost, 300 cây sâu 4": XGBClassifier(n_estimators=300, learning_rate=0.1, max_depth=4),
+    "XGBoost, 100 cây sâu 3": XGBClassifier(n_estimators=100, learning_rate=0.05, max_depth=3,
+                                            subsample=0.8, colsample_bytree=0.8, random_state=0),
+}
+for ten, m in mo_hinh.items():
+    d = cross_val_score(m, X, y, cv=cv)
+    print(f"{ten:23} {d.mean():.3f} ± {d.std():.3f}")</pre></div>
+  <p>Hồi quy logistic đứng đầu với 0,777. Random Forest và XGBoost chỉnh nhẹ tay cùng được 0,765, XGBoost với 300 cây sâu 4 tầng chỉ 0,738 vì quá khớp, một cây đơn lẻ được 0,700. Độ lệch chuẩn giữa các lần chia khoảng 0,02 đến 0,04, nên ba mô hình đầu coi như ngang nhau. Dữ liệu nhỏ và nhiễu thì mô hình đơn giản đã đủ, lại dễ giải thích hơn. Luôn chạy một mô hình đơn giản làm mốc trước khi dùng XGBoost.</p>
+  <p>LightGBM và CatBoost cũng là boosting trên cây, cách dùng gần giống XGBoost. Học xong mục này, bạn đọc tài liệu của hai thư viện đó sẽ không thấy lạ.</p>
+</section>
+
 <!-- Ôn tập -->
 <section class="part" id="on-tap">
   <header><h2>Ôn tập cuối chương</h2></header>
@@ -400,9 +691,20 @@ print(f"MAPE: {np.mean(np.abs((y_test - y_pred) / y_test)) * 100:.1f}%")</pre></
     <li>Fawcett, T. (2006). An introduction to ROC analysis. Pattern Recognition Letters. <a href="https://doi.org/10.1016/j.patrec.2005.10.010">doi:10.1016/j.patrec.2005.10.010</a></li>
     <li>Chicco, D., Jurman, G. (2020). The advantages of the Matthews correlation coefficient (MCC) over F1 score and accuracy in binary classification evaluation. BMC Genomics. <a href="https://doi.org/10.1186/s12864-019-6413-7">doi:10.1186/s12864-019-6413-7</a></li>
     <li>Smith, J. W., Everhart, J. E., Dickson, W. C., Knowler, W. C., Johannes, R. S. (1988). <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC2245318/">Using the ADAP learning algorithm to forecast the onset of diabetes mellitus</a>. Nguồn của bộ dữ liệu Pima.</li>
+    <li>James, G., Witten, D., Hastie, T., Tibshirani, R. (2013). An Introduction to Statistical Learning. Springer. Nguồn của bộ dữ liệu quảng cáo. <a href="https://doi.org/10.1007/978-1-4614-7138-7">doi:10.1007/978-1-4614-7138-7</a></li>
+    <li>Hawkins, D. M. (2004). The problem of overfitting. Journal of Chemical Information and Computer Sciences. <a href="https://doi.org/10.1021/ci0342472">doi:10.1021/ci0342472</a></li>
+    <li>Hoerl, A. E., Kennard, R. W. (1970). Ridge regression: biased estimation for nonorthogonal problems. Technometrics. <a href="https://doi.org/10.1080/00401706.1970.10488634">doi:10.1080/00401706.1970.10488634</a></li>
+    <li>Tibshirani, R. (1996). Regression shrinkage and selection via the lasso. Journal of the Royal Statistical Society: Series B. <a href="https://doi.org/10.1111/j.2517-6161.1996.tb02080.x">doi:10.1111/j.2517-6161.1996.tb02080.x</a></li>
+    <li>Arlot, S., Celisse, A. (2010). A survey of cross-validation procedures for model selection. Statistics Surveys. <a href="https://doi.org/10.1214/09-SS054">doi:10.1214/09-SS054</a></li>
+    <li>Chawla, N. V., Bowyer, K. W., Hall, L. O., Kegelmeyer, W. P. (2002). SMOTE: synthetic minority over-sampling technique. Journal of Artificial Intelligence Research. <a href="https://doi.org/10.1613/jair.953">doi:10.1613/jair.953</a></li>
+    <li>Breiman, L. (2001). Random forests. Machine Learning, 45, 5–32. <a href="https://doi.org/10.1023/A:1010933404324">doi:10.1023/A:1010933404324</a></li>
+    <li>Friedman, J. H. (2001). Greedy function approximation: a gradient boosting machine. The Annals of Statistics. <a href="https://doi.org/10.1214/aos/1013203451">doi:10.1214/aos/1013203451</a></li>
+    <li>Chen, T., Guestrin, C. (2016). XGBoost: a scalable tree boosting system. KDD '16. <a href="https://doi.org/10.1145/2939672.2939785">doi:10.1145/2939672.2939785</a></li>
+    <li>Grinsztajn, L., Oyallon, E., Varoquaux, G. (2022). Why do tree-based models still outperform deep learning on typical tabular data? NeurIPS 35. <a href="https://doi.org/10.52202/068431-0037">doi:10.52202/068431-0037</a></li>
+    <li>XGBoost. <a href="https://xgboost.readthedocs.io/en/stable/python/sklearn_estimator.html">Using the scikit-learn estimator interface</a>.</li>
     <li>scikit-learn. <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">Metrics and scoring: quantifying the quality of predictions</a>.</li>
   </ul>
 </div></footer>
-<script src="../assets/cluster.js"></script><script src="../assets/supervised.js"></script><script src="../assets/config.js"></script><script src="../assets/store.js"></script><script src="../assets/ui.js"></script><script src="nganhang.js"></script><script src="pima.js"></script><script src="chuong4.js"></script>
+<script src="../assets/cluster.js"></script><script src="../assets/supervised.js"></script><script src="../assets/config.js"></script><script src="../assets/store.js"></script><script src="../assets/ui.js"></script><script src="nganhang.js"></script><script src="pima.js"></script><script src="quangcao.js"></script><script src="chuong4.js"></script>
 </body>
 </html>
