@@ -12,6 +12,10 @@
   }
   const S = (tag, a, t) => { const e = document.createElementNS(NS, tag); Object.entries(a || {}).forEach(([k, v]) => e.setAttribute(k, v)); if (t != null) e.textContent = t; return e; };
 
+  /* Chữ có **phần in đậm** */
+  const rich = (s) => String(s).split(/\*\*(.+?)\*\*/).map((x, i) => (i % 2 ? el("b", { class: "nhan" }, x) : x));
+  const bare = (s) => String(s).replace(/\*\*/g, "").replace(/<[^>]+>/g, "");
+
   /* ---------- Ngẫu nhiên ---------- */
   const rnd = (n) => { const a = new Uint32Array(1), lim = Math.floor(2 ** 32 / n) * n; do crypto.getRandomValues(a); while (a[0] >= lim); return a[0] % n; };
   const mix = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -20,19 +24,17 @@
      Mỗi đề cùng số câu, cùng mức khó ở từng chương. Đề không mang mã câu gốc,
      thứ tự lựa chọn được xáo nên nhìn đề không suy ra được đáp án. */
   function make(bank, order) {
-    const P = bank.plan, items = [], key = {};
-    const add = (part, ch, type, d, k, src) => { const id = "q" + (items.length + 1); items.push({ id, part, ch, type, d }); key[id] = { k, src }; };
-    const mc = [];
-    Object.entries(P.mc).forEach(([ch, lvs]) => {
-      const used = new Set();
-      lvs.forEach((lv) => {
-        const q = mix(bank.mc.filter((x) => x.ch === +ch && x.lv === lv && !used.has(x.id)))[0]; used.add(q.id);
-        const o = mix([0, 1, 2, 3]); mc.push([+ch, { q: q.q, o: o.map((i) => q.o[i]) }, o.indexOf(0), q.id]);
+    const P = bank.parts, items = [], key = {};
+    P.forEach((p, i) => {
+      let L = p.slots.map((s) => { const T = bank.tasks[s]; return T[order ? order[s] % T.length : rnd(T.length)]; });
+      if (L.every((t) => t.type === "mc")) L = mix(L);
+      L.forEach((t) => {
+        const id = "q" + (items.length + 1); let d = t.d, k = t.k;
+        if (t.type === "mc") { const o = mix(d.o.map((_, x) => x)); k = o.indexOf(t.k); d = { q: d.q, o: o.map((x) => d.o[x]) }; }
+        items.push({ id, part: i, ch: t.ch, type: t.type, d }); key[id] = { k, src: t.id };
       });
     });
-    mix(mc).forEach(([ch, d, k, src]) => add(0, ch, "mc", d, k, src));
-    P.parts.forEach((p, i) => (p.slots || []).forEach((s) => { const T = bank.tasks[s], t = T[order == null ? rnd(T.length) : (order[s] % T.length)]; add(i, t.ch, t.type, t.d, t.k, t.id); }));
-    return { paper: { parts: P.parts.map((p) => ({ n: p.n, pts: p.pts })), items }, key };
+    return { paper: { parts: P.map((p) => ({ n: p.n, pts: p.pts })), items }, key };
   }
   /* Rải các biến thể sao cho trong lớp ít người trùng nhau nhất */
   function orders(bank, n) {
@@ -45,12 +47,15 @@
   const num = (s) => { s = String(s == null ? "" : s).trim().replace(/\s/g, "").replace("−", "-").replace(",", "."); const pc = s.endsWith("%"); return /^-?\d*\.?\d+%?$/.test(s) ? parseFloat(s) / (pc ? 100 : 1) : NaN; };
   /* Đưa lệnh về một dạng: bỏ -y, --name thành -n, đưa -n tên lên trước, sắp xếp phần còn lại */
   function norm(s) {
-    let w = String(s || "").trim().replace(/^\$\s*|^>\s*/, "").replace(/[–—]/g, "-").replace(/["']/g, "").replace(/--name=/, "-n ").replace(/--name\b/, "-n").split(/\s+/).filter((x) => x && x !== "-y" && x !== "--yes");
+    let w = String(s || "").trim().replace(/^\$\s*|^>\s*/, "").replace(/[–—]/g, "-").replace(/["']/g, "").replace(/--name=/, "-n ").replace(/--name\b/, "-n").replace(/(^|\s)(-c|--channel)[\s=]\S+/g, "").split(/\s+/).filter((x) => x && x !== "-y" && x !== "--yes");
     const i = w.indexOf("-n"); let n = [];
     if (i >= 0) n = w.splice(i, 2);
     const head = w.splice(0, w[1] === "env" || w[0] === "python" ? 3 : 2);
     return [...head.map((x) => x.toLowerCase()), ...n, ...w.sort()].join(" ");
   }
+  /* Chỗ trống: k là [số, sai số] hoặc danh sách cách viết được chấp nhận; bỏ qua dấu, chữ hoa, gạch nối */
+  const word = (s) => String(s == null ? "" : s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/đ/g, "d").replace(/[\s_–—-]+/g, " ").replace(/^[\s."'“”]+|[\s.,;"'“”]+$/g, "");
+  const fits = (k, y) => { if (typeof k[0] !== "number") return k.some((c) => word(c) === word(y)); const s = String(y == null ? "" : y).trim(); return [num(s), num(s.replace(/%$/, ""))].some((x) => Math.abs(x - k[0]) <= k[1] + 1e-9); };
   const chi = (r, t) => r.pts.reduce((s, [x, y]) => s + (y && x < t ? r.fn : !y && x >= t ? r.fp : 0), 0);
   /* Trả về phần điểm đạt được, từ 0 đến 1 */
   function grade(it, k, a) {
@@ -60,13 +65,14 @@
       case "mc": return a === k ? 1 : 0;
       case "xep": case "loai": return share((x, y) => x === y);
       case "lenh": return share((x, y) => x.some((c) => norm(c) === norm(y)));
+      case "dien": return share(fits);
       case "tinh": return share(([v, e], y) => Math.abs(num(y) - v) <= e + 1e-9);
       case "cham": { const s = a.s || [], hit = s.length <= it.d.k ? s.filter((i) => k.near.includes(i)).length : 0; return (hit / it.d.k + (a.c === k.c ? 1 : 0)) / 2; }
       case "nguong": return it.d.rounds.reduce((s, r, i) => { if (typeof a[i] !== "number") return s; const c = chi(r, a[i]) - k[i]; return s + (c <= 0 ? 1 : c <= 2 ? 0.5 : 0); }, 0) / k.length;
     }
     return 0;
   }
-  const parts = (it) => (it.type === "mc" ? 1 : it.type === "cham" ? it.d.k + 1 : it.type === "loai" ? it.d.ask.length : it.type === "nguong" ? it.d.rounds.length : it.d.items.length);
+  const parts = (it) => (it.type === "mc" ? 1 : it.type === "cham" ? it.d.k + 1 : it.type === "loai" ? it.d.ask.length : it.type === "nguong" ? it.d.rounds.length : it.type === "dien" ? it.d.t.length - 1 : it.d.items.length);
   /* Số ý đã trả lời của một câu */
   const filled = (it, a) => (a == null ? 0 : it.type === "mc" ? 1 : it.type === "cham" ? (a.s || []).length + (a.c != null) : a.filter((x) => x != null && x !== "").length);
   const done = (it, a) => filled(it, a) >= parts(it);
@@ -91,7 +97,7 @@
   }
   const R = {
     mc(box, it, a, set) {
-      box.append(el("p", { class: "card-q" }, it.d.q), el("div", { class: "choices", role: "radiogroup" }, it.d.o.map((o, i) =>
+      box.append(el("p", { class: "card-q" }, rich(it.d.q)), el("div", { class: "choices", role: "radiogroup" }, it.d.o.map((o, i) =>
         el("button", { type: "button", role: "radio", class: "choice", "aria-checked": String(a === i), onclick: (e) => { set(i); box.querySelectorAll(".choice").forEach((b, k) => b.setAttribute("aria-checked", String(k === i))); } }, el("i", {}, "ABCD"[i]), el("span", {}, o)))));
     },
     xep(box, it, a, set) {
@@ -111,6 +117,15 @@
         inp.value = v[i] || "";
         box.append(el("div", { class: "cmdline" }, el("label", { for: inp.id }, `${i + 1}. ${t}`), el("div", {}, el("span", { "aria-hidden": "true" }, "(base) >"), inp)));
       });
+    },
+    dien(box, it, a, set) {
+      const n = it.d.t.length - 1, v = a ? a.slice() : Array(n).fill(""), p = el("p", { class: "fill" });
+      it.d.t.forEach((t, i) => {
+        p.append(...rich(t)); if (i === n) return;
+        const inp = el("input", { type: "text", "aria-label": `Chỗ trống ${i + 1}`, placeholder: `(${i + 1})`, autocomplete: "off", autocapitalize: "off", autocorrect: "off", spellcheck: "false", maxlength: "40", oninput: () => { v[i] = inp.value; set(v.slice()); } });
+        inp.value = v[i] || ""; p.append(inp);
+      });
+      box.append(el("p", { class: "card-q" }, rich(it.d.q)), p, el("p", { class: "tip" }, "Mỗi ô ghi một số hoặc một từ. Dấu phẩy hay dấu chấm thập phân đều được, viết hoa hay thường đều được."));
     },
     tinh(box, it, a, set) {
       const v = a ? a.slice() : it.d.items.map(() => "");
@@ -156,7 +171,7 @@
         const q = d.ask.indexOf(cur), left = v.filter((x) => x == null).length;
         panel.replaceChildren(el("p", {}, cur < 0 ? "Chạm vào một điểm trên bản đồ để bắt đầu." : q < 0 ? "Điểm này không đánh số, chỉ dùng để soi." : `Điểm số ${q + 1} là:`));
         if (q >= 0) panel.append(pills(TYP, v[q], (k) => { v[q] = k; set(v.slice()); draw(); }, TC));
-        panel.append(el("div", { class: "quick" }, d.ask.map((p, i) => el("button", { type: "button", "aria-pressed": String(p === cur), class: v[i] != null ? "on" : "", style: v[i] != null ? `--c:${TC[v[i]]}` : null, "aria-label": `Điểm số ${i + 1}` + (v[i] != null ? `, đã chọn ${TYP[v[i]]}` : ""), onclick: () => pick(p) }, String(i + 1)))), el("p", { class: "tip" }, left ? `Còn ${left} điểm chưa xếp. Điểm viền xanh nằm trong vòng tròn.` : "Đã xếp đủ 10 điểm."));
+        panel.append(el("div", { class: "quick" }, d.ask.map((p, i) => el("button", { type: "button", "aria-pressed": String(p === cur), class: v[i] != null ? "on" : "", style: v[i] != null ? `--c:${TC[v[i]]}` : null, "aria-label": `Điểm số ${i + 1}` + (v[i] != null ? `, đã chọn ${TYP[v[i]]}` : ""), onclick: () => pick(p) }, String(i + 1)))), el("p", { class: "tip" }, left ? `Còn ${left} điểm chưa xếp. Điểm viền xanh nằm trong vòng tròn.` : `Đã xếp đủ ${d.ask.length} điểm.`));
       };
       svg.onclick = (e) => { const i = nearest(d.pts, where(svg, e), 6); if (i >= 0) pick(i); };
       box.append(el("p", { class: "card-q" }, d.q), svg, panel); draw();
@@ -165,18 +180,26 @@
       const v = a ? a.slice() : it.d.rounds.map(() => null);
       box.append(el("p", { class: "card-q" }, it.d.q));
       it.d.rounds.forEach((r, i) => {
-        const svg = S("svg", { viewBox: "0 0 100 24", class: "map strip", role: "img", "aria-label": "Điểm số của 20 mẫu" }), out = el("output"), inp = el("input", { type: "range", min: "0", max: "1", step: "0.01", id: `${it.id}-${i}` });
+        const svg = S("svg", { viewBox: "0 0 100 29", class: "map strip", role: "img", "aria-label": `Điểm số của ${r.pts.length} mẫu` }), out = el("output"), inp = el("input", { type: "range", min: "0", max: "1", step: "0.01", id: `${it.id}-${i}` });
         inp.value = v[i] == null ? 0.5 : v[i];
         const X = (t) => 3 + t * 94;
         const draw = () => {
           const t = +inp.value; svg.replaceChildren(S("rect", { x: X(t), y: 0, width: 100 - X(t), height: 19, fill: "#d9701a", "fill-opacity": 0.1 }), S("line", { x1: 3, x2: 97, y1: 19, y2: 19, stroke: "#8b99b3", "stroke-width": 0.3 }));
           [0, 0.25, 0.5, 0.75, 1].forEach((g) => svg.append(S("text", { x: X(g), y: 23, "font-size": 2.8, "text-anchor": "middle", fill: "#4a5875" }, vn(g, 2))));
           r.pts.forEach(([s, y]) => svg.append(y ? S("rect", { x: X(s) - 1.4, y: 4.6, width: 2.8, height: 2.8, fill: COL[1] }) : S("circle", { cx: X(s), cy: 13, r: 1.5, fill: COL[0] })));
+          if (r.p) {
+            svg.append(S("text", { x: 50, y: 27, "font-size": 2.6, "text-anchor": "middle", fill: "#4a5875" }, "Điểm mô hình chấm"));
+            if (t > 0.24) svg.append(S("text", { x: X(t) - 1.2, y: 17.8, "font-size": 2.4, "text-anchor": "end", fill: "#1d4f9f" }, "← Không bị báo"));
+            if (t < 0.8) svg.append(S("text", { x: X(t) + 1.2, y: 17.8, "font-size": 2.4, fill: "#8f4308" }, "Bị báo →"));
+          }
           svg.append(S("line", { x1: X(t), x2: X(t), y1: 0, y2: 19, stroke: "#16233f", "stroke-width": 0.6 }));
           out.textContent = v[i] == null ? "chưa đặt" : vn(v[i], 2);
         };
         inp.oninput = () => { v[i] = +inp.value; set(v.slice()); draw(); };
-        box.append(el("div", { class: "round" }, el("h3", {}, `Màn ${i + 1}`), el("p", {}, r.t + "."), svg, el("p", { class: "key" }, "Vuông cam ở hàng trên: thật sự dương. Tròn xanh ở hàng dưới: thật sự âm."), el("label", { class: "f", for: inp.id }, "Ngưỡng ", out), inp)); draw();
+        box.append(el("div", { class: "round" }, el("h3", {}, it.d.rounds.length > 1 ? `Màn ${i + 1}` : "Đặt ngưỡng"), el("p", {}, r.t + "."), svg, r.p ? el("ul", { class: "key legend" },
+          el("li", {}, el("i", { class: "sq" }), el("span", {}, el("b", {}, "Hình vuông cam"), `: thực tế là ${r.p}. Nếu nằm bên trái vạch ngưỡng thì mô hình bỏ sót.`)),
+          el("li", {}, el("i", { class: "ci" }), el("span", {}, el("b", {}, "Hình tròn xanh"), `: thực tế là ${r.n}. Nếu nằm bên phải vạch ngưỡng thì bị ${r.false.replace(/ một .*/, "")}.`)),
+          el("li", {}, el("i", { class: "ln" }), el("span", {}, `Vạch đậm là ngưỡng. Mỗi hình là một ${r.u}, càng nằm về bên phải thì mô hình càng nghi là ${r.p}. Từ vạch trở sang phải (nền cam nhạt), mô hình báo là ${r.p}; bên trái vạch, mô hình coi là ${r.n}.`))) : el("p", { class: "key" }, "Vuông cam ở hàng trên: thật sự dương. Tròn xanh ở hàng dưới: thật sự âm."), el("label", { class: "f", for: inp.id }, "Ngưỡng ", out), inp)); draw();
       });
     },
   };
@@ -186,9 +209,10 @@
   function explain(it, k, a) {
     const no = "(bỏ trống)", d = it.d, t = (x) => (x == null || x === "" ? no : String(x));
     switch (it.type) {
-      case "mc": return [[d.q.replace(/<[^>]+>/g, ""), a == null ? no : d.o[a], d.o[k], a === k]];
+      case "mc": return [[bare(d.q), a == null ? no : d.o[a], d.o[k], a === k]];
       case "xep": return d.items.map((q, i) => [q, a && a[i] != null ? d.bins[a[i]] : no, d.bins[k[i]], !!a && a[i] === k[i]]);
       case "lenh": return d.items.map((q, i) => [q, t(a && a[i]), k[i][0], !!a && k[i].some((c) => norm(c) === norm(a[i]))]);
+      case "dien": return k.map((x, i) => [bare(d.t[i]).slice(-70) + " (…)", t(a && a[i]), typeof x[0] === "number" ? vn(x[0], Number.isInteger(x[0]) ? 0 : 2) : x[0], !!a && fits(x, a[i])]);
       case "tinh": return d.items.map((q, i) => [q, t(a && a[i]), vn(k[i][0], Number.isInteger(k[i][0]) ? 0 : 2), !!a && Math.abs(num(a[i]) - k[i][0]) <= k[i][1] + 1e-9]);
       case "cham": return [["Số láng giềng chọn đúng", a ? String((a.s || []).filter((i) => k.near.includes(i)).length) : no, String(d.k), !!a && grade(it, k, { s: a.s, c: -1 }) === 0.5], ["Lớp gán cho điểm mới", a && a.c != null ? d.cls[a.c] : no, d.cls[k.c], !!a && a.c === k.c]];
       case "loai": return d.ask.map((_, i) => [`Điểm số ${i + 1}`, a && a[i] != null ? TYP[a[i]] : no, TYP[k[i]], !!a && a[i] === k[i]]);
@@ -196,5 +220,5 @@
     }
     return [];
   }
-  window.De = { make, orders, grade, score, render, done, filled, explain, norm, num, el, vn, mix, CH: ["", "Giới thiệu", "Anaconda", "Tiền xử lý", "Học có giám sát", "Đánh giá mô hình", "Học không giám sát"] };
+  window.De = { make, orders, bare, grade, score, render, done, filled, explain, norm, num, el, vn, mix, CH: ["", "Giới thiệu", "Anaconda", "Tiền xử lý", "Học có giám sát", "Đánh giá mô hình", "Học không giám sát"] };
 })();

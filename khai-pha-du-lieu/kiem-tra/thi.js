@@ -49,22 +49,28 @@
   async function lobby() {
     clearTimeout(poll); let wait = 10000;
     try {
-      const all = (await F.list("exams")).filter((x) => !x.lop || x.lop === me.lop);
-      const live = all.filter((x) => x.status !== "dong").sort((a, b) => (b.status === "mo") - (a.status === "mo") || b.made - a.made);
-      ex = live[0] || null; at = ex && ex.status === "mo" ? await F.get(`exams/${ex.id}/attempts/${me.id}`) : null;
-      const s = JSON.stringify([ex, at, all.map((x) => [x.id, x.show])]);
-      if (s !== stamp || !$("#v-lobby").childElementCount) { stamp = s; await paint(all); }
+      const all = (await F.list("exams")).filter((x) => (!x.lop || x.lop === me.lop) && (!x.thu || me.thu));
+      /* Một lớp có thể có nhiều đợt: ưu tiên đợt đang mở mà mình còn làm được, rồi đợt vừa nộp, rồi đợt sắp phát */
+      const open = [];
+      for (const x of all.filter((x) => x.status === "mo").sort((a, b) => b.startedAt - a.startedAt)) {
+        const a = await F.get(`exams/${x.id}/attempts/${me.id}`), late = F.now() > +x.startedAt + (x.minutes + ((a && a.extra) || 0)) * 60000;
+        open.push({ x, a, rank: late ? 3 : a && a.status === "nop" ? 1 : 0 }); if (!open[open.length - 1].rank) break;
+      }
+      const next = all.filter((x) => x.status === "cho").sort((a, b) => b.made - a.made)[0]; if (next) open.push({ x: next, a: null, rank: 2 });
+      open.sort((a, b) => a.rank - b.rank); ex = open.length ? open[0].x : null; at = open.length ? open[0].a : null;
+      const s = JSON.stringify([ex, at, open.length && open[0].rank]);
+      if (s !== stamp || !$("#v-lobby").childElementCount) { stamp = s; paint(); }
       if (!ex) wait = 30000;
     } catch (e) { if (e.status === 401) return bye(Fire.explain(e)); $("#v-lobby").childElementCount ? note(Fire.explain(e)) : $("#v-lobby").replaceChildren(el("p", { class: "note" }, Fire.explain(e))); }
     if (!$("#v-lobby").hidden) poll = setTimeout(lobby, wait + Math.random() * 1500);
   }
-  async function paint(all) {
+  function paint() {
     const L = $("#v-lobby"), out = [];
     if (!ex) out.push(el("h1", {}, "Chưa có bài kiểm tra"), el("p", {}, "Giảng viên chưa tạo bài kiểm tra cho lớp của bạn. Trang tự cập nhật, bạn không cần tải lại."));
     else {
       const end = ex.status === "mo" ? +ex.startedAt + (ex.minutes + ((at && at.extra) || 0)) * 60000 : 0, over = end && F.now() > end;
       out.push(el("h1", {}, ex.title));
-      if (at && at.status === "nop") out.push(el("div", { class: "lab" }, el("p", { class: "wait" }, `Bạn đã nộp bài lúc ${hm(at.done)}.`), el("p", {}, "Điểm hiện ở trang này sau khi giảng viên công bố.")));
+      if (at && at.status === "nop") out.push(el("div", { class: "lab" }, el("p", { class: "wait" }, `Bạn đã nộp bài lúc ${hm(at.done)}.`), el("p", {}, "Giảng viên đã nhận bài của bạn. Trang này không hiển thị điểm và đáp án.")));
       else if (at && at.status === "khoa") { out.push(el("div", { class: "lab" }, el("p", { class: "wait" }, "Bài của bạn đang bị khóa vì đã rời trang thi hai lần."), el("p", {}, "Báo giảng viên nếu đây là sự cố. Khi giảng viên mở lại, trang này tự cho bạn vào làm tiếp."))); }
       else if (over) out.push(el("div", { class: "lab" }, el("p", { class: "wait" }, "Bài kiểm tra đã hết giờ.")));
       else if (at && at.dev && at.dev !== dev) out.push(el("div", { class: "lab" }, el("p", { class: "wait" }, "Bài này đang được làm trên một thiết bị hoặc trình duyệt khác."), el("p", {}, "Hãy quay lại thiết bị đó. Nếu thiết bị hỏng, báo giảng viên bấm “Cho làm tiếp” để chuyển sang máy này.")));
@@ -76,7 +82,7 @@
         go.onclick = async () => { er.textContent = ""; if (!at && ex.hasCode && !form.code) { er.textContent = "Nhập mã phòng thi giảng viên đọc hoặc chiếu trên bảng."; return; } go.disabled = true; full(); try { await start(); } catch (e) { leaveFull(); er.textContent = e.status === 403 ? (ex.hasCode && !at ? "Không vào được. Kiểm tra lại mã phòng thi; nếu mã đúng thì báo giảng viên vì có thể bạn chưa có đề." : "Không vào được. Hãy báo giảng viên.") : Fire.explain(e); go.disabled = false; } };
         out.push(el("p", {}, open ? `Đã phát đề lúc ${hm(ex.startedAt)}, hết giờ lúc ${hm(end)}.` : `Thời gian làm bài ${ex.minutes} phút, tính từ lúc giảng viên phát đề. Cứ để trang này mở, nút vào làm bài sẽ sáng lên khi có đề.`),
           el("div", { class: "lab" }, el("h2", { style: "font-size:1.25rem" }, "Đọc kỹ trước khi làm"), el("ul", {},
-            el("li", {}, "Đề gồm 20 câu trắc nghiệm, 6 bài tương tác và 2 trò chơi, tổng 10 điểm. Mỗi bạn một đề."),
+            el("li", {}, `Đề gồm ${ex.info || "20 câu trắc nghiệm, 6 bài tương tác, 2 trò chơi"}, tổng 10 điểm. Mỗi bạn một đề.`),
             el("li", {}, "Trong lúc làm bài không mở thẻ khác, ứng dụng khác, không tắt màn hình, không tải lại trang."),
             el("li", {}, el("b", {}, "Rời trang lần 1 bị nhắc nhở, lần 2 bị khóa bài."), " Giảng viên thấy ngay thời điểm và thời lượng rời trang."),
             el("li", {}, "Tắt thông báo, bật chế độ không làm phiền và sạc máy trước. Cuộc gọi đến cũng có thể làm bạn rời trang."),
@@ -87,10 +93,6 @@
       }
     }
     out.push(el("p", { class: "note tip", role: "status" }));
-    for (const x of all.filter((x) => x.show)) {
-      const r = await F.get(`exams/${x.id}/results/${me.id}`).catch(() => null);
-      if (r) out.push(el("div", { class: "lab" }, el("h2", { style: "font-size:1.25rem" }, "Kết quả: " + x.title), el("p", { class: "big-n" }, De.vn(r.total, 2) + "/10"), el("table", {}, el("tr", {}, el("th", {}, "Chương"), el("th", {}, "Điểm")), Object.keys(r.max).map((c) => el("tr", {}, el("td", {}, `${c}. ${De.CH[c]}`), el("td", { class: "num" }, `${De.vn(r.ch[c], 2)}/${De.vn(r.max[c], 2)}`))))));
-    }
     if (!me.changed) out.push(el("p", { class: "tip" }, "Nếu mật khẩu vẫn là mã sinh viên, hãy bấm Đổi mật khẩu ở góc trên để người khác không vào được tài khoản của bạn."));
     L.replaceChildren(...out.filter(Boolean));
   }

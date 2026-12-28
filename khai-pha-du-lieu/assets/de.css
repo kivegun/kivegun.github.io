@@ -33,3 +33,10 @@ svg.strip{cursor:default}
 .round{padding:.6rem 0;border-top:1px solid var(--line)}
 .round h3{margin:.3rem 0}
 .round input[type=range]{width:100%;height:2.6rem;accent-color:var(--c0)}
+.nhan{font-weight:700;text-decoration:underline;text-underline-offset:.2em}
+.fill{line-height:2.9;max-width:none}
+.fill input{font:400 1rem var(--mono);width:9rem;max-width:60vw;margin:0 .3rem;padding:.35rem .6rem;border:1.5px solid #a9b6cc;border-radius:8px;color:var(--ink);background:#fff}
+.legend{list-style:none;padding:0;margin:.4rem 0 .8rem;display:grid;gap:.45rem;font-size:.92rem;color:var(--ink)}
+.legend li{display:flex;gap:.6rem;align-items:flex-start;margin:0}
+.legend i{flex:none;width:.95rem;height:.95rem;margin-top:.3rem}
+.legend .sq{background:#d9701a}.legend .ci{background:#2563c9;border-radius:50%}.legend .ln{width:.22rem;margin:.3rem .36rem 0;background:var(--ink)}
