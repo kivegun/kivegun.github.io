@@ -26,9 +26,8 @@
   function make(bank, order) {
     const P = bank.parts, items = [], key = {};
     P.forEach((p, i) => {
-      let L = p.slots.map((s) => { const T = bank.tasks[s]; return T[order ? order[s] % T.length : rnd(T.length)]; });
-      if (L.every((t) => t.type === "mc")) L = mix(L);
-      L.forEach((t) => {
+      const L = p.slots.map((s) => { const T = bank.tasks[s]; return T[order ? order[s] % T.length : rnd(T.length)]; });
+      mix(L).forEach((t) => {
         const id = "q" + (items.length + 1); let d = t.d, k = t.k;
         if (t.type === "mc") { const o = mix(d.o.map((_, x) => x)); k = o.indexOf(t.k); d = { q: d.q, o: o.map((x) => d.o[x]) }; }
         items.push({ id, part: i, ch: t.ch, type: t.type, d }); key[id] = { k, src: t.id };

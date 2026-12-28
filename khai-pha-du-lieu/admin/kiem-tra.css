@@ -28,3 +28,6 @@ textarea{min-height:9rem;font:400 .92rem var(--mono)}
 dialog.wide p{margin-inline:0;max-width:none}
 #view2 .tb td,#view2 .tb th{padding-inline:.5rem;font-size:.88rem}
 #view2 .tb .link{white-space:nowrap}
+.form.two{grid-template-columns:1fr 1fr auto}
+@media(max-width:700px){.form.two{grid-template-columns:1fr}}
+#view2 details{margin-top:.6rem}#view2 details .form{margin-top:.8rem}

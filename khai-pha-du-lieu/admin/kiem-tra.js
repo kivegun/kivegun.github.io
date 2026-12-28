@@ -22,8 +22,30 @@
     $("#login").hidden = true; $("#app").hidden = false; $("#out").hidden = false; $("#me").textContent = F.ses.email; say("Đang tải…");
     try {
       let m; [roster, exams, m] = await Promise.all([F.list("roster"), F.list("exams"), F.get("bank/muc-luc")]); menu = m ? JSON.parse(m.json) : []; roster.sort(byName); exams.sort((a, b) => b.made - a.made);
-      say(""); tab = exams.length && menu.length ? "gs" : "ky"; await choose((exams.find((x) => x.status === "mo") || exams[0] || {}).id);
+      const t = await sync(m && m.v); say(t); tab = exams.some((x) => x.status === "mo") ? "gs" : "ky"; await choose((exams.find((x) => x.status === "mo") || exams[0] || {}).id);
     } catch (x) { fail(x); }
+  }
+  /* Bộ đề nằm sẵn trên web ở dạng mã hóa (bo-de.bin). Khóa chỉ có trong Firestore, chỉ giảng viên đọc được.
+     Liên kết thiết lập #nap=... mang khóa và tài khoản thi thử, dùng một lần; phần sau dấu # không gửi tới máy chủ. */
+  const bytes = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+  const unzip = (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+  if (location.hash.startsWith("#nap=")) { sessionStorage.setItem("kpdl-nap", location.hash.slice(5)); window.history.replaceState(null, "", location.pathname); }
+  async function sync(have) {
+    const seed = sessionStorage.getItem("kpdl-nap"); let k = null, made = 0, out = "";
+    if (seed) {
+      const S = await unzip(bytes(seed)); k = S.k; await F.commit([{ set: "bank/khoa", data: { k, at: NOW } }]);
+      for (const [lop, L] of S.r) made += await enroll(L.map(([id, name, pass]) => ({ id, name, ...(pass ? { pass, thu: true } : {}) })), lop);
+      out = `Đã thiết lập xong, thêm ${made} tài khoản thi thử. `;
+    }
+    try {
+      const { v } = await (await fetch("bo-de.ban", { cache: "no-cache" })).json();
+      if (v !== have) {
+        if (!k) { const d = await F.get("bank/khoa"); k = d && d.k; } if (!k) return "";
+        say("Đang cập nhật bộ đề…"); const b = new Uint8Array(await (await fetch("bo-de.bin?v=" + v)).arrayBuffer()), key = await crypto.subtle.importKey("raw", bytes(k), "AES-GCM", false, ["decrypt"]);
+        const L = await unzip(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12))); await saveBanks(L, v); out += `Đã cập nhật ${L.length} bộ đề.`;
+      }
+    } catch (x) { if (x.status) throw x; return out + "Chưa tải được bản mới của bộ đề, hãy tải lại trang."; }
+    sessionStorage.removeItem("kpdl-nap"); return out;
   }
   function fail(x) { if (x.status === 401) return signOut(Fire.explain(x)); say(Fire.explain(x)); }
   /* Chạy một việc, khóa nút trong lúc chờ và báo lỗi nếu có */
@@ -60,9 +82,9 @@
   $("#sound").onclick = (e) => { sound = !sound; e.target.setAttribute("aria-pressed", sound); e.target.textContent = `Chuông báo: ${sound ? "bật" : "tắt"}`; ring(); };
   document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => { tab = b.dataset.tab; say(""); paint(); }));
   function paint() {
-    document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x.dataset.tab === tab)); clearInterval(tk);
-    const v = $("#view2"), f = { gs: watch, diem: marks, ky: setup, sv: people }[tab];
-    if (!ex && (tab === "gs" || tab === "diem")) return v.replaceChildren(el("p", {}, "Chưa có đợt kiểm tra. Tạo ở thẻ Đợt kiểm tra và đề."));
+    document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-selected", x.dataset.tab === tab)); clearInterval(tk); $("#app .tools").style.display = tab === "gs" || tab === "diem" ? "" : "none";
+    const v = $("#view2"), f = { gs: watch, diem: marks, ky: setup, de: shelf, sv: people }[tab];
+    if (!ex && (tab === "gs" || tab === "diem")) return v.replaceChildren(el("p", {}, "Chưa có đợt kiểm tra. Tạo ở thẻ Tạo bài kiểm tra."));
     f(v);
   }
   const patch = async (o) => { await F.commit([{ set: "exams/" + ex.id, merge: true, exists: true, data: o }]); const x = await F.get("exams/" + ex.id); exams[exams.indexOf(ex)] = x; ex = x; await choose(x.id); };
@@ -154,56 +176,41 @@
     await F.commit([{ set: "exams/" + id, data: { title: title || "Kiểm tra", lop, minutes: m, status: "cho", hasCode: !!pass, show: false, thu: !!thu, q: total(B), info: info(B), made: NOW } }, { set: `exams/${id}/private/code`, data: { code: pass, bo: set } }]);
     exams.unshift(await F.get("exams/" + id)); await choose(id); return fill();
   }
-  /* Đổi bộ đề khi chưa phát: bỏ đề cũ rồi soạn lại */
-  async function swap(set) {
-    const B = await getBank(set);
-    for (const c of ["papers", "keys"]) { const L = await F.list(`exams/${ex.id}/${c}`); for (let i = 0; i < L.length; i += 300) await F.commit(L.slice(i, i + 300).map((x) => ({ del: `exams/${ex.id}/${c}/${x.id}` }))); }
-    await F.commit([{ set: `exams/${ex.id}/private/code`, data: { code, bo: set } }, { set: "exams/" + ex.id, merge: true, exists: true, data: { minutes: B.phut, q: total(B), info: info(B) } }]);
-    exams[exams.indexOf(ex)] = await F.get("exams/" + ex.id); await choose(ex.id); return fill();
-  }
-  const isBank = (b) => { try { return /^[a-z0-9-]+$/.test(b.id) && b.ten && b.phut > 0 && De.make(b).paper.items.length === total(b); } catch (e) { return false; } };
-  async function saveBanks(L) {
+  async function saveBanks(L, v) {
     const left = menu.filter((x) => !L.some((b) => b.id === x.id)), M = [...left, ...L.map((b) => ({ id: b.id, ten: b.ten, muc: b.muc, mota: b.mota, phut: b.phut, info: info(b) }))].sort((a, b) => (a.id === "mau") - (b.id === "mau") || a.id.localeCompare(b.id));
     for (const b of L) { say(`Đang nạp ${b.ten}…`); await F.commit([{ set: "bank/" + b.id, data: { json: JSON.stringify(b), at: NOW } }]); banks[b.id] = b; }
-    await F.commit([{ set: "bank/muc-luc", data: { json: JSON.stringify(M), at: NOW } }]); menu = M;
+    await F.commit([{ set: "bank/muc-luc", data: { json: JSON.stringify(M), v: v || "", at: NOW } }]); menu = M;
   }
-  /* Tệp dữ liệu { bo?: [bộ đề], rooms?: [{ lop, students: [{ id, name, pass?, thu? }], title?, bo? }] }. Nạp lại nhiều lần không tạo trùng */
-  const okFile = (f) => f && (Array.isArray(f.bo) || Array.isArray(f.rooms)) && (f.bo || []).every(isBank) && (f.rooms || []).every((r) => r.lop && Array.isArray(r.students) && r.students.every((s) => s.name && s.id && Fire.cleanSid(s.id) === s.id));
-  function pack(box, f) {
-    const R = f.rooms || [], B = f.bo || [];
-    box.replaceChildren(B.length ? el("p", {}, `Bộ đề: ${B.map((b) => b.ten).join("; ")}.`) : "", ...R.map((r) => el("details", {}, el("summary", {}, `Lớp ${r.lop}: ${r.students.filter((s) => !s.thu).length} sinh viên, ${r.students.filter((s) => s.thu).length} tài khoản thi thử${r.title ? `, đợt “${r.title}”` : ""}`), table([["Mã đăng nhập"], ["Họ tên"]], r.students.map((s) => el("tr", {}, el("td", {}, s.id), el("td", {}, s.name)))))),
-      el("div", { class: "row" }, btn("Nạp dữ liệu này", act(async () => {
-        if (B.length) await saveBanks(B); let made = 0, n = 0, made2 = 0;
-        for (const r of R) {
-          made += await enroll(r.students, r.lop); if (!r.title) continue;
-          const old = exams.find((x) => x.status === "cho" && x.lop === r.lop && x.title === r.title && x.q);
-          if (old) { await choose(old.id); n += await fill(); } else { n += await room(r.title, r.lop, 0, pin(), r.bo); made2++; }
-        }
-        tab = "ky"; paint(); say(`Đã nạp ${B.length} bộ đề, thêm ${made} tài khoản, ${made2} đợt kiểm tra và ${n} đề.`);
-      }), "btn main")));
-  }
+  /* Thẻ tạo bài kiểm tra: chọn lớp, chọn đề. Mọi thứ khác có sẵn giá trị, chỉ mở ra khi cần */
   function setup(v) {
-    const T = el("input", { type: "text", id: "n-t", maxlength: "80" }), M = el("input", { type: "number", id: "n-m", min: "5", max: "180" }), C = el("input", { type: "text", id: "n-c", maxlength: "12" }), H = el("input", { type: "checkbox", id: "n-h" });
-    const K = el("select", { id: "n-k" }, lops().map((l) => el("option", { value: l }, `${l} (${roster.filter((s) => s.lop === l && !s.thu).length} SV)`))), sets = () => menu.map((b) => el("option", { value: b.id }, `${b.ten} (${b.phut} phút)`)), S = el("select", { id: "n-b" }, sets());
-    const auto = () => { const b = setOf(S.value), n = exams.filter((x) => x.lop === K.value && !x.thu).length + 1; if (b) M.value = b.phut; T.value = b && b.id === "mau" ? "Làm thử 10 phút" : `Kiểm tra đợt ${n}`; };
-    K.onchange = S.onchange = auto; C.value = pin(); auto();
-    const many = el("input", { type: "file", accept: ".json", id: "rooms" }), plan = el("div"), prev = el("div");
-    many.onchange = async () => { let f = null; try { f = JSON.parse(await many.files[0].text()); } catch (e) {} let ok = false; try { ok = okFile(f); } catch (e) {} ok ? pack(plan, f) : plan.replaceChildren(el("p", { class: "bad-t" }, "Tệp này không đúng dạng. Hãy chọn tệp JSON đã nhận.")); };
-    const load = el("div", { class: "lab" }, el("h2", {}, "Nạp dữ liệu từ tệp"), el("p", {}, "Tệp chứa sẵn bộ đề, danh sách lớp và tài khoản thi thử. Nạp một lần, dữ liệu nằm lại trên máy chủ; nạp lại cũng không tạo trùng."), el("label", { class: "f", for: "rooms" }, "Chọn tệp dữ liệu"), many, plan);
-    const Z = el("select", { id: "x-b" }, sets()); if (bo) Z.value = bo;
-    v.replaceChildren(menu.length ? "" : load,
-      menu.length ? el("div", { class: "lab" }, el("h2", {}, "Tạo đợt kiểm tra"), el("div", { class: "form" }, el("label", {}, "Lớp", K), el("label", {}, "Bộ đề", S), el("label", {}, "Tên đợt", T), el("label", {}, "Số phút", M), el("label", {}, "Mã phòng thi (bỏ trống nếu không dùng)", C), btn("Tạo và soạn đề", act(async () => {
+    if (!menu.length || !lops().length) return v.replaceChildren(el("div", { class: "lab" }, el("h2", {}, "Chưa thiết lập"), el("p", {}, !menu.length ? "Tài khoản này chưa có bộ đề. Mở liên kết thiết lập một lần, bộ đề sẽ tự vào đây." : "Chưa có lớp nào. Thêm sinh viên ở thẻ Sinh viên.")));
+    const count = (l) => roster.filter((s) => s.lop === l && !s.thu).length;
+    const K = el("select", { id: "n-k" }, lops().map((l) => el("option", { value: l }, `${l} (${count(l)} SV)`))), S = el("select", { id: "n-b" }, menu.map((b) => el("option", { value: b.id }, `${b.ten} (${b.phut} phút)`)));
+    const T = el("input", { type: "text", id: "n-t", maxlength: "80" }), M = el("input", { type: "number", id: "n-m", min: "5", max: "180" }), C = el("input", { type: "text", id: "n-c", maxlength: "12" }), H = el("input", { type: "checkbox", id: "n-h" }), list = el("div"), note = el("p", { class: "tip" });
+    const auto = () => { const b = setOf(S.value), n = exams.filter((x) => x.lop === K.value && x.q && !x.thu && !/^Làm thử/.test(x.title)).length + 1; M.value = b.phut; T.value = b.id === "mau" ? "Làm thử 10 phút" : `Kiểm tra lần ${n}`; note.textContent = `${b.muc}. ${b.mota} Gồm ${b.info}, tổng 10 điểm.`; draw(); };
+    const draw = () => { const L = exams.filter((x) => x.lop === K.value); list.replaceChildren(el("h2", {}, `Các lần kiểm tra của lớp này (${L.length})`), L.length ? table([["Tên"], ["Tạo lúc"], ["Phút", 1], ["Trạng thái"], [""]], L.map((x) => el("tr", {}, el("td", {}, x.title + (x.thu ? " (chỉ tài khoản thi thử)" : "")), el("td", {}, full(x.made)), el("td", { class: "n" }, String(x.minutes)), el("td", {}, { cho: "Chưa phát đề", mo: "Đang thi", dong: "Đã thu bài" }[x.status]),
+      el("td", {}, el("div", { class: "acts" }, el("button", { type: "button", class: "link", onclick: act(async () => { tab = x.status === "dong" ? "diem" : "gs"; await choose(x.id); }) }, x.status === "dong" ? "Xem điểm" : "Mở"), x.status === "mo" ? null : el("button", { type: "button", class: "link del", onclick: sure("Xóa cả bài làm và điểm?", async () => { await choose(x.id); await wipe(); }) }, "Xóa")))))) : el("p", {}, "Chưa có lần nào.")); };
+    if (ex && lops().includes(ex.lop)) K.value = ex.lop; K.onchange = S.onchange = auto; C.value = pin(); auto();
+    v.replaceChildren(el("div", { class: "lab" }, el("div", { class: "form two" }, el("label", {}, "Lớp", K), el("label", {}, "Đề", S), btn("Tạo bài kiểm tra", act(async () => {
         if (!roster.some((s) => s.lop === K.value && (!H.checked || s.thu))) return say(H.checked ? "Lớp này chưa có tài khoản thi thử." : "Lớp này chưa có sinh viên.");
-        const n = await room(T.value.trim(), K.value, M.value, C.value.trim(), S.value, H.checked); tab = "gs"; paint(); say(`Đã soạn ${n} đề riêng. Đề chỉ mở khi bấm Bắt đầu làm bài.`);
-      }), "btn main")), el("p", {}, el("label", { for: "n-h" }, H, " Chỉ dành cho tài khoản thi thử, sinh viên không nhìn thấy đợt này")), el("p", { class: "tip" }, "Mỗi lớp tạo được nhiều đợt, mỗi đợt chọn một bộ đề. Mã phòng thi giúp người không có mặt trong phòng không vào thi được.")) : "",
-      ex ? el("div", { class: "lab" }, el("h2", {}, "Đợt đang chọn"), el("p", {}, `${ex.title}${ex.lop ? ", " + ex.lop : ""}${ex.thu ? ", chỉ tài khoản thi thử" : ""}. ${bo ? `Đang dùng ${(setOf(bo) || { ten: bo }).ten}.` : "Tạo từ đề cũ."}`),
-        ex.status === "cho" && menu.length ? el("div", { class: "form" }, el("label", {}, "Đổi bộ đề", Z), btn("Đổi và soạn lại", act(async () => { const n = await swap(Z.value); say(`Đã soạn lại ${n} đề.`); }))) : "",
-        el("p", { class: "tip" }, "Xóa đợt sẽ xóa đề, bài làm, điểm và nhật ký của đợt này."), btn("Xóa đợt này", sure("Bấm lần nữa để xóa vĩnh viễn", wipe))) : "",
-      menu.length ? el("div", { class: "lab" }, el("h2", {}, "Các bộ đề có sẵn"), table([["Bộ đề"], ["Mức"], ["Phút", 1], ["Gồm"], [""]], menu.map((b) => el("tr", {}, el("td", {}, b.ten), el("td", {}, b.muc || ""), el("td", { class: "n" }, String(b.phut)), el("td", {}, b.info), el("td", {}, el("button", { type: "button", class: "link", onclick: act(async () => { sample(prev, await getBank(b.id)); prev.scrollIntoView({ behavior: "smooth" }); }) }, "Xem đề và đáp án"))))), prev) : "",
-      menu.length ? load : "");
+        const n = await room(T.value.trim(), K.value, M.value, C.value.trim(), S.value, H.checked); tab = "gs"; paint(); say(`Đã soạn ${n} đề. Đọc mã phòng cho lớp rồi bấm Bắt đầu làm bài khi sẵn sàng.`);
+      }), "btn main")), note,
+      el("p", {}, el("label", { for: "n-h" }, H, " Chỉ để tôi làm thử, sinh viên không nhìn thấy")),
+      el("details", {}, el("summary", {}, "Đổi tên, số phút, mã phòng"), el("div", { class: "form" }, el("label", {}, "Tên bài", T), el("label", {}, "Số phút", M), el("label", {}, "Mã phòng (bỏ trống nếu không dùng)", C)))), list);
+  }
+  /* Thẻ bộ đề: xem từng bộ, đáp án, và lớp nào đã dùng */
+  function shelf(v) {
+    if (!menu.length) return setup(v);
+    const prev = el("div"), body = el("div", {}, el("p", {}, "Đang tải…"));
+    v.replaceChildren(body, prev);
+    Promise.all(exams.map((x) => F.get(`exams/${x.id}/private/code`).then((c) => [x, (c && c.bo) || ""]))).then((U) => {
+      if (tab !== "de") return;
+      body.replaceChildren(table([["Bộ đề"], ["Mức"], ["Phút", 1], ["Gồm"], ["Đã dùng cho"], [""]], menu.map((b) => { const used = U.filter(([x, i]) => i === b.id && !x.thu).map(([x]) => `${x.lop}: ${x.title}`); return el("tr", {}, el("td", {}, el("b", {}, b.ten), el("br"), b.mota || ""), el("td", {}, b.muc || ""), el("td", { class: "n" }, String(b.phut)), el("td", {}, b.info), el("td", {}, used.length ? used.join("; ") : "Chưa dùng"), el("td", {}, el("button", { type: "button", class: "link", onclick: act(async () => { sample(prev, await getBank(b.id)); prev.scrollIntoView({ behavior: "smooth" }); }) }, "Xem đề và đáp án"))); })),
+        el("p", { class: "tip" }, "Cả lớp làm chung một bộ đề. Mỗi sinh viên có thứ tự câu, thứ tự đáp án và số liệu khác nhau, còn dạng câu, độ khó và thang điểm giống nhau."));
+    }).catch(fail);
   }
   function sample(box, B) {
-    const m = De.make(B); box.replaceChildren(el("h2", {}, B.ten), el("p", { class: "tip" }, "Một đề lấy ngẫu nhiên từ bộ này, kèm đáp án. Bấm Xem đề và đáp án lần nữa để xem đề khác."), ...m.paper.items.map((it, i) => { const b = el("div"); De.render(b, it, null); return el("div", { class: "pv" }, el("p", { class: "tip" }, `Câu ${i + 1}, chương ${it.ch}, ${vn(m.paper.parts[it.part].pts, 2)} điểm`), b, el("div", { class: "a" }, "Đáp án: " + De.explain(it, m.key[it.id].k, null).map((x, j) => (it.type === "mc" ? x[2] : `${it.type === "dien" ? `(${j + 1})` : x[0].length > 60 ? x[0].slice(0, 57) + "…" : x[0]}: ${x[2]}`)).join("; "))); }));
+    const m = De.make(B); box.replaceChildren(el("h2", {}, B.ten), el("p", { class: "tip" }, "Một đề lấy ngẫu nhiên từ bộ này, kèm đáp án. Mỗi sinh viên nhận một đề như vậy, khác nhau ở thứ tự câu, thứ tự đáp án và số liệu."), ...m.paper.items.map((it, i) => { const b = el("div"); De.render(b, it, null); return el("div", { class: "pv" }, el("p", { class: "tip" }, `Câu ${i + 1}, chương ${it.ch}, ${vn(m.paper.parts[it.part].pts, 2)} điểm`), b, el("div", { class: "a" }, "Đáp án: " + De.explain(it, m.key[it.id].k, null).map((x, j) => (it.type === "mc" ? x[2] : `${it.type === "dien" ? `(${j + 1})` : x[0].length > 60 ? x[0].slice(0, 57) + "…" : x[0]}: ${x[2]}`)).join("; "))); }));
   }
   async function wipe() {
     for (const c of ["papers", "keys", "attempts", "events", "results", "private"]) { const L = await F.list(`exams/${ex.id}/${c}`); for (let i = 0; i < L.length; i += 300) await F.commit(L.slice(i, i + 300).map((x) => ({ del: `exams/${ex.id}/${c}/${x.id}` }))); }
