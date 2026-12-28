@@ -50,6 +50,8 @@
     let w = String(s || "").trim().replace(/^\$\s*|^>\s*/, "").replace(/[–—]/g, "-").replace(/["']/g, "").replace(/--name=/, "-n ").replace(/--name\b/, "-n").replace(/(^|\s)(-c|--channel)[\s=]\S+/g, "").split(/\s+/).filter((x) => x && x !== "-y" && x !== "--yes");
     const i = w.indexOf("-n"); let n = [];
     if (i >= 0) n = w.splice(i, 2);
+    /* conda nhận cả = lẫn ==, pip chỉ nhận == */
+    if (/^conda$/i.test(w[0])) w = w.map((x) => x.replace("==", "=")); else if (/^pip3$/i.test(w[0])) w[0] = "pip";
     const head = w.splice(0, w[1] === "env" || w[0] === "python" ? 3 : 2);
     return [...head.map((x) => x.toLowerCase()), ...n, ...w.sort()].join(" ");
   }
@@ -198,7 +200,7 @@
         inp.oninput = () => { v[i] = +inp.value; set(v.slice()); draw(); };
         box.append(el("div", { class: "round" }, el("h3", {}, it.d.rounds.length > 1 ? `Màn ${i + 1}` : "Đặt ngưỡng"), el("p", {}, r.t + "."), svg, r.p ? el("ul", { class: "key legend" },
           el("li", {}, el("i", { class: "sq" }), el("span", {}, el("b", {}, "Hình vuông cam"), `: thực tế là ${r.p}. Nếu nằm bên trái vạch ngưỡng thì mô hình bỏ sót.`)),
-          el("li", {}, el("i", { class: "ci" }), el("span", {}, el("b", {}, "Hình tròn xanh"), `: thực tế là ${r.n}. Nếu nằm bên phải vạch ngưỡng thì bị ${r.false.replace(/ một .*/, "")}.`)),
+          el("li", {}, el("i", { class: "ci" }), el("span", {}, el("b", {}, "Hình tròn xanh"), `: thực tế là ${r.n}. Nếu nằm bên phải vạch ngưỡng thì mô hình báo nhầm.`)),
           el("li", {}, el("i", { class: "ln" }), el("span", {}, `Vạch đậm là ngưỡng. Mỗi hình là một ${r.u}, càng nằm về bên phải thì mô hình càng nghi là ${r.p}. Từ vạch trở sang phải (nền cam nhạt), mô hình báo là ${r.p}; bên trái vạch, mô hình coi là ${r.n}.`))) : el("p", { class: "key" }, "Vuông cam ở hàng trên: thật sự dương. Tròn xanh ở hàng dưới: thật sự âm."), el("label", { class: "f", for: inp.id }, "Ngưỡng ", out), inp)); draw();
       });
     },

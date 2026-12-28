@@ -40,3 +40,4 @@ svg.strip{cursor:default}
 .legend li{display:flex;gap:.6rem;align-items:flex-start;margin:0}
 .legend i{flex:none;width:.95rem;height:.95rem;margin-top:.3rem}
 .legend .sq{background:#d9701a}.legend .ci{background:#2563c9;border-radius:50%}.legend .ln{width:.22rem;margin:.3rem .36rem 0;background:var(--ink)}
+@media(max-width:560px){.card-q table{font-size:.86rem}.card-q th,.card-q td{padding:.4rem .3rem}}
