@@ -26,13 +26,16 @@ a{color:var(--c0)}
 .bar{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff}
 .bar .wrap{display:flex;align-items:center;gap:.4rem;min-height:3.2rem}
 .bar a{color:#fff;text-decoration:none}
-.bar .home{font-weight:600;margin-right:auto;white-space:nowrap}
+.bar .home{font-weight:600;margin-right:auto;white-space:nowrap;display:flex;align-items:center;gap:.6rem}
+/* Vành logo trường màu xanh đậm, thêm viền trắng để không lẫn vào thanh màu tối */
+.bar .home::before{content:"";flex:none;width:2.3rem;height:2.3rem;border-radius:50%;background:#fff url(logo-hue.png) center/calc(100% - 4px) no-repeat}
 .bar nav{display:flex;gap:.15rem;overflow-x:auto;scrollbar-width:none}
-.bar nav a{padding:.35rem .65rem;border-radius:6px;white-space:nowrap;font-size:.88rem;color:#cfdaf0}
+.bar nav a{padding:.35rem .5rem;border-radius:6px;white-space:nowrap;font-size:.88rem;color:#cfdaf0}
 .bar nav a:hover,.bar nav a.on{background:#2c3d63;color:#fff}
 .bar #who{background:var(--c0);border-color:var(--c0)}
 .bar button{background:none;border:1px solid #5a6b92;color:#fff;border-radius:6px;padding:.3rem .6rem;font:500 .82rem var(--body);cursor:pointer;white-space:nowrap}
 @media (max-width:760px){.bar .wrap{flex-wrap:wrap;padding-block:.4rem}.bar nav{order:3;width:100%}.bar #qr{display:none}}
+@media (max-width:480px){.bar .home{font-size:.9rem;gap:.4rem}.bar .home::before{width:1.9rem;height:1.9rem}.bar button{padding:.3rem .45rem;font-size:.78rem}}
 
 /* Đầu trang */
 .hero{background:var(--panel);border-bottom:1px solid var(--line)}
@@ -40,6 +43,10 @@ a{color:var(--c0)}
 .hero p{color:var(--ink-2)}
 .hero canvas{border-radius:12px}
 .hero .who{font-size:.9rem}
+.school{display:flex;align-items:center;gap:.9rem;margin-bottom:1.3rem;line-height:1.45}
+.school img{flex:none;width:5rem;height:5rem}
+.school b{display:block;font-weight:600}
+.school span{color:var(--ink-2);font-size:.92rem}
 @media (max-width:820px){.hero .wrap{grid-template-columns:1fr;gap:1.4rem;padding-block:1.8rem}}
 
 section.part{padding:3rem 0 1rem}
