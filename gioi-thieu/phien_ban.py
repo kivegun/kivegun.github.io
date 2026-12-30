@@ -1,4 +1,4 @@
-"""Gắn ?v=... cho js, css của trang giới thiệu và web Trực quan hóa dữ liệu.
+"""Gắn ?v=... cho js, css của trang giới thiệu, web Trực quan hóa dữ liệu và web Công nghệ số.
 Web Khai phá dữ liệu có bản riêng trong cong-cu/. Chạy cả hai trước khi đẩy lên GitHub:
 
     python3 gioi-thieu/phien_ban.py
@@ -30,9 +30,11 @@ def gan(trang):
 
 
 # Tệp Python chạy nền do python.js nạp, không nằm trong thẻ script nên gắn riêng
-p = GOC / "truc-quan-hoa/assets/python.js"
-if p.is_file():
-    s = p.read_text(encoding="utf-8")
-    p.write_text(re.sub(r'may-python\.js\?v=\w+', "may-python.js?v=" + ma(p.parent / "may-python.js"), s), encoding="utf-8")
-for trang in [GOC / "index.html", *sorted((GOC / "truc-quan-hoa").rglob("*.html"))]:
+WEB = ["truc-quan-hoa", "cong-nghe-so"]
+for w in WEB:
+    p = GOC / w / "assets/python.js"
+    if p.is_file():
+        s = p.read_text(encoding="utf-8")
+        p.write_text(re.sub(r'may-python\.js\?v=\w+', "may-python.js?v=" + ma(p.parent / "may-python.js"), s), encoding="utf-8")
+for trang in [GOC / "index.html", *(t for w in WEB for t in sorted((GOC / w).rglob("*.html")))]:
     gan(trang)

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 3: Giao tiếp và hợp tác trong môi trường số</title>
+<meta name="description" content="Chọn kênh liên lạc, viết email đúng chuẩn, phân quyền tệp chung, bảng Kanban, ứng xử trên mạng và nhận ra lừa đảo. Học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=3699833f">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Công nghệ số và AI</a>
+  <nav aria-label="Các mục trong chương"><a href="#giao-tiep">3.1 Giao tiếp</a><a href="#hop-tac">3.2 Hợp tác</a><a href="#dich-vu">3.2 Dịch vụ số</a><a href="#ung-xu">3.3 Ứng xử</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 3"><p class="num">kivegun.github.io/cong-nghe-so/chuong-3</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Nhắn tin, gọi điện hay viết email?</h1>
+    <p>Kéo hai thanh ở khung bên: việc gấp tới đâu và rắc rối tới đâu. Kênh hợp lý đổi theo từng góc của ma trận.</p>
+    <p class="who">Chương 3, học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="kn"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="giao-tiep">
+  <header><div class="sec">3.1</div><h2>Chọn kênh và viết cho rõ</h2></header>
+  <p>Gọi điện, họp trực tuyến là giao tiếp đồng bộ: hai bên phải có mặt cùng lúc. Email, bình luận trong tài liệu là bất đồng bộ: ai rảnh thì đọc. Đồng bộ nhanh nhưng cắt ngang việc của người khác và không để lại dấu vết. Bất đồng bộ chậm hơn, đổi lại có thời gian nghĩ và có chữ để tra lại.</p>
+  <p>Nhóm nên thống nhất ngay buổi đầu ba điều: việc gấp thì báo ở đâu, tin nhắn thường được trả lời trong bao lâu, quyết định cuối cùng ghi ở chỗ nào. Thiếu điều thứ ba thì hai tuần sau sẽ cãi nhau xem hôm đó đã chốt gì.</p>
+<div class="lab" data-act="kenh"><header><h3>Trò chơi 1. Dùng kênh nào?</h3><span class="pts"></span></header><div class="in"><div id="g-kenh"></div></div></div>
+  <h3>Email gửi thầy cô, doanh nghiệp</h3>
+  <p>Người nhận đọc tiêu đề trước, và nhiều khi chỉ đọc tiêu đề. Ghi rõ lớp hoặc tổ chức, việc gì. Trong thư nói mình là ai, cần gì, trước khi nào, rồi mới kể lý do. Người phải trả lời thì để ở ô Tới. Người chỉ cần biết để ở CC. BCC dùng khi gửi cho nhiều người không quen nhau, để không ai thấy địa chỉ của ai.</p>
+<div class="lab" id="em"><header><h3>Xưởng viết email</h3></header><div class="in">
+    <div class="two"><div>
+      <label class="f" for="em-th">Tình huống</label><select id="em-th"></select><p class="note" id="em-de"></p>
+      <label class="f" for="em-td">Tiêu đề</label><input type="text" id="em-td" maxlength="200" autocomplete="off">
+      <label class="f" for="em-nd">Nội dung</label><textarea id="em-nd" rows="11"></textarea>
+      <label class="ck"><input type="checkbox" id="em-tep">Đã đính kèm tệp</label>
+      <div class="row"><button class="btn" type="button" id="em-mau">Nạp thư viết vội</button><button class="btn" type="button" id="em-c">Chép thư</button></div>
+    </div><div><p>Máy chỉ kiểm được những điểm dưới đây. Thư có lễ độ và hợp lý không thì phải tự đọc lại.</p><div id="em-kt"></div><div class="say" id="em-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="soiemail"><header><h3>Trò chơi 2. Thư này sai ở đâu?</h3><span class="pts"></span></header><div class="in"><div id="g-soiemail"></div></div></div>
+</section>
+
+<section class="part" id="hop-tac">
+  <header><div class="sec">3.2</div><h2>Làm chung một tệp</h2></header>
+  <p>Gửi tệp qua lại thì sau ba ngày có năm bản <code>slide_moi_nhat</code>. Làm chung trên một tệp trực tuyến thì chỉ có một bản, và lịch sử phiên bản cho biết ai sửa gì, khôi phục được nếu có người xóa nhầm. Đổi lại phải lo quyền truy cập.</p>
+  <dl class="defs">
+    <dt>Người xem</dt><dd>Chỉ đọc. Dành cho người cần biết kết quả.</dd>
+    <dt>Người nhận xét</dt><dd>Đọc và ghi góp ý bên lề, không sửa thẳng. Hợp với giảng viên, người duyệt.</dd>
+    <dt>Người chỉnh sửa</dt><dd>Sửa và xóa được. Chỉ cho người thật sự cùng viết.</dd>
+  </dl>
+  <p>Nguyên tắc là đặc quyền tối thiểu: cho vừa đủ để làm việc. Chế độ "bất kỳ ai có đường liên kết" tiện nhưng đường liên kết đi rất xa. Xong đồ án thì dọn quyền, nhất là người đã rời nhóm.</p>
+<div class="lab" id="pq"><header><h3>Phòng thí nghiệm phân quyền</h3></header><div class="in">
+    <p>Tệp báo cáo của nhóm bạn có cả bảng trả lời phỏng vấn kèm số điện thoại. Chọn quyền cho từng người rồi xem một tuần sau chuyện gì xảy ra.</p>
+    <div class="scroll"><table class="bang-chon" id="pq-b"></table></div>
+    <div class="row"><button class="btn main" type="button" id="pq-go">Cho một tuần trôi qua</button></div>
+    <div id="pq-kq" aria-live="polite"></div>
+</div></div>
+<div class="lab" data-act="quyen"><header><h3>Trò chơi 3. Cấp quyền gì là vừa?</h3><span class="pts"></span></header><div class="in"><div id="g-quyen"></div></div></div>
+  <h3>Bảng Kanban</h3>
+  <p>Chia việc bằng miệng thì ai cũng tưởng người khác đang làm. Bảng Kanban có các cột Cần làm, Đang làm, Chờ duyệt, Xong. Mỗi thẻ là một việc nhỏ, có đúng một người chịu trách nhiệm và một ngày hạn. Mỗi người chỉ nên giữ một, hai thẻ ở cột Đang làm.</p>
+<div class="lab" id="bang-viec"><header><h3>Bảng Kanban của nhóm</h3></header><div class="in">
+    <p class="note">Bảng lưu trên trình duyệt này, không gửi đi đâu. Muốn cả nhóm cùng sửa thì chép sang Trello hoặc Google Trang tính.</p><div id="kb"></div>
+</div></div>
+</section>
+
+<section class="part" id="dich-vu">
+  <header><div class="sec">3.2 (tiếp)</div><h2>Công dân số và dịch vụ công</h2></header>
+  <p>Tài khoản định danh VNeID dùng để đăng nhập <a href="https://dichvucong.gov.vn/">Cổng Dịch vụ công quốc gia</a>. Ở Huế, ứng dụng Hue-S nhận phản ánh hiện trường: chụp ảnh ổ gà, đèn đường hỏng, ghi vị trí, rồi theo dõi cơ quan nào đang xử lý. Một phản ánh có ích khi đủ ảnh, địa điểm, thời gian và mô tả đúng sự việc.</p>
+  <p>Bán hàng trên sàn, trên mạng xã hội cũng là kinh doanh. Ngưỡng doanh thu mà hộ, cá nhân kinh doanh chưa phải nộp thuế giá trị gia tăng và thuế thu nhập cá nhân hiện là 1 tỷ đồng một năm, theo Nghị định 141/2026/NĐ-CP. Trước đó là 500 triệu, và nhiều tài liệu cũ vẫn ghi 100 triệu. Vì vậy khi tra thuế, hãy nhìn ngày của văn bản trước khi nhìn con số.</p>
+</section>
+
+<section class="part" id="ung-xu">
+  <header><div class="sec">3.3</div><h2>Ứng xử, góp ý và lừa đảo trên mạng</h2></header>
+  <p>Người đọc không thấy mặt và không nghe giọng bạn, nên một câu ngắn dễ thành câu gắt. Viết hoa toàn bộ giống như hét. Nhắc tên người vắng mặt trong nhóm đông là phê bình trước mặt mọi người. Trước khi gửi, thử hỏi: câu này mình có nói thẳng với người đó không?</p>
+  <p>Góp ý tốt có ba phần: chỉ đúng chỗ, nói vấn đề là gì, đề nghị cách sửa. "Slide 4 nhiều chữ quá, tách bảng số sang slide 5 nhé" làm được ngay. "Bạn làm slide chán thật" thì chỉ làm người ta buồn.</p>
+<div class="lab" data-act="gopy"><header><h3>Trò chơi 4. Góp ý hay công kích?</h3><span class="pts"></span></header><div class="in"><div id="g-gopy"></div></div></div>
+  <h3>Khi có chuyện, làm theo thứ tự</h3>
+  <p>Lúc hoảng người ta hay làm việc dễ trước chứ không phải việc gấp trước. Hãy đọc trước ba quy trình sau.</p>
+  <dl class="defs">
+    <dt>Lỡ chuyển tiền cho kẻ lừa đảo</dt><dd>Gọi ngay tổng đài ngân hàng yêu cầu chặn giao dịch. Đổi mật khẩu và khóa thẻ nếu đã lộ mã. Chụp lại tin nhắn, số tài khoản, biên lai. Trình báo công an nơi ở. Cuối cùng là báo cho người thân, bạn bè để họ không mắc theo.</dd>
+    <dt>Bài đăng của nhóm có thông tin sai, nhiều người chỉ trích</dt><dd>Dừng các bài hẹn giờ. Kiểm tra sự việc và chụp lại. Thống nhất một người trả lời. Đăng lời đính chính nêu rõ sai ở đâu và sửa thế nào. Theo dõi phản hồi, rồi họp rút kinh nghiệm. Xóa bài trong im lặng thường làm mọi thứ tệ hơn, vì ảnh chụp màn hình đã có rồi.</dd>
+    <dt>Tài khoản mạng xã hội bị chiếm</dt><dd>Dùng trang khôi phục chính thức để lấy lại quyền. Đổi mật khẩu. Đăng xuất mọi thiết bị khác. Bật xác thực hai lớp. Nhắn bạn bè đừng tin tin nhắn mượn tiền đã gửi trong lúc mất.</dd>
+  </dl>
+  <p>Kẻ lừa đảo nào cũng cần bạn vội. Tin nhắn giục trong mười phút, đe khóa tài khoản, xin mã OTP, bảo giữ bí mật với gia đình đều là lý do để dừng lại và gọi vào số chính thức mà bạn tự tìm. Có thể báo trang giả mạo tại <a href="https://canhbao.khonggianmang.vn/">canhbao.khonggianmang.vn</a>.</p>
+<div class="lab" data-act="thutu"><header><h3>Trò chơi 5. Việc nào làm trước?</h3><span class="pts"></span></header><div class="in"><div id="g-thutu"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Giáo trình và bài giảng Nhập môn Công nghệ số và Trí tuệ nhân tạo, Trường Đại học Kinh tế, Đại học Huế, chương 3.</li>
+<li>Nghị định 141/2026/NĐ-CP ngày 29/4/2026 sửa đổi Nghị định 68/2026/NĐ-CP về thuế đối với hộ kinh doanh, cá nhân kinh doanh.</li>
+    <li>Shea, V. (1994). Netiquette. Albion Books.</li>
+    <li>Google. <a href="https://support.google.com/drive/answer/2494822?hl=vi">Chia sẻ tệp trong Google Drive</a>.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="../assets/kanban.js?v=5958bff9"></script><script src="nganhang.js?v=c8669264"></script><script src="chuong3.js?v=5449b3c5"></script>
+</body>
+</html>

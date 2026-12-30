@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 2: Nhập môn và ứng dụng trí tuệ nhân tạo</title>
+<meta name="description" content="AI khác tự động hóa ở đâu, máy học từ dữ liệu ra sao, vì sao AI bịa rất trơn tru, khi nào phải có người trong vòng lặp. Học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=3699833f">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Công nghệ số và AI</a>
+  <nav aria-label="Các mục trong chương"><a href="#ai-la-gi">2.1 AI là gì</a><a href="#co-che">2.2 Cơ chế</a><a href="#gioi-han">2.3 Giới hạn</a><a href="#cong-cu">2.4 Công cụ</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 2"><p class="num">kivegun.github.io/cong-nghe-so/chuong-2</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Máy đoán chữ kế tiếp, không tra sự thật</h1>
+    <p>Khung bên là một mô hình ngôn ngữ tí hon, học từ vài chục câu về các thành phố Việt Nam. Bấm một từ để viết tiếp, hoặc để máy tự chọn, rồi xem câu cuối cùng có đúng không.</p>
+    <p class="who">Chương 2, học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="nt0"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="ai-la-gi">
+  <header><div class="sec">2.1</div><h2>AI là gì, và khi nào không cần AI</h2></header>
+  <p>Phần mềm thông thường làm đúng luật người viết ra: đơn trên 300 nghìn thì miễn phí giao hàng. AI học luật từ ví dụ: cho xem hàng nghìn đơn bị hoàn và không bị hoàn, máy tự tìm ra dấu hiệu của đơn dễ hoàn. Cái thứ nhất gọi là tự động hóa. Nó rẻ hơn, chạy đúng mọi lần, và giải thích được từng bước.</p>
+  <p>Phần lớn ứng dụng AI trong doanh nghiệp có cùng một dạng: đưa vào X, nhận về Y. Đưa vào ảnh hóa đơn, nhận về số tiền. Đưa vào lịch sử giao dịch, nhận về khả năng gian lận. Y là một nhãn thì gọi là bài toán phân loại, Y là một con số thì gọi là hồi quy.</p>
+  <div class="scroll"><table>
+    <tr><th>Tên gọi</th><th>Nằm trong</th><th>Làm được gì</th></tr>
+    <tr><td>Trí tuệ nhân tạo (AI)</td><td></td><td>Mọi kỹ thuật khiến máy làm việc vốn cần trí óc con người</td></tr>
+    <tr><td>Học máy (ML)</td><td>AI</td><td>Học quy luật từ dữ liệu, không cần viết từng luật</td></tr>
+    <tr><td>Học sâu (DL)</td><td>ML</td><td>Dùng mạng nơ-ron nhiều lớp, mạnh với ảnh, tiếng nói, văn bản</td></tr>
+    <tr><td>AI tạo sinh (GenAI)</td><td>DL</td><td>Viết chữ, vẽ ảnh, làm nhạc, viết code mới</td></tr>
+  </table></div>
+  <p>Bốn trường hợp nên dừng lại trước khi dùng AI: luật đã rõ và ít ngoại lệ, chưa có dữ liệu, sai một lần là không sửa được, hoặc phải giải thích từng quyết định mà mô hình không giải thích nổi.</p>
+<div class="lab" data-act="aihay"><header><h3>Trò chơi 1. AI hay tự động hóa?</h3><span class="pts"></span></header><div class="in"><div id="g-aihay"></div></div></div>
+<div class="lab" data-act="baitoan"><header><h3>Trò chơi 2. Đưa X vào, muốn nhận Y nào?</h3><span class="pts"></span></header><div class="in"><div id="g-baitoan"></div></div></div>
+</section>
+
+<section class="part" id="co-che">
+  <header><div class="sec">2.2</div><h2>Máy học bằng cách nào</h2></header>
+  <p>Học có giám sát cần dữ liệu đã dán nhãn: tin nhắn này lừa đảo, tin nhắn kia bình thường. Học không giám sát chỉ có dữ liệu, máy tự gom những thứ giống nhau. Học tăng cường thì thử, nhận thưởng hoặc phạt, rồi thử lại. Loại đầu dùng nhiều nhất trong kinh doanh, và chất lượng của nó phụ thuộc vào người dán nhãn.</p>
+<div class="lab" id="nb"><header><h3>Phòng thí nghiệm: dạy máy lọc tin nhắn lừa đảo</h3></header><div class="in">
+    <p>Đây là toàn bộ dữ liệu huấn luyện. Bấm vào nhãn để đổi, mô hình học lại ngay. Phần chấm dùng 12 tin khác mà máy chưa từng thấy.</p>
+    <div class="mau" id="nb-ds"></div>
+    <div class="row"><button class="btn" type="button" id="nb-sai">Gán nhầm thêm 3 nhãn</button><button class="btn" type="button" id="nb-dung">Trả lại nhãn đúng</button></div>
+    <div class="stats" id="nb-kq"></div><div class="say" id="nb-loi" aria-live="polite"></div>
+    <label class="f" for="nb-thu">Gõ một tin nhắn để thử</label><input type="text" id="nb-thu" value="Tài khoản của bạn bị khóa, bấm link để xác minh ngay" autocomplete="off">
+    <div class="xs" id="nb-xs"></div><p class="note" id="nb-tu"></p>
+</div></div>
+  <h3>Mô hình ngôn ngữ lớn</h3>
+  <p>ChatGPT, Gemini hay Claude được luyện để làm một việc: nhìn đoạn chữ đang có, tính xem mẩu chữ nào dễ đứng tiếp theo, chọn một mẩu, rồi lặp lại. Mỗi mẩu gọi là token, thường ngắn hơn một từ. Lượng chữ mô hình nhìn được cùng lúc gọi là cửa sổ ngữ cảnh. Độ ngẫu nhiên khi chọn gọi là nhiệt độ (temperature). Sau đó mô hình còn được tinh chỉnh để trả lời theo yêu cầu, và nhiều công cụ cho nó tra cứu thêm.</p>
+<div class="lab" id="nt"><header><h3>Phòng thí nghiệm: viết tiếp câu</h3></header><div class="in">
+    <div class="two"><div>
+      <label class="f" for="nt-dau">Bắt đầu câu bằng</label><select id="nt-dau"></select>
+      <p class="f">Mô hình nhìn lại bao nhiêu cụm phía trước</p>
+      <div class="opts inline" id="nt-bac"></div>
+      <label class="f" for="nt-t">Nhiệt độ <output id="nt-to"></output></label><input type="range" id="nt-t" min="0" max="2" step="0.1" value="1">
+      <div class="row"><button class="btn main" type="button" id="nt-1">Máy chọn một cụm</button><button class="btn" type="button" id="nt-het">Viết hết câu</button><button class="btn" type="button" id="nt-lai">Xóa câu</button></div>
+      <button class="btn" type="button" id="nt-100">Viết 200 câu rồi đếm câu sai</button>
+    </div><div>
+      <p class="dang" id="nt-cau"></p><div class="xs" id="nt-xs"></div><div class="say" id="nt-s" aria-live="polite"></div>
+    </div></div>
+    <details><summary>Các câu mô hình đã học</summary><div id="nt-kho" class="note"></div></details>
+</div></div>
+  <p>Thử ba việc. Cho mô hình nhìn một cụm rồi viết 200 câu với Huế. Đổi sang ba cụm và viết lại. Cuối cùng chọn Quảng Ngãi, nơi không có trong dữ liệu học: máy vẫn viết ra tên một con sông, giọng chắc chắn y như khi nó biết. Đó là ảo giác (hallucination).</p>
+</section>
+
+<section class="part" id="gioi-han">
+  <header><div class="sec">2.3</div><h2>Giới hạn, rủi ro và người trong vòng lặp</h2></header>
+  <p>AI bịa vì nó được luyện để viết ra câu nghe hợp lý, và một câu sai vẫn có thể rất hợp lý. Mô hình đời mới bớt bịa và đôi khi nói rằng mình không biết, nhưng không có dấu hiệu nào trên mặt chữ cho bạn phân biệt chỗ đúng với chỗ sai. Năm 2023, hai luật sư ở New York nộp cho tòa một bản biện hộ có sáu án lệ do ChatGPT bịa ra. Tòa phạt họ và công ty 5.000 USD (vụ Mata kiện Avianca).</p>
+<div class="lab" data-act="aogiac"><header><h3>Trò chơi 3. Bắt lỗi bản tóm tắt của AI</h3><span class="pts"></span></header><div class="in"><div id="g-aogiac"></div></div></div>
+  <h3>Thiên lệch</h3>
+  <p>Amazon từng thử một công cụ chấm hồ sơ xin việc, luyện trên hồ sơ mười năm trước, phần lớn là của nam. Công cụ hạ điểm những hồ sơ có chữ "women's", chẳng hạn đội trưởng câu lạc bộ cờ vua nữ. Theo Reuters (10/2018), công ty đã bỏ dự án. Máy không ghét ai. Nó chép lại quá khứ.</p>
+  <h3>Dữ liệu đi đâu khi bạn dán vào khung chat</h3>
+  <p>Năm 2023, một số kỹ sư Samsung dán mã nguồn nội bộ vào ChatGPT, sau đó công ty cấm dùng AI tạo sinh trên thiết bị của mình. Dùng công cụ AI mà tổ chức không biết gọi là Shadow AI. Trước khi dán, hỏi: nếu đoạn này xuất hiện trên mạng ngày mai thì ai bị hại?</p>
+  <h3>Ai chịu trách nhiệm khi máy sai</h3>
+  <p>Luật Trí tuệ nhân tạo của Việt Nam (số 134/2025/QH15, hiệu lực từ 1/3/2026) xếp hệ thống AI theo ba mức rủi ro: cao, trung bình và thấp, mức càng cao thì nghĩa vụ càng nặng. Với người dùng, cách làm gọn nhất là để máy xử lý phần chắc chắn và chuyển phần lưỡng lự cho người. Cách này gọi là human-in-the-loop.</p>
+<div class="lab" id="hl"><header><h3>Phòng thí nghiệm: đặt ngưỡng giao việc cho máy</h3></header><div class="in">
+    <p>Một quỹ tín dụng có 400 hồ sơ vay (số liệu mô phỏng). Máy chấm mỗi hồ sơ từ 0 đến 100, điểm cao là đáng tin. Kéo hai ngưỡng: dưới ngưỡng thấp máy tự từ chối, trên ngưỡng cao máy tự duyệt, ở giữa chuyển cho người. Giả định người xem thì quyết đúng.</p>
+    <div class="two"><div>
+      <label class="f" for="hl-a">Dưới mức này máy từ chối <output id="hl-ao"></output></label><input type="range" id="hl-a" min="0" max="100" value="50">
+      <label class="f" for="hl-b">Trên mức này máy duyệt <output id="hl-bo"></output></label><input type="range" id="hl-b" min="0" max="100" value="50">
+      <div class="stats" id="hl-kq"></div>
+    </div><div><div id="hl-ve"></div><div class="say" id="hl-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="vonglap"><header><h3>Bài tập 4. Giao cho máy bao nhiêu?</h3><span class="pts"></span></header><div class="in"><div id="g-vonglap"></div></div></div>
+<div class="lab" data-act="gioihan"><header><h3>Trò chơi 5. Việc này dùng AI thế nào?</h3><span class="pts"></span></header><div class="in"><div id="g-gioihan"></div></div></div>
+</section>
+
+<section class="part" id="cong-cu">
+  <header><div class="sec">2.4</div><h2>Chọn công cụ theo việc</h2></header>
+  <p>Đừng hỏi công cụ nào tốt nhất. Hỏi xem việc của mình cần gì: cần dựa trên tài liệu mình có, cần tin mới, cần tính toán, hay cần hình.</p>
+  <div class="scroll"><table>
+    <tr><th>Việc</th><th>Nên thử</th><th>Nhớ kiểm</th></tr>
+    <tr><td>Hỏi đáp trên giáo trình, báo cáo của mình</td><td><a href="https://notebooklm.google.com/">NotebookLM</a></td><td>Bấm vào trích dẫn, đọc đoạn gốc</td></tr>
+    <tr><td>Tìm tin, tìm nguồn trên web</td><td><a href="https://www.perplexity.ai/">Perplexity</a>, hoặc trợ lý AI có bật tìm kiếm</td><td>Mở từng đường dẫn, xem ai viết, viết khi nào</td></tr>
+    <tr><td>Lên ý, viết nháp, sửa câu chữ</td><td><a href="https://gemini.google.com/">Gemini</a>, <a href="https://chatgpt.com/">ChatGPT</a>, <a href="https://claude.ai/">Claude</a></td><td>Tên riêng, con số, nguồn</td></tr>
+    <tr><td>Tính toán, tổng hợp bảng số</td><td>Google Trang tính, Excel</td><td>Công thức. Đừng để AI cộng nhẩm</td></tr>
+    <tr><td>Tờ rơi, trình chiếu</td><td><a href="https://www.canva.com/">Canva</a></td><td>Quyền dùng ảnh, chữ có đọc được không</td></tr>
+    <tr><td>Xem người ta đang quan tâm gì</td><td><a href="https://trends.google.com/">Google Trends</a></td><td>Thang 0 đến 100 là mức tương đối, không phải số lượt tìm</td></tr>
+  </table></div>
+  <p>Cách ra lệnh cho AI nằm ở <a href="../chuong-4/#prompt">chương 4</a>, có khung soạn câu lệnh để thực hành.</p>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Giáo trình và bài giảng Nhập môn Công nghệ số và Trí tuệ nhân tạo, Trường Đại học Kinh tế, Đại học Huế, chương 2.</li>
+<li>Ng, A. AI For Everyone. DeepLearning.AI, Coursera.</li>
+    <li>Mata v. Avianca, Inc., 678 F. Supp. 3d 443 (S.D.N.Y. 2023).</li>
+    <li>Dastin, J. (10/10/2018). Amazon scraps secret AI recruiting tool that showed bias against women. Reuters.</li>
+    <li>Luật Trí tuệ nhân tạo số 134/2025/QH15.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="nganhang.js?v=5a21f1a1"></script><script src="chuong2.js?v=cb05380b"></script>
+</body>
+</html>

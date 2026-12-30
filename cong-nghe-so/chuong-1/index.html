@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 1: Khai thác dữ liệu và thông tin</title>
+<meta name="description" content="Từ con số đến quyết định, tìm kiếm có phương pháp, ba tầng nguồn tin, đặt tên tệp và sao lưu 3-2-1. Học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=3699833f">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Công nghệ số và AI</a>
+  <nav aria-label="Các mục trong chương"><a href="#du-lieu">1.1 Dữ liệu</a><a href="#tim-kiem">1.2 Tìm kiếm</a><a href="#nguon-tin">1.3 Nguồn tin</a><a href="#luu-tru">1.3 Lưu trữ</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 1"><p class="num">kivegun.github.io/cong-nghe-so/chuong-1</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Con số 500 nói lên điều gì?</h1>
+    <p>Chẳng nói gì cả, cho đến khi biết nó là 500 cái gì, của ai, vào lúc nào và so với bao nhiêu. Thêm từng mảnh thông tin ở khung bên và xem lời kết luận đổi chiều.</p>
+    <p class="who">Chương 1, học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="nt"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="du-lieu">
+  <header><div class="sec">1.1</div><h2>Dữ liệu, thông tin và nội dung số</h2></header>
+  <p>Dữ liệu là những ghi nhận rời rạc: một con số, một bấm nút, một bức ảnh. Thông tin là dữ liệu đã đặt vào ngữ cảnh nên trả lời được một câu hỏi. Cửa hàng không cần thêm số, cửa hàng cần biết nên làm gì vào ngày mai, và con đường đi tới đó có năm chặng.</p>
+  <ol class="flow">
+    <li><b>Dữ liệu</b>Doanh thu tháng 5 ghi 500 triệu đồng.</li>
+    <li><b>Thông tin</b>Thấp hơn tháng 4 một trăm triệu.</li>
+    <li><b>Tri thức</b>Năm nào sinh viên nghỉ hè doanh thu cũng giảm.</li>
+    <li><b>Quyết định</b>Chuyển hướng sang khách du lịch trong ba tháng hè.</li>
+    <li><b>Hành động</b>Đổi thực đơn, in bảng giá song ngữ trước ngày 1/6.</li>
+  </ol>
+  <h3>Dữ liệu sinh ra từ đâu</h3>
+  <p>Có ba cơ chế. Con người chủ động nhập, như điền phiếu khảo sát. Hệ thống tự ghi khi giao dịch xảy ra, như hóa đơn điện tử. Thiết bị và phần mềm ghi lại dấu vết, như vị trí GPS hay thời gian dừng ở một trang. Loại thứ ba lớn nhất và cũng là loại người dùng ít để ý nhất.</p>
+  <h3>Ba dạng tổ chức</h3>
+  <div class="scroll"><table>
+    <tr><th>Dạng</th><th>Nhận ra bằng cách nào</th><th>Ví dụ</th></tr>
+    <tr><td>Có cấu trúc</td><td>Nằm gọn trong hàng và cột, cột nào cũng có kiểu cố định</td><td>Bảng chấm công, danh mục hàng hóa</td></tr>
+    <tr><td>Bán cấu trúc</td><td>Không thành bảng nhưng có nhãn đánh dấu từng phần</td><td>Tệp JSON, XML, email (có người gửi, tiêu đề, ngày)</td></tr>
+    <tr><td>Phi cấu trúc</td><td>Phải đọc, nghe, xem mới biết bên trong có gì</td><td>Ảnh, ghi âm cuộc gọi, đoạn bình luận</td></tr>
+  </table></div>
+<div class="lab" data-act="cautruc"><header><h3>Trò chơi 1. Dữ liệu dạng nào?</h3><span class="pts"></span></header><div class="in"><div id="g-cautruc"></div></div></div>
+  <h3>Nguồn dữ liệu nhìn theo hai chiều</h3>
+  <p>Chiều thứ nhất là nơi giữ dữ liệu: trong tổ chức của bạn (nội bộ) hay bên ngoài. Chiều thứ hai là ai thu thập và vì mục đích gì: bạn tự thu thập cho đúng câu hỏi đang nghiên cứu thì là sơ cấp, dùng lại số người khác đã thu thập thì là thứ cấp. Số liệu của Cục Thống kê rất đáng tin, nhưng với bài của bạn nó vẫn là thứ cấp, vì bạn không phải người đi thu thập. Đáng tin và sơ cấp là hai chuyện khác nhau.</p>
+<div class="lab" data-act="nguon"><header><h3>Trò chơi 2. Nguồn nào, sơ cấp hay thứ cấp?</h3><span class="pts"></span></header><div class="in"><div id="g-nguon"></div></div></div>
+<div class="lab" data-act="docso"><header><h3>Bài tập 3. Từ dữ liệu ra thông tin</h3><span class="pts"></span></header><div class="in"><div id="g-docso"></div></div></div>
+</section>
+
+<section class="part" id="tim-kiem">
+  <header><div class="sec">1.2</div><h2>Tìm kiếm có phương pháp</h2></header>
+  <p>Duyệt là để nền tảng dẫn đi, tìm kiếm là tự mình đặt câu hỏi. Lướt mạng xã hội cả buổi vẫn có thể chỉ gặp một phía của câu chuyện, vì thuật toán ưu tiên thứ giống với những gì bạn từng dừng lại xem. Hiện tượng này gọi là bong bóng lọc (filter bubble). Dùng duyệt để lấy ý tưởng ban đầu, rồi chuyển sang tìm kiếm.</p>
+  <h3>Từ đề tài rộng xuống từ khóa</h3>
+  <p>"Thương mại điện tử" chưa phải là câu hỏi. "Sinh viên ở Huế chi bao nhiêu mỗi tháng cho mua sắm trực tuyến năm 2025?" thì tìm được, vì có đủ đối tượng, đại lượng, nơi chốn và thời gian. Tách câu hỏi thành từng khái niệm, mỗi khái niệm liệt kê các cách gọi khác nhau, bạn có ma trận từ khóa.</p>
+  <div class="scroll"><table>
+    <tr><th>Khái niệm</th><th>Cách gọi 1</th><th>Cách gọi 2</th><th>Tiếng Anh</th></tr>
+    <tr><td>Đối tượng</td><td>sinh viên</td><td>người trẻ</td><td>university students</td></tr>
+    <tr><td>Hành vi</td><td>mua sắm trực tuyến</td><td>thương mại điện tử</td><td>online shopping</td></tr>
+    <tr><td>Nơi chốn</td><td>Huế</td><td>miền Trung</td><td>Hue, Central Vietnam</td></tr>
+  </table></div>
+  <p>Ghép các ô cùng hàng bằng OR, ghép các hàng với nhau bằng dấu cách. Google hiểu dấu cách là AND.</p>
+  <div class="scroll"><table>
+    <tr><th>Viết</th><th>Nghĩa</th></tr>
+    <tr><td><code>"mua sắm trực tuyến"</code></td><td>Đúng nguyên cụm này</td></tr>
+    <tr><td><code>"mua sắm trực tuyến" OR "thương mại điện tử"</code></td><td>Có một trong hai cụm. OR phải viết hoa</td></tr>
+    <tr><td><code>huế -tour</code></td><td>Có Huế, bỏ trang có chữ tour. Thư viện số thường dùng NOT, Google dùng dấu trừ viết liền</td></tr>
+    <tr><td><code>site:gov.vn</code></td><td>Chỉ tìm trong các trang có đuôi này</td></tr>
+    <tr><td><code>filetype:pdf</code></td><td>Chỉ lấy tệp PDF. Hợp để tìm báo cáo</td></tr>
+    <tr><td><code>intitle:"cà phê"</code></td><td>Cụm từ phải nằm trong tiêu đề</td></tr>
+  </table></div>
+<div class="lab" id="tk"><header><h3>Phòng thí nghiệm tìm kiếm</h3></header><div class="in">
+    <p>Kho dưới đây có <span id="tk-n"></span> tài liệu giả lập, tên miền kết thúc bằng <code>.vidu</code>. Các toán tử chạy giống Google. Gõ thử, có thể gõ không dấu.</p>
+    <form class="row cu" id="tk-f"><input type="text" id="tk-q" aria-label="Câu tìm kiếm" value="thương mại điện tử" autocomplete="off" spellcheck="false" style="flex:1 1 16rem;width:auto"><button class="btn main" type="submit">Tìm</button></form>
+    <div class="row cmds" id="tk-mau"></div>
+    <p id="tk-kq" role="status"></p><ul class="kho" id="tk-ds"></ul>
+</div></div>
+<div class="lab" data-act="timkiem"><header><h3>Trò chơi 4. Săn tài liệu</h3><span class="pts"></span></header><div class="in"><div id="g-timkiem"></div></div></div>
+</section>
+
+<section class="part" id="nguon-tin">
+  <header><div class="sec">1.3</div><h2>Ba tầng nguồn tin</h2></header>
+  <p>Hỏi trợ lý AI một con số, bạn nhận được câu trả lời trong vài giây. Câu hỏi còn lại là con số đó đến từ đâu.</p>
+  <dl class="defs">
+    <dt>Tầng 1: AI trả lời từ trí nhớ</dt><dd>Mô hình viết ra theo những gì đã học, không mở tài liệu nào. Dùng để gợi ý, giải thích khái niệm. Con số ở tầng này chưa được phép vào bài.</dd>
+    <dt>Tầng 2: AI tự tra cứu và đưa đường dẫn</dt><dd>Có chỗ để kiểm. Nhưng AI chọn trang thay bạn, có thể chọn trang kém, đọc sai hoặc lấy số cũ. Phải bấm vào đường dẫn và thấy tận mắt.</dd>
+    <dt>Tầng 3: Bạn khoanh vùng tài liệu gốc</dt><dd>Bạn tự tìm đúng báo cáo, tải tệp, đưa vào NotebookLM hoặc tự đọc, và chỉ được số trang. Mọi con số trong bài nộp phải lên tới tầng này.</dd>
+  </dl>
+  <p>Nâng một con số từ tầng 1 lên tầng 3 đi theo đường này: hỏi AI xem số liệu loại đó do cơ quan nào công bố, vào thẳng trang của cơ quan, tải báo cáo, tìm bảng có con số rồi ghi tên báo cáo, năm và số trang. Thống kê quốc gia hiện nằm ở <a href="https://www.nso.gov.vn/">nso.gov.vn</a> của Cục Thống kê.</p>
+  <p>Trước khi đưa một con số vào bài, tự hỏi bốn câu: ai công bố, công bố khi nào, đo bằng cách nào trên bao nhiêu người, và mình đã nhìn thấy nó trong tài liệu gốc chưa.</p>
+<div class="lab" data-act="bactang"><header><h3>Trò chơi 5. Con số này ở tầng mấy?</h3><span class="pts"></span></header><div class="in"><div id="g-bactang"></div></div></div>
+</section>
+
+<section class="part" id="luu-tru">
+  <header><div class="sec">1.3 (tiếp)</div><h2>Đặt tên, sắp xếp và sao lưu</h2></header>
+  <p>Tệp <code>baocao_final_sua_cuoi2.docx</code> chỉ người vừa lưu mới hiểu, mà cũng chỉ hiểu trong tuần đó. Tên tệp tốt cho biết môn nào, loại gì, nội dung gì, ngày nào, bản thứ mấy. Viết ngày theo năm, tháng, ngày để máy tự xếp đúng thứ tự.</p>
+<div class="lab" id="ten"><header><h3>Công cụ đặt tên tệp</h3></header><div class="in">
+    <div class="two"><div>
+      <div class="doi"><div><label class="f" for="t-mon">Môn hoặc dự án</label><input type="text" id="t-mon" value="Công nghệ số"></div><div><label class="f" for="t-loai">Loại tài liệu</label><input type="text" id="t-loai" value="Báo cáo"></div></div>
+      <label class="f" for="t-nd">Nội dung</label><input type="text" id="t-nd" value="Khảo sát cà phê Huế">
+      <div class="doi"><div><label class="f" for="t-ngay">Ngày</label><input type="date" id="t-ngay"></div><div><label class="f" for="t-v">Bản thứ</label><input type="number" id="t-v" min="1" max="99" value="3"></div></div>
+      <div class="ra num" id="t-ra"></div><button class="btn" type="button" id="t-c">Chép tên tệp</button>
+    </div><div>
+      <label class="f" for="t-kt">Kiểm tra tên một tệp bạn đang có</label><input type="text" id="t-kt" value="bao cao FINAL (2) mới nhất.docx"><div id="t-kq"></div>
+    </div></div>
+</div></div>
+  <p>Thư mục dự án chỉ cần ba ngăn: <code>01_Nguon_goc</code> giữ tệp tải về, không bao giờ sửa; <code>02_Dang_lam</code> cho bản nháp; <code>03_Ban_nop</code> cho bản đã gửi đi. Thông tin mô tả một tệp như ngày tạo, tác giả, nơi chụp gọi là siêu dữ liệu. Nó giúp tìm lại tệp, nhưng cũng có thể làm lộ địa chỉ nhà nếu bạn gửi ảnh gốc chụp ở nhà.</p>
+  <h3>Quy tắc 3-2-1</h3>
+  <p>Có ba bản, trên hai loại phương tiện, một bản để ở nơi khác. Nhiều người yên tâm vì đã bật đồng bộ đám mây. Đồng bộ chép mọi thay đổi, kể cả thay đổi sai: xóa nhầm trên máy thì trên đám mây cũng mất, trừ khi dịch vụ còn giữ phiên bản cũ.</p>
+<div class="lab" id="sl"><header><h3>Phòng thí nghiệm thảm họa</h3></header><div class="in">
+    <p>Chọn cách bạn đang giữ đồ án, rồi cho sự cố xảy ra.</p>
+    <div class="two"><div id="sl-b"></div><div><div class="stats" id="sl-d"></div><div class="say" id="sl-s" aria-live="polite"></div></div></div>
+    <div class="scroll"><table id="sl-t" class="nho"></table></div>
+</div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Giáo trình và bài giảng Nhập môn Công nghệ số và Trí tuệ nhân tạo, Trường Đại học Kinh tế, Đại học Huế, chương 1.</li>
+<li>Ackoff, R. L. (1989). From data to wisdom. Journal of Applied Systems Analysis, 16, 3-9.</li>
+    <li>Vuorikari, R., Kluzer, S., Punie, Y. (2022). DigComp 2.2: The Digital Competence Framework for Citizens. Publications Office of the European Union.</li>
+    <li>Cục Thống kê, Bộ Tài chính. <a href="https://www.nso.gov.vn/">nso.gov.vn</a></li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="nganhang.js?v=a0ce0024"></script><script src="chuong1.js?v=13073217"></script>
+</body>
+</html>

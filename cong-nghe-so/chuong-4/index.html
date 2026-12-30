@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 4: Sáng tạo nội dung số cùng AI</title>
+<meta name="description" content="Quy trình bốn bước, câu lệnh bốn ô, thiết kế tờ rơi đọc được, giấy phép Creative Commons, khai báo dùng AI, đọc và sửa code do AI viết. Học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=3699833f">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Công nghệ số và AI</a>
+  <nav aria-label="Các mục trong chương"><a href="#quy-trinh">4.1 Quy trình</a><a href="#prompt">4.2 Câu lệnh</a><a href="#thiet-ke">4.3 Thiết kế</a><a href="#ban-quyen">4.4 Bản quyền</a><a href="#lap-trinh">4.5 Lập trình</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 4"><p class="num">kivegun.github.io/cong-nghe-so/chuong-4</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Hỏi rõ thì máy mới làm đúng</h1>
+    <p>Cùng một việc, bốn mức câu lệnh. Bấm từng mức để thấy thiếu thông tin nào thì AI phải tự đoán chỗ đó.</p>
+    <p class="who">Chương 4, học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="mm"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="quy-trinh">
+  <header><div class="sec">4.1</div><h2>Bốn bước làm một nội dung</h2></header>
+  <ol class="flow">
+    <li><b>Hỏi gì</b>Viết cho ai đọc, để họ làm gì. Bước này của người.</li>
+    <li><b>Tìm nguồn</b>Số liệu, ảnh, trích dẫn từ tài liệu gốc.</li>
+    <li><b>AI viết nháp</b>Đưa nguồn vào, xin vài phương án.</li>
+    <li><b>Người sửa</b>Kiểm số, thêm điều mình biết, ký tên chịu trách nhiệm.</li>
+  </ol>
+  <p>Nhiều bài làm bằng AI đọc giống nhau vì người viết bỏ qua bước một và bước bốn. Mô hình không biết quán của bạn nằm trong hẻm nhỏ, không biết khách quen hay hỏi món gì. Những chi tiết đó phải đến từ bạn.</p>
+</section>
+
+<section class="part" id="prompt">
+  <header><div class="sec">4.2</div><h2>Câu lệnh bốn ô</h2></header>
+  <dl class="defs">
+    <dt>Vai trò</dt><dd>AI trả lời với tư cách ai. Vai quyết định giọng và độ sâu.</dd>
+    <dt>Bối cảnh</dt><dd>Người đọc là ai, ở đâu, có sẵn dữ kiện gì, ràng buộc gì.</dd>
+    <dt>Việc cần làm</dt><dd>Một động từ rõ: viết, so sánh, rút gọn, tìm lỗi.</dd>
+    <dt>Định dạng</dt><dd>Bao nhiêu chữ, bảng hay đoạn văn, giọng nào, tránh gì.</dd>
+  </dl>
+  <p>Kết quả chưa vừa ý thì tìm xem ô nào còn mơ hồ và sửa đúng ô đó. Gõ lại cả câu lệnh thì bạn không biết điều gì đã làm nó tốt lên.</p>
+<div class="lab" id="pr"><header><h3>Khung soạn câu lệnh</h3></header><div class="in">
+    <div class="row cmds" id="pr-mau"></div>
+    <div class="two"><div>
+      <label class="f" for="pr-0">Vai trò</label><textarea id="pr-0" rows="2"></textarea>
+      <label class="f" for="pr-1">Bối cảnh</label><textarea id="pr-1" rows="4"></textarea>
+      <label class="f" for="pr-2">Việc cần làm</label><textarea id="pr-2" rows="2"></textarea>
+      <label class="f" for="pr-3">Định dạng</label><textarea id="pr-3" rows="3"></textarea>
+    </div><div>
+      <div id="pr-kt"></div><div class="say" id="pr-s" aria-live="polite"></div>
+      <div class="ra" id="pr-ra"></div>
+      <div class="row"><button class="btn main" type="button" id="pr-c">Chép câu lệnh</button><a class="btn" href="https://gemini.google.com/" target="_blank" rel="noopener">Mở Gemini</a><a class="btn" href="https://chatgpt.com/" target="_blank" rel="noopener">Mở ChatGPT</a><a class="btn" href="https://claude.ai/" target="_blank" rel="noopener">Mở Claude</a></div>
+      <p class="note">Trang này không gửi câu lệnh đi đâu. Bạn chép rồi dán vào công cụ mình chọn.</p>
+    </div></div>
+</div></div>
+<div class="lab" data-act="thieuo"><header><h3>Trò chơi 1. Câu lệnh này thiếu ô nào?</h3><span class="pts"></span></header><div class="in"><div id="g-thieuo"></div></div></div>
+</section>
+
+<section class="part" id="thiet-ke">
+  <header><div class="sec">4.3</div><h2>Tờ rơi đọc được trong ba giây</h2></header>
+  <p>Người đi ngang chỉ liếc qua. Ba lỗi hay gặp nhất là quá nhiều chữ, chữ chìm vào nền, và mọi thứ to bằng nhau nên không biết nhìn đâu trước. Chuẩn WCAG đòi chữ thường đạt tỉ lệ tương phản ít nhất 4,5:1 so với nền. Các mốc còn lại trong khung dưới là kinh nghiệm: tiêu đề to ít nhất gấp đôi chữ thường, không quá 40 chữ, không quá hai kiểu chữ.</p>
+<div class="lab" id="xuong"><header><h3>Xưởng tờ rơi</h3></header><div class="in">
+    <div id="pt"></div>
+</div></div>
+<div class="lab" data-act="poster"><header><h3>Trò chơi 2. Cứu tờ rơi</h3><span class="pts"></span></header><div class="in"><div id="g-poster"></div></div></div>
+</section>
+
+<section class="part" id="ban-quyen">
+  <header><div class="sec">4.4</div><h2>Dùng của người khác và khai báo phần của AI</h2></header>
+  <p>Ảnh tìm được trên Google vẫn có chủ. Không thấy ghi giấy phép thì phải hiểu là không được dùng tự do. Giấy phép Creative Commons cho phép dùng với điều kiện viết ngay trong tên.</p>
+  <div class="scroll"><table>
+    <tr><th>Ký hiệu</th><th>Điều kiện</th></tr>
+    <tr><td>BY</td><td>Phải ghi tên tác giả, nguồn và giấy phép</td></tr>
+    <tr><td>SA</td><td>Nếu sửa rồi chia sẻ thì bản mới phải mang cùng giấy phép</td></tr>
+    <tr><td>NC</td><td>Không dùng vào mục đích thương mại</td></tr>
+    <tr><td>ND</td><td>Không chia sẻ bản đã sửa đổi</td></tr>
+    <tr><td>CC0</td><td>Tác giả từ bỏ quyền, dùng thoải mái. Vẫn nên ghi nguồn</td></tr>
+  </table></div>
+  <p>Ghi nguồn đủ gồm tên tác phẩm, tác giả, đường dẫn và giấy phép. Ví dụ: "Cầu Trường Tiền" của Nguyễn A, CC BY 4.0, kèm liên kết tới trang gốc.</p>
+<div class="lab" data-act="giayphep"><header><h3>Trò chơi 3. Dùng thế này có được không?</h3><span class="pts"></span></header><div class="in"><div id="g-giayphep"></div></div></div>
+  <h3>Nội dung do AI tạo</h3>
+  <p>Luật Sở hữu trí tuệ sửa đổi (số 131/2025/QH15, hiệu lực từ 1/4/2026) không bảo hộ sản phẩm do AI tự động tạo ra như tác phẩm của con người. Người dùng AI có đóng góp sáng tạo đáng kể thì có thể được coi là tác giả. Vì vậy hãy giữ lại các bản nháp và những chỗ bạn đã sửa: đó là bằng chứng cho phần đóng góp của bạn.</p>
+  <p>Khai báo dùng AI cần trả lời bốn câu: dùng công cụ nào, dùng vào việc gì, phần nào do người quyết định, và số liệu đã kiểm ra sao. Mỗi môn, mỗi giảng viên cho phép ở mức khác nhau, nên hỏi trước khi làm.</p>
+<div class="lab" id="kh"><header><h3>Soạn lời khai báo</h3></header><div class="in">
+    <div class="two"><div>
+      <label class="f" for="kh-cc">Công cụ và thời gian dùng</label><input type="text" id="kh-cc" value="Gemini, tháng 5/2026">
+      <p class="f">Đã nhờ AI làm gì</p><div id="kh-v"></div>
+      <label class="f" for="kh-n">Phần do nhóm tự làm và quyết định</label><textarea id="kh-n" rows="3">chọn đề tài, phỏng vấn 12 khách và viết phần kết luận</textarea>
+      <p class="f">Kiểm chứng</p><div id="kh-k"></div>
+    </div><div><div class="ra" id="kh-ra"></div><button class="btn main" type="button" id="kh-c">Chép lời khai báo</button><div class="say" id="kh-s" aria-live="polite"></div></div></div>
+</div></div>
+</section>
+
+<section class="part" id="lap-trinh">
+  <header><div class="sec">4.5</div><h2>Lập trình cơ bản cùng AI</h2></header>
+  <p>AI viết code rất nhanh. Phần của bạn là nói rõ cần gì, đọc hiểu nó làm gì và thử những trường hợp lắt léo. Bốn thao tác của tư duy máy tính giúp nói rõ: chia nhỏ bài toán, tìm chỗ lặp lại, bỏ chi tiết thừa, viết thành từng bước.</p>
+  <p>Ví dụ quán chè muốn tính tiền: mỗi ly 15.000 đồng, mua từ 10 ly giảm 10%. Viết ra giấy trước, chưa cần ngôn ngữ nào, gọi là mã giả:</p>
+  <pre class="go">nhập số ly
+tiền = số ly × 15000
+nếu số ly từ 10 trở lên: tiền = tiền × 0,9
+in tiền</pre>
+  <p>Chuyển sang Python chỉ còn là đổi chữ. Sửa số ly rồi chạy lại, nhất là các số 9, 10 và 0.</p>
+<div class="py">
+so_ly = 10
+tien = so_ly * 15000
+if so_ly >= 10:
+    tien = tien * 0.9
+print("Số tiền phải trả:", round(tien), "đồng")
+</div>
+  <p>Vòng lặp làm một việc cho từng phần tử trong danh sách. Biến <code>tong</code> bắt đầu từ 0 và lớn dần.</p>
+<div class="py">
+don = [45000, 120000, 30000, 80000]
+tong = 0
+for tien in don:
+    tong = tong + tien
+    print("Vừa cộng", tien, "nên tổng là", tong)
+print("Trung bình một đơn:", tong / len(don))
+</div>
+<div class="lab" data-act="docma"><header><h3>Bài tập 4. Đọc code, đoán kết quả</h3><span class="pts"></span></header><div class="in"><div id="g-docma"></div></div></div>
+  <h3>Ca biên</h3>
+  <p>Code do AI viết thường chạy đúng với ví dụ bình thường và sai ở mép: đúng ngưỡng 10 ly, danh sách rỗng, số âm. Khi nhờ AI viết, hãy yêu cầu luôn ba phép thử ở mép, rồi tự tính tay để so.</p>
+<div class="lab" data-act="suacode"><header><h3>Bài tập 5. Sửa code AI viết sai</h3><span class="pts"></span></header><div class="in"><div id="g-suacode"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Giáo trình và bài giảng Nhập môn Công nghệ số và Trí tuệ nhân tạo, Trường Đại học Kinh tế, Đại học Huế, chương 4.</li>
+<li>W3C. <a href="https://www.w3.org/TR/WCAG22/#contrast-minimum">Web Content Accessibility Guidelines 2.2, tiêu chí 1.4.3</a>.</li>
+    <li>Creative Commons. <a href="https://creativecommons.org/share-your-work/cclicenses/">About CC Licenses</a>.</li>
+    <li>Luật số 131/2025/QH15 sửa đổi, bổ sung một số điều của Luật Sở hữu trí tuệ.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="../assets/python.js?v=627874c6"></script><script src="nganhang.js?v=57198dd9"></script><script src="chuong4.js?v=ff771ce9"></script>
+</body>
+</html>

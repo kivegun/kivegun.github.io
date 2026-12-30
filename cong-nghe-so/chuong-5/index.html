@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 5: An toàn, sức khỏe, liêm chính và đạo đức AI</title>
+<meta name="description" content="Bẫy tâm lý của kẻ lừa đảo, mật khẩu, dữ liệu cá nhân và ẩn danh hóa, sức khỏe khi dùng màn hình, liêm chính học thuật thời AI. Học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=3699833f">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Công nghệ số và AI</a>
+  <nav aria-label="Các mục trong chương"><a href="#an-toan">5.1 An toàn</a><a href="#du-lieu">5.1 Dữ liệu cá nhân</a><a href="#suc-khoe">5.2 Sức khỏe</a><a href="#liem-chinh">5.3 Liêm chính</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 5"><p class="num">kivegun.github.io/cong-nghe-so/chuong-5</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Kẻ tấn công nhắm vào người trước, máy sau</h1>
+    <p>Tin nhắn ở khung bên dùng một cái bẫy tâm lý. Đọc như thể nó vừa hiện trên điện thoại của bạn, rồi bấm xem cách gỡ.</p>
+    <p class="who">Chương 5, học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="bay"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="an-toan">
+  <header><div class="sec">5.1</div><h2>Bẫy tâm lý và mã độc</h2></header>
+  <p>Mã độc tống tiền (ransomware) mã hóa tệp rồi đòi tiền chuộc. Phần mềm gián điệp (spyware) ngồi im và chép lại những gì bạn gõ. Cả hai thường vào máy qua một cú bấm của chính chủ nhân: tệp đính kèm lạ, phần mềm bẻ khóa, đường liên kết trong tin nhắn. Vì vậy kẻ xấu đầu tư vào câu chữ nhiều hơn vào kỹ thuật.</p>
+  <dl class="defs">
+    <dt>Sợ hãi, khẩn cấp</dt><dd>"Tài khoản sẽ bị khóa sau 10 phút." Không cho bạn thời gian kiểm tra.</dd>
+    <dt>Tham và tò mò</dt><dd>"Bạn trúng thưởng", "Xem ai đã vào trang của bạn".</dd>
+    <dt>Uy quyền</dt><dd>Giả làm công an, ngân hàng, sếp, giảng viên.</dd>
+    <dt>Lòng trắc ẩn</dt><dd>Người thân gặp nạn, em bé cần mổ gấp.</dd>
+  </dl>
+  <p>AI làm cái bẫy khéo hơn. Đầu năm 2024, một nhân viên tài chính ở Hồng Kông chuyển khoảng 25 triệu USD sau cuộc họp trực tuyến có mặt "giám đốc tài chính" và nhiều đồng nghiệp. Tất cả đều là hình ảnh deepfake. Thấy mặt, nghe giọng không còn đủ để tin. Phải gọi lại bằng số bạn đã lưu từ trước.</p>
+<div class="lab" data-act="hopthu"><header><h3>Trò chơi 1. Tin này giăng bẫy gì?</h3><span class="pts"></span></header><div class="in"><div id="g-hopthu"></div></div></div>
+  <h3>Mật khẩu</h3>
+  <p>Hướng dẫn mới nhất của Viện Tiêu chuẩn và Công nghệ Hoa Kỳ (NIST SP 800-63B-4) coi trọng độ dài: mật khẩu dùng một mình nên từ 15 ký tự, không bắt trộn chữ hoa và ký hiệu, không bắt đổi định kỳ khi chưa có dấu hiệu lộ. Cụm nhiều từ ngẫu nhiên vừa dài vừa dễ nhớ. Quan trọng hơn cả là mỗi nơi một mật khẩu, nhờ trình quản lý mật khẩu nhớ giúp, và bật xác thực hai lớp. Ứng dụng tạo mã hoặc passkey an toàn hơn tin nhắn SMS.</p>
+<div class="lab" id="mk"><header><h3>Phòng thí nghiệm mật khẩu</h3></header><div class="in">
+    <p>Đừng gõ mật khẩu thật của bạn ở đây hay ở bất kỳ trang nào tương tự. Gõ một mật khẩu cùng kiểu là đủ. Trang tính ngay trên máy, không gửi đi.</p>
+    <div class="two"><div><label class="f" for="mk-i">Mật khẩu thử</label><input type="text" id="mk-i" value="Hue2026@" autocomplete="off" spellcheck="false"><div class="row cmds" id="mk-m"></div><button class="btn" type="button" id="mk-t">Tạo cụm sáu tiếng ngẫu nhiên</button></div>
+    <div><div class="stats" id="mk-k"></div><div class="say" id="mk-s" aria-live="polite"></div></div></div>
+    <p class="note">Ước lượng theo số cách kẻ tấn công phải thử. Giả định 10 tỷ lần thử mỗi giây khi trang web lưu mật khẩu cẩu thả, 10 nghìn lần khi lưu đúng cách.</p>
+</div></div>
+</section>
+
+<section class="part" id="du-lieu">
+  <header><div class="sec">5.1 (tiếp)</div><h2>Dữ liệu cá nhân và dấu chân số</h2></header>
+  <p>Dấu chân số chủ động là thứ bạn tự đăng. Dấu chân bị động là thứ thiết bị và trang web ghi lại: vị trí, giờ mở ứng dụng, những gì bạn dừng lại xem. Một tấm ảnh khoe vé máy bay có thể lộ mã đặt chỗ.</p>
+  <p>Từ ngày 1/1/2026, Việt Nam áp dụng Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 356/2025/NĐ-CP, thay cho Nghị định 13/2023. Dữ liệu cá nhân chia làm hai loại. Loại cơ bản gồm họ tên, ngày sinh, địa chỉ, số điện thoại, hình ảnh. Loại nhạy cảm gồm sức khỏe, sinh trắc học, tôn giáo, vị trí qua định vị, tài khoản và giao dịch ngân hàng. Loại sau bị lộ thì hại hơn nhiều nên đòi hỏi bảo vệ chặt hơn.</p>
+<div class="lab" data-act="nhaycam"><header><h3>Trò chơi 2. Cơ bản hay nhạy cảm?</h3><span class="pts"></span></header><div class="in"><div id="g-nhaycam"></div></div></div>
+  <h3>Ẩn danh hóa trước khi chia sẻ</h3>
+  <p>Xóa cột họ tên chưa đủ. Nếu trong bảng chỉ có một phụ nữ 47 tuổi ở phường Kim Long thì hàng xóm nhìn là biết ai. Ba cách hay dùng: cắt bỏ cột không cần, thay tên bằng mã, và khái quát hóa, như đổi 47 thành nhóm 40 đến 49. Một bảng đạt mức k-ẩn danh khi mỗi tổ hợp tuổi, nơi ở, giới tính đều có ít nhất k người giống nhau.</p>
+<div class="lab" id="an-danh"><header><h3>Phòng thí nghiệm ẩn danh hóa</h3></header><div class="in">
+    <p>Mười hai khách hàng hư cấu. Chọn cách xử lý từng cột rồi xem ai còn bị nhận ra.</p><div id="ad"></div>
+</div></div>
+<div class="lab" data-act="andanh"><header><h3>Trò chơi 3. Che đủ mà vẫn dùng được</h3><span class="pts"></span></header><div class="in"><div id="g-andanh"></div></div></div>
+  <p>Trước khi thu thập, hãy hỏi mình có thật sự cần cột đó không. Dữ liệu không thu thì không thể lộ. Cẩn thận cả với giao diện cố tình làm khó (dark pattern): nút Đồng ý to và màu, nút Từ chối mờ và nằm sau ba lần bấm.</p>
+</section>
+
+<section class="part" id="suc-khoe">
+  <header><div class="sec">5.2</div><h2>Sức khỏe và môi trường</h2></header>
+  <p>Nhìn màn hình lâu thì chớp mắt ít đi, mắt khô, mỏi, đau đầu. Quy tắc 20-20-20: cứ 20 phút nhìn vật cách khoảng 6 mét (20 feet) trong 20 giây. Màn hình đặt ngang hoặc hơi thấp hơn tầm mắt, khuỷu tay vuông góc, chân chạm sàn.</p>
+<div class="lab" id="dh"><header><h3>Đồng hồ 20-20-20</h3></header><div class="in">
+    <div class="two"><div><div class="lon" id="dh-g" role="timer">20:00</div><div class="row"><button class="btn main" type="button" id="dh-b">Bắt đầu</button><button class="btn" type="button" id="dh-x">Đặt lại</button></div><p class="note" id="dh-s" aria-live="polite">Để trang này mở ở một thẻ. Tới giờ, tiêu đề thẻ sẽ đổi.</p></div>
+    <div><label class="f" for="dh-h">Mỗi ngày bạn lướt điện thoại không vì việc học hay làm <output id="dh-ho"></output></label><input type="range" id="dh-h" min="0" max="8" step="0.5" value="3"><div class="say" id="dh-k" aria-live="polite"></div></div></div>
+</div></div>
+  <p>Nỗi sợ bỏ lỡ (FOMO) khiến người ta mở điện thoại mà không nhớ mình mở để làm gì. Tắt thông báo của những ứng dụng không phải người thật nhắn, để điện thoại ngoài phòng ngủ: hai thay đổi nhỏ này dễ giữ hơn lời hứa cai hẳn.</p>
+  <p>Thiết bị cũ cũng là chuyện của công dân số. Năm 2022 thế giới thải ra 62 triệu tấn rác điện tử, chỉ 22,3% được ghi nhận là thu gom và tái chế đúng cách. Trước khi bỏ hay bán máy cũ, nhớ xóa sạch dữ liệu và thoát tài khoản.</p>
+</section>
+
+<section class="part" id="liem-chinh">
+  <header><div class="sec">5.3</div><h2>Liêm chính học thuật thời AI</h2></header>
+  <p>Trung tâm Liêm chính học thuật quốc tế (ICAI) nêu các giá trị trung thực, tin cậy, công bằng, tôn trọng, trách nhiệm, và lòng can đảm để giữ những điều đó. Đạo văn là dùng ý hoặc chữ của người khác như của mình. Tự đạo văn là nộp lại bài cũ của mình như bài mới. Nộp chữ của máy như chữ của mình cũng cùng một lỗi: người đọc bị hiểu sai về ai đã làm.</p>
+  <p>Diễn đạt lại (paraphrase) đúng cách gồm bốn bước: đọc đến khi hiểu, gấp tài liệu lại, viết bằng lời mình, rồi mở ra so và ghi nguồn. Thay vài từ đồng nghĩa trong câu gốc vẫn là đạo văn, kể cả khi có ghi nguồn mà không để trong ngoặc kép.</p>
+  <p>Thông tư 49/2026/TT-BGDĐT (hiệu lực từ 15/8/2026) coi AI chỉ là công cụ hỗ trợ, và xếp việc không công bố hoặc công bố không đầy đủ khi quy định nội bộ yêu cầu vào nhóm hành vi vi phạm. Quy định của trường, của môn cho phép tới đâu thì phải hỏi. Có thể hình dung bốn mức:</p>
+  <div class="scroll"><table>
+    <tr><th>Mức</th><th>Được dùng AI để</th><th>Không được</th></tr>
+    <tr><td>0</td><td>Không dùng</td><td>Mọi hình thức, như thi tại lớp</td></tr>
+    <tr><td>1</td><td>Sửa chính tả, câu chữ</td><td>Để AI nghĩ ý hoặc viết đoạn</td></tr>
+    <tr><td>2</td><td>Tìm ý, gợi ý cấu trúc</td><td>Chép đoạn AI viết vào bài</td></tr>
+    <tr><td>3</td><td>Cùng làm với AI, có nhật ký</td><td>Nộp mà không kiểm và không khai báo</td></tr>
+  </table></div>
+<div class="lab" data-act="liemchinh"><header><h3>Trò chơi 4. Được, phải ghi rõ, hay vi phạm?</h3><span class="pts"></span></header><div class="in"><div id="g-liemchinh"></div></div></div>
+  <h3>Máy phát hiện AI có đáng tin không</h3>
+  <p>Nghiên cứu của Liang và cộng sự (2023) cho bảy công cụ phát hiện AI đọc 91 bài luận TOEFL do người viết. Trung bình 61,3% số bài bị gắn nhầm là của máy, vì người học ngoại ngữ hay dùng từ đơn giản, câu đều. Các công cụ về sau khá hơn nhưng vẫn còn gắn cờ nhầm. Kéo các thanh dưới đây để thấy vì sao một tỉ lệ nhầm nhỏ vẫn làm oan nhiều người.</p>
+<div class="lab" id="mp"><header><h3>Phòng thí nghiệm: máy phát hiện AI trong lớp 200 người</h3></header><div class="in">
+    <div class="two"><div>
+      <label class="f" for="mp-a">Bài thật sự do AI viết <output></output></label><input type="range" id="mp-a" min="0" max="60" value="10">
+      <label class="f" for="mp-b">Máy bắt đúng bao nhiêu bài AI <output></output></label><input type="range" id="mp-b" min="40" max="100" value="90">
+      <label class="f" for="mp-c">Máy gắn cờ nhầm bao nhiêu bài của người <output></output></label><input type="range" id="mp-c" min="0" max="62" value="10">
+    </div><div><div id="mp-v"></div><div class="say" id="mp-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="detector"><header><h3>Bài tập 5. Bao nhiêu người bị oan?</h3><span class="pts"></span></header><div class="in"><div id="g-detector"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Giáo trình và bài giảng Nhập môn Công nghệ số và Trí tuệ nhân tạo, Trường Đại học Kinh tế, Đại học Huế, chương 5.</li>
+<li>NIST (2025). <a href="https://pages.nist.gov/800-63-4/sp800-63b.html">SP 800-63B-4, Digital Identity Guidelines: Authentication and Authenticator Management</a>.</li>
+    <li>Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15; Nghị định 356/2025/NĐ-CP.</li>
+    <li>Thông tư 49/2026/TT-BGDĐT ngày 30/6/2026 của Bộ Giáo dục và Đào tạo.</li>
+    <li>Liang, W., Yuksekgonul, M., Mao, Y., Wu, E., Zou, J. (2023). GPT detectors are biased against non-native English writers. Patterns, 4(7), 100779. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10382961/">PMC10382961</a></li>
+    <li>Baldé, C. P. và cộng sự (2024). The Global E-waste Monitor 2024. ITU, UNITAR.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="nganhang.js?v=b07f1508"></script><script src="chuong5.js?v=cd569fe9"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 6: AI trong kinh tế và quản lý</title>
+<meta name="description" content="Làm sạch số liệu, đọc biểu đồ, phân biệt tương quan với nhân quả, kiểm chứng nguồn, tính hòa vốn và bộ công cụ làm đồ án nhóm. Học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=3699833f">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Công nghệ số và AI</a>
+  <nav aria-label="Các mục trong chương"><a href="#du-lieu">6.1 Dữ liệu</a><a href="#van-phong">6.2 Văn phòng</a><a href="#kiem-chung">6.3 Kiểm chứng</a><a href="#do-an">6.4 Đồ án</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 6"><p class="num">kivegun.github.io/cong-nghe-so/chuong-6</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Biểu đồ đúng số vẫn có thể nói dối</h1>
+    <p>Doanh thu hai quý chênh nhau 4%. Kéo điểm bắt đầu của trục đứng ở khung bên và xem 4% trông như thế nào.</p>
+    <p class="who">Chương 6, học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="tr"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="du-lieu">
+  <header><div class="sec">6.1</div><h2>Làm việc với số liệu kinh tế</h2></header>
+  <p>Số liệu vĩ mô như GDP, lạm phát cho biết thời tiết chung. Số liệu ngành cho biết đường đông hay vắng. Số liệu của chính cửa hàng mới cho biết nên làm gì ngày mai. Số nào cũng có độ trễ: báo cáo quý 1 thường ra sau khi quý 1 kết thúc, nên hôm nay bạn đang đọc chuyện của mấy tháng trước.</p>
+  <h3>Rác vào, rác ra</h3>
+  <p>Đưa bảng bẩn cho AI, bạn nhận về lời phân tích trôi chảy của một bảng bẩn. Ba thứ phải tìm trước: ô trống, dòng trùng và giá trị lạ. Tìm thấy giá trị lạ thì hỏi vì sao trước khi xóa. Ngày bán 400 ly có thể do gõ thừa một số 0, cũng có thể là ngày hội.</p>
+<div class="lab" id="ls"><header><h3>Phòng thí nghiệm làm sạch</h3></header><div class="in">
+    <p>Sổ bán hàng 60 ngày của một quán (số mô phỏng), có người gõ vội. Chọn cách xử lý và xem doanh thu trung bình đổi ra sao.</p>
+    <div class="two"><div>
+      <label class="ck"><input type="checkbox" id="ls-t">Bỏ dòng trùng</label>
+      <label class="ck"><input type="checkbox" id="ls-s">Sửa những ngày gõ thừa số 0</label>
+      <label class="f" for="ls-o">Ô trống</label><select id="ls-o"><option value="0">Coi như bán 0 đồng</option><option value="1">Bỏ ngày đó ra khỏi phép tính</option><option value="2">Điền bằng trung vị</option></select>
+      <div class="stats" id="ls-k"></div><div class="say" id="ls-n" aria-live="polite"></div>
+    </div><div><div id="ls-v"></div></div></div>
+    <details><summary>Xem những dòng có vấn đề</summary><div class="scroll"><table class="nho" id="ls-b"></table></div></details>
+</div></div>
+<div class="lab" data-act="donloi"><header><h3>Trò chơi 1. Tìm dòng hỏng</h3><span class="pts"></span></header><div class="in"><div id="g-donloi"></div></div></div>
+  <h3>Chọn hình theo câu hỏi</h3>
+  <p>Xem thay đổi theo thời gian thì dùng đường. So các nhóm thì dùng cột. Xem một đại lượng phân bố ra sao thì dùng histogram. Xem hai đại lượng có đi cùng nhau không thì dùng điểm. Lỗi hay gặp: cắt trục của biểu đồ cột, nối đường các nhóm không có thứ tự, và quên đơn vị, nguồn. Muốn vẽ thử, sang <a href="../../truc-quan-hoa/xuong-ve/">xưởng vẽ của môn Trực quan hóa dữ liệu</a>.</p>
+<div class="lab" data-act="chonhinh"><header><h3>Trò chơi 2. Câu hỏi này vẽ hình gì?</h3><span class="pts"></span></header><div class="in"><div id="g-chonhinh"></div></div></div>
+  <h3>Đi cùng nhau chưa phải là gây ra</h3>
+<div class="lab" id="nq"><header><h3>Phòng thí nghiệm: chè đá có gây say nắng?</h3></header><div class="in">
+    <p>Mỗi điểm là một ngày (số mô phỏng). Ngày bán nhiều chè đá cũng là ngày nhiều người say nắng. Lọc theo thời tiết rồi xem mối liên hệ còn lại bao nhiêu.</p>
+    <div class="opts inline" id="nq-c"></div><div class="two"><div id="nq-v"></div><div><div class="stats" id="nq-k"></div><div class="say" id="nq-s" aria-live="polite"></div></div></div>
+</div></div>
+  <h3>Người, máy, rồi lại người</h3>
+  <p>Bài giảng gọi cách làm này là CAC. Người nghĩ trước: hỏi gì, cho ai, điều gì là đúng (C1). Máy thực thi: tổng hợp, viết nháp, tính (A). Người rà lại: đúng nguồn không, hợp thực tế không, có làm hại ai không (C2). Bỏ C1 thì được câu trả lời hay cho câu hỏi sai. Bỏ C2 thì rơi vào thiên lệch tự động hóa: tin máy vì đó là máy. Ethan Mollick (2024) cũng khuyên luôn thử mời AI vào việc, luôn giữ người trong vòng lặp, giao cho AI một vai rõ ràng, và nhớ rằng công cụ hôm nay là bản kém nhất bạn sẽ còn dùng.</p>
+<div class="lab" data-act="cac"><header><h3>Trò chơi 3. C1, A hay C2?</h3><span class="pts"></span></header><div class="in"><div id="g-cac"></div></div></div>
+</section>
+
+<section class="part" id="van-phong">
+  <header><div class="sec">6.2</div><h2>Việc văn phòng</h2></header>
+  <p>AI giúp được nhiều ở văn bản, bảng tính và trình chiếu, miễn là bạn kiểm được kết quả. Ba câu lệnh dưới đây dùng để thực hành, chép về và thay phần trong ngoặc vuông.</p>
+  <div class="mau" id="vp"></div>
+</section>
+
+<section class="part" id="kiem-chung">
+  <header><div class="sec">6.3</div><h2>Hỏi cho đúng, kiểm cho chắc</h2></header>
+  <p>Câu hỏi nghiên cứu tốt có bốn yếu tố: ai, đại lượng nào, ở đâu, khi nào. Sau đó hỏi AI thành chuỗi: thăm dò, đào sâu, rồi đối chiếu.</p>
+<div class="lab" id="ch"><header><h3>Dựng chuỗi câu hỏi</h3></header><div class="in">
+    <div class="doi"><div><label class="f" for="ch-a">Ai</label><input type="text" id="ch-a" value="sinh viên đại học"></div><div><label class="f" for="ch-b">Đại lượng</label><input type="text" id="ch-b" value="chi tiêu cho cà phê mỗi tháng"></div><div><label class="f" for="ch-c">Ở đâu</label><input type="text" id="ch-c" value="thành phố Huế"></div><div><label class="f" for="ch-d">Khi nào</label><input type="text" id="ch-d" value="năm 2025"></div></div>
+    <div class="ra" id="ch-r"></div><button class="btn main" type="button" id="ch-n">Chép cả chuỗi</button>
+</div></div>
+  <p>Một con số nên được ba nguồn độc lập xác nhận. Ba bài báo cùng chép một thông cáo vẫn chỉ là một nguồn. Cẩn thận với độ chính xác giả: "62,37% người tiêu dùng" nghe khoa học hơn "khoảng 60%", nhưng khảo sát 100 người thì không thể ra số lẻ tới phần vạn.</p>
+<div class="lab" id="cr"><header><h3>Kiểm tra tài liệu tham khảo có thật không</h3></header><div class="in">
+    <p>Dán tên bài hoặc DOI mà AI đưa. Trang gửi đúng dòng chữ đó tới Crossref, cơ quan đăng ký DOI của phần lớn tạp chí, để tra. Đừng dán thông tin cá nhân.</p>
+    <form class="row" id="cr-f"><input type="text" id="cr-q" aria-label="Tên bài hoặc DOI" value="GPT detectors are biased against non-native English writers" autocomplete="off" style="flex:1 1 16rem;width:auto"><button class="btn main" type="submit">Tra</button></form>
+    <p id="cr-s" role="status"></p><ul class="kho" id="cr-k"></ul>
+</div></div>
+<div class="lab" data-act="ketluan"><header><h3>Trò chơi 4. Kết luận này sai ở đâu?</h3><span class="pts"></span></header><div class="in"><div id="g-ketluan"></div></div></div>
+</section>
+
+<section class="part" id="do-an">
+  <header><div class="sec">6.4</div><h2>Đồ án nhóm</h2></header>
+  <p>Nhóm chọn một trong ba kịch bản của học phần hoặc đề xuất đề tài riêng: GreenCup (quán cà phê xanh, trọng tâm là tài chính và hòa vốn), Data-Driven Closet (cửa hàng quần áo, trọng tâm là dữ liệu và tồn kho), Hidden Gem (tour văn hóa, trọng tâm là luồng công việc tự động). Bốn vai trong nhóm: điều phối, dữ liệu và kiểm chứng, nội dung và câu lệnh, thiết kế và trình bày.</p>
+<div class="lab" id="vd"><header><h3>Phát biểu vấn đề</h3></header><div class="in">
+    <p>Chưa viết được bốn ô này thì chưa nên mở AI ra hỏi giải pháp.</p>
+    <div class="two"><div>
+      <label class="f" for="vd-0">Đối tượng cụ thể</label><input type="text" id="vd-0" placeholder="sinh viên thuê trọ quanh phường An Cựu">
+      <label class="f" for="vd-1">Nỗi đau đo được</label><input type="text" id="vd-1" placeholder="mất trung bình 40 phút mỗi ngày để tìm chỗ ngồi học">
+      <label class="f" for="vd-2">Nơi chốn và thời gian</label><input type="text" id="vd-2" placeholder="tại Huế, mùa thi tháng 5 và 6/2026">
+      <label class="f" for="vd-3">Bằng chứng có nguồn</label><input type="text" id="vd-3" placeholder="khảo sát 85 người của nhóm, ngày 12/4/2026">
+    </div><div><div id="vd-k"></div><div class="ra" id="vd-r"></div><button class="btn" type="button" id="vd-c">Chép câu phát biểu</button></div></div>
+</div></div>
+<div class="lab" id="hv"><header><h3>Tính hòa vốn, ba kịch bản</h3></header><div class="in">
+    <div class="two"><div>
+      <div class="doi"><div><label class="f" for="hv-f">Chi phí cố định mỗi tháng (triệu đồng)</label><input type="number" id="hv-f" value="42" min="0" step="1"></div><div><label class="f" for="hv-n">Số ngày bán mỗi tháng</label><input type="number" id="hv-n" value="28" min="1" max="31"></div><div><label class="f" for="hv-p">Giá bán một ly (nghìn đồng)</label><input type="number" id="hv-p" value="35" min="1" step="1"></div><div><label class="f" for="hv-v">Chi phí một ly (nghìn đồng)</label><input type="number" id="hv-v" value="14" min="0" step="1"></div></div>
+      <p class="f">Số ly bán mỗi ngày theo từng kịch bản</p>
+      <div class="doi"><div><label class="f" for="hv-1">Xấu</label><input type="number" id="hv-1" value="50" min="0"></div><div><label class="f" for="hv-2">Vừa</label><input type="number" id="hv-2" value="80" min="0"></div><div><label class="f" for="hv-3">Tốt</label><input type="number" id="hv-3" value="120" min="0"></div></div>
+    </div><div><div id="hv-g"></div><div class="scroll"><table class="nho" id="hv-b"></table></div><div class="say" id="hv-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="hoavon"><header><h3>Bài tập 5. Hòa vốn ở đâu?</h3><span class="pts"></span></header><div class="in"><div id="g-hoavon"></div></div></div>
+<div class="lab" id="nk"><header><h3>Nhật ký làm việc với AI</h3></header><div class="in">
+    <p>Ghi ngay sau mỗi lần dùng. Nhật ký lưu trên trình duyệt này, tải ra tệp CSV để nộp kèm báo cáo.</p>
+    <form id="nk-f"><div class="doi"><div><label class="f" for="nk-0">Ngày</label><input type="date" id="nk-0"></div><div><label class="f" for="nk-1">Công cụ</label><input type="text" id="nk-1" maxlength="60"></div><div><label class="f" for="nk-2">Câu lệnh</label><textarea id="nk-2" rows="2"></textarea></div><div><label class="f" for="nk-3">AI trả về gì</label><textarea id="nk-3" rows="2"></textarea></div><div><label class="f" for="nk-4">Nhóm sửa gì</label><textarea id="nk-4" rows="2"></textarea></div><div><label class="f" for="nk-5">Vì sao sửa</label><textarea id="nk-5" rows="2"></textarea></div></div><div class="row"><button class="btn main" type="submit">Ghi vào nhật ký</button><button class="btn" type="button" id="nk-t">Tải CSV</button><button class="btn" type="button" id="nk-x">Xóa hết</button></div></form>
+    <div class="say" id="nk-s" aria-live="polite"></div><div class="scroll"><table class="nho" id="nk-b"></table></div>
+</div></div>
+<div class="lab" id="bang-viec"><header><h3>Bảng việc của nhóm</h3></header><div class="in">
+    <div id="kb"></div>
+</div></div>
+<div class="lab" id="dg"><header><h3>Tập thuyết trình 10 phút</h3></header><div class="in">
+    <p>Bảy phần, thời lượng chia theo bài giảng: 4 phút mở bài, 4 phút 30 cho số liệu và phần làm việc với AI, 1 phút 30 cho lời đề nghị. Sau đó là 5 phút hỏi đáp.</p>
+    <div class="two"><div><div class="lon" id="dg-g" role="timer">10:00</div><p id="dg-p" aria-live="polite"></p><div class="row"><button class="btn main" type="button" id="dg-b">Bắt đầu</button><button class="btn" type="button" id="dg-x">Đặt lại</button></div></div><div><ol id="dg-l"></ol></div></div>
+</div></div>
+<div class="lab" id="rb"><header><h3>Tự chấm trước khi nộp</h3></header><div class="in">
+    <p>Trọng số theo bài giảng của học phần. Mỗi thành viên tự chấm riêng rồi so với nhau, chỗ nào lệch nhiều là chỗ cần bàn.</p>
+    <div class="two"><div id="rb-i"></div><div><div class="lon" id="rb-d"></div><div class="say" id="rb-s" aria-live="polite"></div></div></div>
+</div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Giáo trình và bài giảng Nhập môn Công nghệ số và Trí tuệ nhân tạo, Trường Đại học Kinh tế, Đại học Huế, chương 6.</li>
+<li>Mollick, E. (2024). Co-Intelligence: Living and Working with AI. Portfolio.</li>
+    <li>Cục Thống kê, Bộ Tài chính. <a href="https://www.nso.gov.vn/">nso.gov.vn</a></li>
+    <li>Crossref. <a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/">REST API</a>.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="../assets/kanban.js?v=5958bff9"></script><script src="nganhang.js?v=7cc3aef9"></script><script src="chuong6.js?v=75d2baa8"></script>
+</body>
+</html>
