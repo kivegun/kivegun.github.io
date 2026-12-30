@@ -1,0 +1,40 @@
+/* Trang giới thiệu giảng viên và cửa vào các học phần. Dùng chung biến màu, chữ của style.css. */
+body{background:var(--panel)}
+.top{background:var(--ink);color:#fff}
+.top .wrap{padding-block:1.4rem 3.4rem}
+.top .school{margin:0 0 2.6rem}
+.top .school span{color:#cfdaf0}
+.top .school img{background:#fff;border-radius:50%;padding:3px;width:4.4rem;height:4.4rem}
+.top .rank{color:#cfdaf0;margin:0 0 .2rem;font-size:1.05rem}
+.top h1{font-size:clamp(2.5rem,7.4vw,5.2rem);line-height:1.04;letter-spacing:-.035em}
+.top .intro{color:#dbe4f5;font-size:1.08rem;max-width:58ch;margin:1.3rem 0 0}
+.top nav{display:flex;flex-wrap:wrap;gap:.2rem 1.4rem;margin-top:1.6rem}
+.top nav a{color:#fff;text-underline-offset:.3em;padding:.4rem 0}
+.top :focus-visible{outline-color:#ffb072}
+
+/* Danh sách học phần: mỗi dòng có hình vẽ bằng chính loại biểu đồ của môn đó */
+#hoc-phan{padding-top:2.6rem}
+.mon{list-style:none;margin:1rem 0 0;padding:0;max-width:none}
+.mon li{margin:0;border-top:1px solid var(--line);display:grid;grid-template-columns:9.5rem minmax(0,1fr) auto;gap:.4rem 1.8rem;align-items:center;padding:1.3rem 0;position:relative}
+.mon li:last-child{border-bottom:1px solid var(--line)}
+.mon svg{width:9.5rem;height:5.4rem;display:block;border-radius:10px;background:var(--tint)}
+.mon h3{margin:0;font-size:1.4rem;font-weight:700;letter-spacing:-.01em}
+.mon p{margin:.3rem 0 0;color:var(--ink-2)}
+.mon .co:hover{background:linear-gradient(90deg,transparent,var(--tint) 12%,var(--tint) 88%,transparent)}
+.mon .co h3 a{color:var(--ink);text-decoration:none}
+.mon .co h3 a::after{content:"";position:absolute;inset:0}
+.mon .co:hover h3 a{color:var(--c0);text-decoration:underline;text-underline-offset:.2em}
+.mon .st{font-size:.92rem;color:var(--ink-2);white-space:nowrap}
+.mon .co .st{color:var(--c0);font-weight:600}
+.mon .chua svg{opacity:.55}
+.mon .chua h3{color:var(--ink-2)}
+@media (max-width:700px){
+  .mon li{grid-template-columns:5.6rem minmax(0,1fr);gap:.2rem 1rem;align-items:start}
+  .mon svg{width:5.6rem;height:3.9rem;grid-row:span 2}
+  .mon h3{font-size:1.15rem}
+}
+.hai{display:grid;grid-template-columns:1fr 1fr;gap:1rem 3rem}
+@media (max-width:760px){.hai{grid-template-columns:1fr}}
+.nut{animation:len .7s cubic-bezier(.2,.8,.3,1) backwards;transform-box:fill-box;transform-origin:bottom}
+@keyframes len{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){.nut{animation:none}}

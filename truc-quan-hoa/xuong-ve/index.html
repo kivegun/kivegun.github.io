@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xưởng vẽ biểu đồ, học phần Trực quan hóa dữ liệu</title>
+<meta name="description" content="Nhập hoặc dán số liệu, chọn loại biểu đồ, chỉnh kích thước, màu, trục, xem bản tĩnh và bản động, lấy code Python tương ứng.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/tqh.css?v=c9fd780c">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Trực quan hóa dữ liệu</a>
+  <nav aria-label="Các trang"><a href="./" class="on">Xưởng vẽ</a><a href="../chuong-1/">Chương 1</a><a href="../chuong-2/">Chương 2</a><a href="../chuong-3/">Chương 3</a><a href="../chuong-4/">Chương 4</a></nav>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<main class="wrap" style="padding-block:1.6rem 3rem">
+  <h1 style="font-size:clamp(1.6rem,3.4vw,2.2rem)">Xưởng vẽ biểu đồ</h1>
+  <p>Nhập số liệu, chọn loại biểu đồ rồi chỉnh. Mỗi lần kéo một thanh trượt, hình và code Python cùng đổi theo.</p>
+  <div id="xuong"></div>
+</main>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script>
+<script src="../assets/plotly-cartesian.min.js?v=27231051"></script><script src="../assets/du-lieu.js?v=d436ac96"></script><script src="../assets/bieu-do.js?v=f54ca167"></script><script src="../assets/python.js?v=ef2026f1"></script><script src="../assets/xuong.js?v=2719d9e7"></script>
+<script>Xuong.mount(document.getElementById("xuong"), { bo: DuLieu.BO[location.hash.slice(1)] ? location.hash.slice(1) : "quy" });</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 4: Trực quan hóa dữ liệu với Power BI</title>
+<meta name="description" content="Mô phỏng Power BI trên trình duyệt: làm sạch dữ liệu, dựng báo cáo, viết DAX có chấm điểm. Học phần Trực quan hóa dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/tqh.css?v=c9fd780c">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Trực quan hóa dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#gioi-thieu">4.1</a><a href="#desktop">4.2</a><a href="#service">4.3 So sánh</a><a href="#ket-noi">4.5 Dữ liệu</a><a href="#ve">4.6 Báo cáo</a><a href="#dax">4.8 DAX</a><a href="#nhung">4.9 Nhúng</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 4"><p class="num">kivegun.github.io/truc-quan-hoa/chuong-4</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Từ bảng số liệu đến báo cáo bấm được</h1>
+    <p>Bấm một nhóm hàng ở hình bên, các cột đổi theo. Đó là điều Power BI làm trên cả trang báo cáo. Chương này cho bạn làm sạch dữ liệu, kéo trường, viết DAX ngay trên web, rồi làm lại trên phần mềm thật.</p>
+    <p class="who">Chương 4, học phần Trực quan hóa dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero" role="img" aria-label="Biểu đồ doanh thu theo tháng, lọc được theo nhóm hàng"></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="gioi-thieu">
+  <header><div class="sec">4.1</div><h2>Giới thiệu Power BI</h2></header>
+  <p>Power BI là bộ công cụ phân tích của Microsoft, nối tới nhiều nguồn dữ liệu, dựng mô hình rồi trình bày bằng báo cáo tương tác. Ba phần hay dùng: Desktop để làm báo cáo, Service để chia sẻ trên web, Mobile để xem trên điện thoại.</p>
+  <p>Trình tự công việc luôn là: lấy dữ liệu, làm sạch bằng Power Query, dựng quan hệ giữa các bảng, viết DAX, vẽ báo cáo, chia sẻ.</p>
+  <p>Bạn chưa cần cài gì để học trang này. Phần thực hành bên dưới là mô phỏng chạy trong trình duyệt, dùng cùng tên gọi và cùng cách làm với Power BI. Sau khi quen tay, bạn dựng lại đúng báo cáo đó trên Power BI Desktop ở mục 4.8.</p>
+</section>
+
+<section class="part" id="desktop">
+  <header><div class="sec">4.2</div><h2>Power BI Desktop</h2></header>
+  <p>Desktop là phần mềm miễn phí chạy trên Windows, lưu tệp <code>.pbix</code>. Cột bên trái có các chế độ xem:</p>
+  <dl><dt>Report view</dt><dd>Trang báo cáo trống ở giữa, khung Visualizations và khung Data ở bên phải.</dd><dt>Table view</dt><dd>Xem từng dòng của bảng đã nạp, thêm cột tính toán.</dd><dt>Model view</dt><dd>Sơ đồ các bảng và quan hệ.</dd><dt>DAX query view</dt><dd>Viết và chạy truy vấn DAX.</dd></dl>
+</section>
+
+<section class="part" id="service">
+  <header><div class="sec">4.3</div><h2>Power BI Service</h2></header>
+  <p>Service chạy tại app.powerbi.com. Báo cáo làm xong trên Desktop được Publish vào một workspace, từ đó chia sẻ cho người khác, ghim lên dashboard, đóng gói thành app và đặt lịch làm mới dữ liệu.</p>
+  <h3>4.4 So sánh Desktop và Service</h3>
+  <div class="scroll"><table><tr><th>Việc</th><th>Desktop</th><th>Service</th></tr>
+    <tr><td>Nơi chạy</td><td>Ứng dụng Windows, làm việc được khi mất mạng</td><td>Trình duyệt, cần tài khoản cơ quan hoặc trường học</td></tr>
+    <tr><td>Điểm mạnh</td><td>Mô hình hóa dữ liệu, Power Query, DAX, thiết kế báo cáo</td><td>Chia sẻ, cộng tác, phân phối</td></tr>
+    <tr><td>Vẽ báo cáo</td><td>Có</td><td>Có, chỉnh ngay trên web</td></tr>
+    <tr><td>Dashboard ghim từ nhiều báo cáo</td><td>Không</td><td>Có</td></tr>
+    <tr><td>Lịch làm mới tự động</td><td>Không, bấm Refresh bằng tay</td><td>Có. Dung lượng dùng chung tối đa 8 lần mỗi ngày</td></tr>
+    <tr><td>Workspace, app, đăng ký nhận email</td><td>Không</td><td>Có</td></tr>
+  </table></div>
+<div class="lab" data-act="service"><header><h3>Trò chơi 1. Làm ở đâu?</h3><span class="pts"></span></header><div class="in"><div id="g-service"></div></div></div>
+</section>
+
+<section class="part" id="ket-noi">
+  <header><div class="sec">4.5</div><h2>Kết nối và chuẩn bị dữ liệu</h2></header>
+  <p>Nút Get data nối được tới Excel, CSV, SQL Server, MySQL, Google Sheets, trang web và nhiều nguồn khác. Hai chế độ hay gặp:</p>
+  <div class="scroll"><table><tr><th></th><th>Import</th><th>DirectQuery</th></tr>
+    <tr><td>Dữ liệu nằm ở đâu</td><td>Chép vào mô hình, giữ trong bộ nhớ</td><td>Ở lại nguồn</td></tr>
+    <tr><td>Tốc độ khi bấm lọc</td><td>Nhanh</td><td>Tùy nguồn, mỗi hình gửi truy vấn riêng</td></tr>
+    <tr><td>Thấy số liệu mới</td><td>Sau khi làm mới</td><td>Ở lần truy vấn kế tiếp</td></tr>
+    <tr><td>Nên dùng khi</td><td>Mặc định chọn cách này</td><td>Dữ liệu đổi quá nhanh, quá lớn, hoặc không được sao chép</td></tr>
+  </table></div>
+<div class="lab" data-act="ketnoi"><header><h3>Trò chơi 2. Kết nối và làm mới dữ liệu</h3><span class="pts"></span></header><div class="in"><div id="g-ketnoi"></div></div></div>
+  <h3>Power Query</h3>
+  <p>Power Query ghi lại từng thao tác thành một bước bằng ngôn ngữ M. Tháng sau có tệp mới, bấm Refresh là các bước chạy lại. Trong bài dưới đây, dòng chữ nhỏ dưới mỗi bước là câu lệnh M mà Power BI sẽ sinh ra cho thao tác tương ứng.</p>
+<div class="lab" data-act="pq"><header><h3>Bài tập 3. Làm sạch bằng Power Query</h3><span class="pts"></span></header><div class="in"><div id="g-pq"></div></div></div>
+  <h3>Mô hình hình sao</h3>
+  <p>Bảng BanHang ở giữa ghi từng giao dịch. Ba bảng danh mục ở ngoài mô tả sản phẩm, cửa hàng và thời gian. Dấu 1 và * cho biết một dòng danh mục ứng với nhiều dòng giao dịch. Khi chọn một nhóm hàng, bộ lọc đi theo đường nối từ đầu 1 sang đầu *, nên BanHang bị lọc theo.</p>
+  <svg class="mh" viewBox="0 0 640 336" role="img" aria-label="Lược đồ hình sao: BanHang ở giữa, nối với SanPham, CuaHang và Lich"><g stroke="#0b6e75" stroke-width="2" fill="none"><path d="M165 70h80v60"/><path d="M475 70h-80v60"/><path d="M165 262h80"/></g><g><rect x="15" y="20" width="150" height="108" rx="7" fill="#fff" stroke="#a9b6cc" stroke-width="1.4"/><path d="M15 46h150" stroke="#a9b6cc"/><text x="25" y="38" font-weight="700">SanPham</text><text x="25" y="65" font-weight=600>MaSP</text><text x="25" y="83" >TenSP</text><text x="25" y="101" >NhomHang</text><text x="25" y="119" >DonGia</text></g><g><rect x="475" y="20" width="150" height="90" rx="7" fill="#fff" stroke="#a9b6cc" stroke-width="1.4"/><path d="M475 46h150" stroke="#a9b6cc"/><text x="485" y="38" font-weight="700">CuaHang</text><text x="485" y="65" font-weight=600>MaCH</text><text x="485" y="83" >TenCH</text><text x="485" y="101" >KhuVuc</text></g><g><rect x="15" y="212" width="150" height="108" rx="7" fill="#fff" stroke="#a9b6cc" stroke-width="1.4"/><path d="M15 238h150" stroke="#a9b6cc"/><text x="25" y="230" font-weight="700">Lich</text><text x="25" y="257" font-weight=600>MaThang</text><text x="25" y="275" >Nam</text><text x="25" y="293" >Quy</text><text x="25" y="311" >Thang</text></g><g><rect x="245" y="130" width="150" height="180" rx="7" fill="#fff" stroke="#a9b6cc" stroke-width="1.4"/><path d="M245 156h150" stroke="#a9b6cc"/><text x="255" y="148" font-weight="700">BanHang</text><text x="255" y="175" >SoHD</text><text x="255" y="193" >MaThang</text><text x="255" y="211" >MaSP</text><text x="255" y="229" >MaCH</text><text x="255" y="247" >MaKH</text><text x="255" y="265" >SoLuong</text><text x="255" y="283" >DoanhThu</text><text x="255" y="301" >ChiPhi</text></g><g font-weight="700" fill="#0b6e75" font-size="15"><text x="172" y="63">1</text><text x="460" y="63">1</text><text x="172" y="256">1</text><text x="252" y="124">*</text><text x="380" y="124">*</text><text x="232" y="256">*</text></g></svg>
+</section>
+
+<section class="part" id="ve">
+  <header><div class="sec">4.6</div><h2>Vẽ biểu đồ</h2></header>
+  <p>Trang dưới đây làm theo Report view. Bấm một hình để chọn, bấm trường trong khung Dữ liệu để thả vào ô. Bấm vào một thanh hay một điểm trên hình thì các hình khác lọc theo. Power BI mặc định tô đậm phần liên quan trên biểu đồ cột thay vì lọc hẳn, bạn đổi được ở Format, Edit interactions.</p>
+<div class="lab"><header><h3>Trang báo cáo mô phỏng</h3></header><div class="in"><div class="row"><button class="btn" type="button" id="bi-mau">Mở báo cáo mẫu</button><button class="btn" type="button" id="bi-trang">Bắt đầu từ trang trống</button></div><div id="bi"></div></div></div>
+  <h3>4.7 Dựng dashboard</h3>
+  <p>Đi từ câu hỏi của người xem. Con số chung đặt trên cùng, xu hướng và so sánh ở giữa, chi tiết ở dưới, bộ lọc ở chỗ dễ thấy. Mỗi hình có tiêu đề nói rõ đại lượng và đơn vị. Bốn đến sáu hình một trang là vừa.</p>
+<div class="lab" data-act="baocao"><header><h3>Bài tập 4. Dựng trang báo cáo</h3><span class="pts"></span></header><div class="in"><div id="g-baocao"></div></div></div>
+</section>
+
+<section class="part" id="dax">
+  <header><div class="sec">4.8</div><h2>DAX và thực hành trên phần mềm thật</h2></header>
+  <p>DAX là ngôn ngữ công thức của Power BI. Một measure viết một lần nhưng ra nhiều số, vì mỗi ô trong bảng, mỗi cột trên biểu đồ có bộ lọc riêng. Bộ lọc đó gọi là ngữ cảnh lọc. Bấm vào từng số trong bảng kết quả để xem nó tính trên những dòng nào.</p>
+<div class="lab"><header><h3>Phòng thí nghiệm DAX</h3></header><div class="in"><div id="dax-lab" class="dax"></div></div></div>
+  <div class="scroll"><table><tr><th>Nhóm hàm</th><th>Hàm hay dùng</th><th>Ghi nhớ</th></tr>
+    <tr><td>Gộp một cột</td><td><code>SUM</code> <code>AVERAGE</code> <code>MIN</code> <code>MAX</code> <code>DISTINCTCOUNT</code></td><td>Nhận đúng một cột</td></tr>
+    <tr><td>Duyệt từng dòng</td><td><code>SUMX</code> <code>AVERAGEX</code> <code>RANKX</code></td><td>Tính trên từng dòng của bảng rồi mới gộp</td></tr>
+    <tr><td>Thay đổi bộ lọc</td><td><code>CALCULATE</code> <code>ALL</code> <code>FILTER</code></td><td>Muốn bỏ hay thêm bộ lọc đều qua CALCULATE</td></tr>
+    <tr><td>Thời gian</td><td><code>TOTALYTD</code> <code>SAMEPERIODLASTYEAR</code></td><td>Power BI cần cột kiểu ngày, bảng lịch đủ từng ngày. Trang này dùng tạm Lich[MaThang]</td></tr>
+    <tr><td>Khác</td><td><code>DIVIDE</code> <code>IF</code> <code>RELATED</code></td><td>DIVIDE không báo lỗi khi mẫu bằng 0</td></tr>
+  </table></div>
+  <p class="note">Tùy thiết lập vùng của máy, Power BI Desktop có thể đòi dấu chấm phẩy thay cho dấu phẩy giữa các tham số. Trang này nhận cả hai.</p>
+<div class="lab" data-act="dax"><header><h3>Bài tập 5. Viết DAX</h3><span class="pts"></span></header><div class="in"><div id="g-dax"></div></div></div>
+  <h3>Làm lại trên Power BI Desktop</h3>
+  <p><button class="btn main" type="button" id="tai-bang">Tải bốn bảng CSV</button></p>
+  <ol class="buoc-lam">
+    <li>Mở Power BI Desktop, chọn Get data, Text/CSV, nạp lần lượt bốn tệp. Chọn File Origin là 65001: Unicode (UTF-8) nếu chữ tiếng Việt bị lỗi.</li>
+    <li>Bấm Transform Data, kiểm tra kiểu của từng cột. Trong bảng Lich, thêm cột ngày đầu tháng: Add Column, Custom Column, công thức <code>#date([Nam], [Thang], 1)</code>, đặt tên Ngay, kiểu Date. Close &amp; Apply.</li>
+    <li>Sang Model view, kéo MaSP của SanPham vào MaSP của BanHang, làm tương tự với MaCH và MaThang. Kiểm tra ký hiệu 1 và *.</li>
+    <li>Chọn bảng BanHang, New measure, gõ <code>Doanh thu = SUM(BanHang[DoanhThu])</code> rồi thêm các measure bạn đã viết ở trên.</li>
+    <li>Dựng lại trang báo cáo của Bài tập 4. Đối chiếu tổng doanh thu trên thẻ số với số trên trang web này.</li>
+    <li>Lưu tệp <code>.pbix</code>. Nếu tài khoản của trường cho phép, Publish lên My workspace.</li>
+  </ol>
+  <h3>Làm trên Google Data Studio</h3>
+  <ol class="buoc-lam">
+    <li>Đưa <code>banhang.csv</code> (tải ở <a href="../chuong-3/#pygwalker">chương 3</a>) lên Google Sheets.</li>
+    <li>Mở <a href="https://datastudio.google.com/">datastudio.google.com</a>, tạo báo cáo trống, chọn nguồn Google Sheets.</li>
+    <li>Thêm Scorecard cho tổng doanh thu, Bar chart theo cửa hàng, Drop-down list làm bộ lọc.</li>
+    <li>Muốn nhúng: File, Embed report, Enable embedding, chọn Embed URL. Người xem cần quyền xem báo cáo.</li>
+  </ol>
+</section>
+
+<section class="part" id="nhung">
+  <header><div class="sec">4.9</div><h2>Mở báo cáo thật ngay tại đây</h2></header>
+  <p>Có báo cáo Power BI đã Publish to web hoặc báo cáo Data Studio đã bật nhúng thì dán liên kết vào ô dưới để trình bày trước lớp. Liên kết chỉ lưu trên máy của bạn.</p>
+<div class="lab"><header><h3>Khung mở báo cáo</h3></header><div class="in"><label class="f" for="nh-l">Liên kết hoặc mã nhúng</label><input id="nh-l" style="width:100%" placeholder="https://app.powerbi.com/view?r=..."><div class="row"><button class="btn main" type="button" id="nh-m">Mở báo cáo</button></div><div class="say" id="nh-s" aria-live="polite"><p>Publish to web làm báo cáo thành công khai: ai có liên kết cũng xem được. Đừng dùng với dữ liệu cá nhân hay số liệu nội bộ. Có bật được tính năng này hay không tùy giấy phép và thiết lập của trường.</p></div><div class="khung" id="nh-k" hidden></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Trực quan hóa dữ liệu, chương Trực quan hóa dữ liệu với Power BI.</li><li>Knight, D. và cộng sự (2022). Microsoft Power BI Quick Start Guide (3rd ed.). Packt.</li><li>Microsoft Learn: <a href="https://learn.microsoft.com/en-us/power-bi/fundamentals/power-bi-overview">What is Power BI</a>, <a href="https://learn.microsoft.com/en-us/power-bi/connect-data/refresh-data">Data refresh</a>, <a href="https://learn.microsoft.com/en-us/power-bi/connect-data/desktop-directquery-about">DirectQuery</a>.</li><li>Google Cloud: <a href="https://docs.cloud.google.com/data-studio/embed-a-report">Embed a report</a>.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script>
+<script src="../assets/plotly-cartesian.min.js?v=27231051"></script><script src="../assets/du-lieu.js?v=d436ac96"></script><script src="../assets/bieu-do.js?v=f54ca167"></script><script src="../assets/python.js?v=ef2026f1"></script><script src="../assets/xuong.js?v=2719d9e7"></script><script src="../assets/chung.js?v=f2cf25f7"></script><script src="../assets/dax.js?v=efcf6eee"></script><script src="../assets/bi.js?v=2b0e820c"></script><script src="nganhang.js?v=441752a5"></script><script src="chuong4.js?v=f714f58f"></script>
+</body>
+</html>

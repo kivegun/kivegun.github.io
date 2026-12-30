@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 1: Tổng quan về trực quan hóa dữ liệu</title>
+<meta name="description" content="Vì sao phải vẽ dữ liệu, bốn yếu tố của trực quan hóa và cách nhận ra biểu đồ gây hiểu sai, qua mô phỏng và trò chơi. Học phần Trực quan hóa dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/tqh.css?v=c9fd780c">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Trực quan hóa dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#gioi-thieu">1.1 Giới thiệu</a><a href="#tam-quan-trong">1.2 Thấy gì</a><a href="#yeu-to">1.3 Bốn yếu tố</a><a href="#thieu-tham-my">1.4 Hiểu sai</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 1"><p class="num">kivegun.github.io/truc-quan-hoa/chuong-1</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Nhìn thấy điều con số không nói</h1>
+    <p>Mười hai con số ở hình bên đọc lần lượt thì chẳng nhớ gì. Vẽ ra, ai cũng thấy ngay tháng 7 khác thường. Chương này bàn vì sao hình làm được việc đó, một biểu đồ tốt cần những gì, và khi nào chính biểu đồ lại đánh lừa người xem.</p>
+    <p class="who">Chương 1, học phần Trực quan hóa dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero" role="img" aria-label="Biểu đồ minh họa đầu trang"></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="gioi-thieu">
+  <header><div class="sec">1.1</div><h2>Giới thiệu trực quan hóa dữ liệu</h2></header>
+  <p>Trực quan hóa dữ liệu là quá trình biểu diễn dữ liệu bằng hình ảnh, biểu đồ, đồ thị hoặc phương tiện trực quan khác để hiểu dữ liệu dễ và nhanh hơn. Người làm nghề còn gọi đây là kể chuyện bằng dữ liệu (data storytelling): số liệu là nội dung, hình là cách kể.</p>
+  <p>Câu "một bức tranh bằng ngàn lời nói" đúng đến đâu? Năm 1973, nhà thống kê Francis Anscombe đưa ra bốn bộ dữ liệu nhỏ. Bảng sau tóm tắt cả bốn. Đọc bảng, bạn thấy chúng khác nhau ở đâu?</p>
+<div class="lab" id="an"><header><h3>Phòng thí nghiệm bốn bộ dữ liệu</h3></header><div class="in"><div class="scroll"><table id="an-tb"></table></div><button class="btn main" type="button" id="an-go">Vẽ bốn bộ này ra</button><div class="cap" id="an-h" hidden></div><div class="say" id="an-s" aria-live="polite"><p>Các con số gần như trùng nhau. Đoán xem hình có giống nhau không rồi mới bấm.</p></div></div></div>
+  <h3>Vì sao mắt nhanh hơn đọc số</h3>
+  <p>Có những đặc điểm mắt nhận ra trước cả khi ta chú ý, như màu, kích thước, hướng nghiêng. Biểu đồ dùng chính các đặc điểm đó để chở số liệu. Tự đo thử: đếm chữ số 7 trong khối số dưới đây, một lần không màu, một lần có màu.</p>
+<div class="lab" id="so"><header><h3>Phòng thí nghiệm đếm số 7</h3></header><div class="in"><div class="row"><button class="btn main" type="button" data-m="0">Đếm không màu</button><button class="btn" type="button" data-m="1">Đếm có màu</button></div><p class="sokhoi" id="so-k"></p><form id="so-f" class="row" hidden><label for="so-n">Có bao nhiêu chữ số 7?</label><input type="number" id="so-n" min="0" max="99" style="width:7rem"><button class="btn" type="submit">Xong</button></form><div class="say" id="so-s" aria-live="polite"><p>Bấm một trong hai nút, đồng hồ chạy ngay.</p></div></div></div>
+</section>
+
+<section class="part" id="tam-quan-trong">
+  <header><div class="sec">1.2</div><h2>Trực quan hóa giúp thấy điều gì</h2></header>
+  <p>Khi mở một bộ dữ liệu mới, vẽ hình trước khi tính toán giúp phát hiện năm thứ sau.</p>
+  <div class="scroll"><table>
+    <tr><th>Điều cần tìm</th><th>Trông như thế nào</th><th>Dùng để quyết định gì</th></tr>
+    <tr><td>Xu hướng</td><td>Dãy số đi lên hoặc đi xuống về lâu dài</td><td>Nên mở rộng hay thu hẹp</td></tr>
+    <tr><td>Mẫu lặp theo mùa</td><td>Lên xuống đều đặn sau mỗi chu kỳ</td><td>Xếp ca, nhập hàng trước mùa cao điểm</td></tr>
+    <tr><td>Tương quan</td><td>Hai biến cùng thay đổi</td><td>Biến nào đáng tìm hiểu thêm</td></tr>
+    <tr><td>Ngoại lệ</td><td>Một vài điểm tách hẳn khỏi phần còn lại</td><td>Kiểm tra lỗi nhập liệu hoặc sự kiện bất thường</td></tr>
+    <tr><td>Phân nhóm</td><td>Các điểm tụ thành nhiều đám</td><td>Chia khách hàng để phục vụ khác nhau</td></tr>
+  </table></div>
+  <p>Hình chỉ đáng tin khi dữ liệu đáng tin. Một biểu đồ vẽ từ số liệu ghi sai còn nguy hiểm hơn không có biểu đồ, vì người xem tin vào nó.</p>
+<div class="lab" data-act="dauhieu"><header><h3>Trò chơi 1. Biểu đồ đang nói gì?</h3><span class="pts"></span></header><div class="in"><div id="h-dauhieu" class="hinh" hidden></div><div id="g-dauhieu"></div></div></div>
+</section>
+
+<section class="part" id="yeu-to">
+  <header><div class="sec">1.3</div><h2>Bốn yếu tố của trực quan hóa dữ liệu</h2></header>
+  <dl class="defs">
+    <dt>Chiến lược (strategy)</dt><dd>Biết mình cần trả lời câu hỏi nào, bằng dữ liệu nào, rồi mới chọn hình. Phim có kịch bản dở thì diễn viên giỏi cũng khó cứu, biểu đồ cũng vậy.</dd>
+    <dt>Câu chuyện (story)</dt><dd>Các hình nối với nhau thành một mạch, dẫn người xem tới một thông điệp hoặc một hành động.</dd>
+    <dt>Phong cách (style)</dt><dd>Chữ, màu, trục, chú giải. Giữ màu nổi cho chỗ cần chú ý, phần còn lại dùng màu dịu. Bảng màu có sẵn của phần mềm thường đã được thử để dễ đọc.</dd>
+    <dt>Người nghe (audiences)</dt><dd>Họ đã biết gì, cần quyết định gì, có bao nhiêu phút. Cùng số liệu nhưng người nghe khác thì hình phải khác.</dd>
+  </dl>
+<div class="lab" id="nn"><header><h3>Phòng thí nghiệm: một bộ số, ba người nghe</h3></header><div class="in"><p>Bộ số liệu là lượt khách từng tháng trong ba năm. Chọn người nghe để xem hình đổi thế nào.</p><div class="row"><button class="btn" type="button" data-k="gd">Ban giám đốc</button><button class="btn" type="button" data-k="ql">Quản lý cửa hàng</button><button class="btn" type="button" data-k="kh">Du khách</button></div><div id="nn-h" class="hinh"></div><div class="say" id="nn-s" aria-live="polite"></div></div></div><div class="lab" data-act="yeuto"><header><h3>Trò chơi 2. Yếu tố nào?</h3><span class="pts"></span></header><div class="in"><div id="g-yeuto"></div></div></div>
+</section>
+
+<section class="part" id="thieu-tham-my">
+  <header><div class="sec">1.4</div><h2>Khi biểu đồ gây hiểu sai</h2></header>
+  <p>Biểu đồ kém không chỉ xấu, nó làm người xem kết luận sai. Lỗi phổ biến nhất là cắt trục. Kéo thanh dưới đây để tự cắt.</p>
+<div class="lab" id="tr"><header><h3>Phòng thí nghiệm cắt trục</h3></header><div class="in"><div class="two"><div id="tr-h" class="hinh"></div><div><label class="f" for="tr-r">Trục dọc bắt đầu từ <output id="tr-o"></output></label><input type="range" id="tr-r" min="0" max="94" step="1" value="0"><div class="stats" id="tr-st"></div><div class="say" id="tr-s" aria-live="polite"></div></div></div></div></div>
+  <p>Edward Tufte (1983) đo mức phóng đại này bằng hệ số lie factor:</p>
+  <p class="math">hệ số phóng đại = % thay đổi trên hình / % thay đổi của số liệu</p>
+  <p>Bằng 1 là trung thực. Lớn hơn 1 là hình nói quá, nhỏ hơn 1 là hình nói giảm. Với biểu đồ cột, muốn hệ số bằng 1 thì trục phải bắt đầu từ 0. Biểu đồ đường được phép bắt đầu từ số khác để thấy rõ dao động, miễn là ghi trục rõ ràng.</p>
+<div class="lab" data-act="loi"><header><h3>Trò chơi 3. Bắt lỗi biểu đồ</h3><span class="pts"></span></header><div class="in"><div id="h-loi" class="hinh" hidden></div><div id="g-loi"></div></div></div><div class="lab" data-act="phongdai"><header><h3>Bài tập 4. Tính hệ số phóng đại</h3><span class="pts"></span></header><div class="in"><div id="g-phongdai"></div></div></div>
+  <h3>Một số quy tắc để biểu đồ dễ đọc</h3>
+  <ul>
+    <li>Thêm đường lưới mờ khi người xem cần so các giá trị xa nhau.</li>
+    <li>Chú thích ngay tại điểm đặc biệt, đừng bắt người xem tự đoán.</li>
+    <li>Một biểu đồ trả lời một câu hỏi. Còn nhiều điều muốn nói thì tách thành nhiều hình.</li>
+    <li>Dashboard đặt con số quan trọng nhất ở góc trên bên trái, nơi người đọc nhìn đầu tiên, và dùng thống nhất một bảng màu.</li>
+  </ul>
+<div class="lab" data-act="sua"><header><h3>Trò chơi 5. Sửa biểu đồ</h3><span class="pts"></span></header><div class="in"><div id="g-sua"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Trực quan hóa dữ liệu, chương Tổng quan về trực quan hóa dữ liệu.</li><li>Anscombe, F. J. (1973). Graphs in statistical analysis. The American Statistician, 27(1), 17-21. <a href="https://doi.org/10.1080/00031305.1973.10478966">doi:10.1080/00031305.1973.10478966</a></li><li>Tufte, E. R. (1983). The Visual Display of Quantitative Information. Graphics Press.</li><li>Healy, K. (2019). Data Visualization: A Practical Introduction. Princeton University Press.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script>
+<script src="../assets/plotly-cartesian.min.js?v=27231051"></script><script src="../assets/du-lieu.js?v=d436ac96"></script><script src="../assets/bieu-do.js?v=f54ca167"></script><script src="../assets/python.js?v=ef2026f1"></script><script src="../assets/xuong.js?v=2719d9e7"></script><script src="../assets/chung.js?v=f2cf25f7"></script><script src="nganhang.js?v=cb485fca"></script><script src="chuong1.js?v=e42f4cb1"></script>
+</body>
+</html>

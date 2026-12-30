@@ -1,108 +1,61 @@
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.1//EN" "http://www.w3.org/TR/xhtml11/DTD/xhtml11.dtd">
-<!-- saved from url=(0025)https://jemdoc.jaboc.net/ -->
-<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-<meta name="generator" content="jemdoc, see http://jemdoc.jaboc.net/">
-
-<link rel="stylesheet" href="./jemdoc – light markup_files/jemdoc.css" type="text/css">
-<link rel="stylesheet" href="./jemdoc – light markup_files/jacob.css" type="text/css">
-<title>jemdoc – light markup</title>
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TS. Hoàng Hữu Trung, Trường Đại học Kinh tế, Đại học Huế</title>
+<meta name="description" content="Trang của TS. Hoàng Hữu Trung, giảng viên Khoa Hệ thống thông tin Kinh tế, Trường Đại học Kinh tế, Đại học Huế: giới thiệu, hướng nghiên cứu và trang học tương tác của từng học phần.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="khai-pha-du-lieu/assets/style.css?v=d3cdd29f">
+<link rel="stylesheet" href="gioi-thieu/trang-chu.css?v=8e8bb72c">
 </head>
-<body cz-shortcut-listen="true">
-<script type="text/javascript" async="" src="./jemdoc – light markup_files/ga.js.download"></script><script type="text/javascript">
-var _gaq = _gaq || [];
-_gaq.push(['_setAccount', 'UA-2725246-3']);
-_gaq.push(['_trackPageview']);
-(function() {
- var ga = document.createElement('script'); ga.type =
- 'text/javascript'; ga.async = true;
- ga.src = ('https:' == document.location.protocol ? 'https://ssl'
-   : 'http://www') + '.google-analytics.com/ga.js';
- var s = document.getElementsByTagName('script')[0];
- s.parentNode.insertBefore(ga, s);
- })();
-</script>
-<table summary="Table for page layout." id="tlayout">
-<tbody><tr valign="top">
-<td id="layout-menu">
-<div class="menu-category">jemdoc</div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/index.html" class="current">home</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/download.html">download</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/revision.html">version/bug&nbsp;info</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/contact.html">contact</a></div>
-<div class="menu-category">user's guide</div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/using.html">running&nbsp;jemdoc</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/example.html">example&nbsp;page</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/cheatsheet.html">cheat&nbsp;sheet</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/extra.html">extra&nbsp;syntax</a></div>
-<div class="menu-category">configuration</div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/htmlchanges.html">html&nbsp;changes</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/menu.html">adding&nbsp;a&nbsp;menu</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/modelines.html">modelines</a></div>
-<div class="menu-category">goodies</div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/stuff.html">vim,&nbsp;make</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/latex.html">latex&nbsp;equations</a></div>
-<div class="menu-item"><a href="https://jemdoc.jaboc.net/tables.html">tables</a></div>
-</td>
-<td id="layout-content">
-<div id="toptitle">
-<h1>jemdoc – light markup</h1>
-<div id="subtitle"><a href="https://jemnz.com/">Jacob Mattingley</a> (<a href="mailto:www@jemnz.com">www@jemnz.com</a>)</div>
-</div>
-<p>jemdoc is a light text-based markup language designed for creating 
-websites. It takes a text file written with <a href="https://jemdoc.jaboc.net/example.html">jemdoc markup</a>, an
-optional configuration file and an optional menu file, and makes static websites
-that look something like this one, <a href="http://stanford.edu/~boyd">that one</a> or
-<a href="http://www.stanford.edu/class/ee364a/">another one</a>.</p>
-<p>jemdoc was inspired by <a href="http://www.methods.co.nz/asciidoc/">AsciiDoc</a>, which is a
-text document format. AsciiDoc is great, and lots of the ideas from AsciiDoc are
-copied in jemdoc. The main differences are that jemdoc is simpler (you could say
-deliberately feature poor) and has more consistent syntax.</p>
-<p><a href="https://jemdoc.jaboc.net/download.html">Download jemdoc.</a></p>
-<div class="infoblock">
-<div class="blockcontent">
-<p>Version <tt>0.7.3</tt> was released on 2012-11-27 with some small bug fixes.
-See the <a href="https://jemdoc.jaboc.net/revision.html">release notes</a>.</p>
-</div></div>
-<p><a href="https://github.com/jem/jemdoc">Contribute to jemdoc on github.</a></p>
-<h2>Goals</h2>
-<ul>
-<li><p>Simple, consistent syntax.</p>
-</li>
-<li><p><img class="eq" src="./jemdoc – light markup_files/4948185842685763517-130.png" alt="mbox{LaTeX}" style="vertical-align: -4px"> <a href="https://jemdoc.jaboc.net/latex.html">equation support</a>.</p>
-</li>
-<li><p><a href="https://jemdoc.jaboc.net/tables.html">Table support</a>.</p>
-</li>
-<li><p>Portability. The (single) jemdoc <a href="http://www.python.org/">Python</a> file +
-single css file + your input file → html.</p>
-</li>
-<li><p>Based on <a href="http://www.w3.org/Style/CSS/">CSS</a> so formatting specifics are
-independent of jemdoc.</p>
-</li>
-<li><p>Production of clean,
-<a href="http://validator.w3.org/check/referer">standards-compliant</a> <a href="http://www.w3.org/TR/xhtml11/">XHTML 1.1</a>.</p>
-</li>
-<li><p>Minimal bells and whistles, but simple fallback to raw html if required.</p>
-</li>
-</ul>
-<h2>License</h2>
-<p>Copyright © 2007–2012 Jacob Mattingley.</p>
-<p>jemdoc is free software; you can redistribute it and/or modify it under the
-terms of the <a href="http://www.gnu.org/licenses/gpl-3.0.html">GNU General Public
-License</a> as published by the Free Software Foundation; either version 3 of the
-License, or (at your option) any later version.</p>
-<p>jemdoc is distributed in the hope that it will be useful, but WITHOUT ANY
-WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
-PARTICULAR PURPOSE. See the <a href="http://www.gnu.org/licenses/gpl-3.0.html">GNU
-General Public License</a> for more details.</p>
-<div id="footer">
-<div id="footer-text">
-Page generated 2012-11-27 15:03:29 PST, by <a href="http://jemdoc.jaboc.net/">jemdoc</a>.
-(<a href="https://jemdoc.jaboc.net/index.jemdoc">source</a>)
-</div>
-</div>
-</td>
-</tr>
-</tbody></table>
+<body>
+<header class="top"><div class="wrap">
+  <div class="school"><img src="khai-pha-du-lieu/assets/logo-hue.png" width="256" height="256" alt="Logo Trường Đại học Kinh tế, Đại học Huế"><div><b>Trường Đại học Kinh tế, Đại&nbsp;học&nbsp;Huế</b><span>Khoa Hệ thống thông tin Kinh tế</span></div></div>
+  <p class="rank">Tiến sĩ Hệ thống thông tin và Truyền thông</p>
+  <h1>Hoàng Hữu Trung</h1>
+  <p class="intro">Giảng viên Khoa Hệ thống thông tin Kinh tế. Trang này là nơi sinh viên vào học trên lớp và tự học ở nhà: chọn học phần, đọc một đoạn ngắn, tự tay thử rồi chơi để biết mình hiểu đến đâu.</p>
+  <nav aria-label="Các mục trong trang"><a href="#hoc-phan">Học phần</a><a href="#nghien-cuu">Nghiên cứu</a><a href="khai-pha-du-lieu/kiem-tra/">Phòng kiểm tra</a></nav>
+</div></header>
 
+<main class="wrap">
+<section class="part" id="hoc-phan">
+  <h2>Chọn học phần</h2>
+  <ul class="mon">
+    <li class="co">
+      <svg viewBox="0 0 152 86" aria-hidden="true"><g fill="#0b6e75"><rect class="nut" x="18" y="46" width="16" height="28"/><rect class="nut" x="40" y="34" width="16" height="40" style="animation-delay:.08s"/><rect class="nut" x="62" y="52" width="16" height="22" style="animation-delay:.16s"/><rect class="nut" x="106" y="40" width="16" height="34" style="animation-delay:.32s"/></g><rect class="nut" x="84" y="14" width="16" height="60" fill="#d9701a" style="animation-delay:.24s"/><path d="M12 74h122" stroke="#8b99b3" stroke-width="1.5"/></svg>
+      <div><h3><a href="truc-quan-hoa/">Trực quan hóa dữ liệu</a></h3><p>Chọn và đọc biểu đồ, vẽ bằng Python ngay trên trang, xưởng vẽ biểu đồ, mô phỏng Power BI và DAX.</p></div>
+      <span class="st">Vào học, 4 chương</span>
+    </li>
+    <li class="co">
+      <svg viewBox="0 0 152 86" aria-hidden="true"><g fill="#2563c9"><circle cx="30" cy="30" r="4.5"/><circle cx="42" cy="22" r="4.5"/><circle cx="46" cy="36" r="4.5"/><circle cx="34" cy="42" r="4.5"/><circle cx="54" cy="27" r="4.5"/></g><g fill="#d9701a"><circle cx="104" cy="24" r="4.5"/><circle cx="116" cy="32" r="4.5"/><circle cx="122" cy="20" r="4.5"/><circle cx="110" cy="40" r="4.5"/></g><g fill="#178a66"><circle cx="72" cy="62" r="4.5"/><circle cx="84" cy="70" r="4.5"/><circle cx="86" cy="56" r="4.5"/><circle cx="66" cy="73" r="4.5"/><circle cx="97" cy="65" r="4.5"/></g></svg>
+      <div><h3><a href="khai-pha-du-lieu/">Khai phá dữ liệu</a></h3><p>Tiền xử lý, học có giám sát, phân cụm và luật kết hợp, kèm mô phỏng từng thuật toán và code Python.</p></div>
+      <span class="st">Vào học, 5 chương</span>
+    </li>
+    <li class="chua">
+      <svg viewBox="0 0 152 86" aria-hidden="true"><path d="M14 20C44 22 52 66 82 68S124 48 140 18" fill="none" stroke="#5b4bc4" stroke-width="3"/><circle cx="82" cy="68" r="6" fill="#5b4bc4"/></svg>
+      <div><h3>Học máy</h3><p>Hồi quy, phân loại, đánh giá mô hình.</p></div><span class="st">Chưa có trang riêng</span>
+    </li>
+    <li class="chua">
+      <svg viewBox="0 0 152 86" aria-hidden="true"><g fill="none" stroke="#7a6200" stroke-width="2"><rect x="16" y="16" width="44" height="54"/><path d="M16 30h44M16 43h44M16 56h44"/><rect x="92" y="28" width="44" height="42"/><path d="M92 42h44M92 56h44M60 36h16v13h16"/></g></svg>
+      <div><h3>Quản trị Cơ sở dữ liệu</h3><p>Thiết kế, truy vấn và quản trị dữ liệu trong hệ quản trị cơ sở dữ liệu.</p></div><span class="st">Chưa có trang riêng</span>
+    </li>
+    <li class="chua">
+      <svg viewBox="0 0 152 86" aria-hidden="true"><g stroke="#b23a8e" stroke-width="1.6"><path d="M34 24 76 18M34 24 76 43M34 24 76 68M34 62 76 18M34 62 76 43M34 62 76 68M76 18 118 43M76 43 118 43M76 68 118 43"/></g><g fill="#b23a8e"><circle cx="34" cy="24" r="6"/><circle cx="34" cy="62" r="6"/><circle cx="76" cy="18" r="6"/><circle cx="76" cy="43" r="6"/><circle cx="76" cy="68" r="6"/><circle cx="118" cy="43" r="6"/></g></svg>
+      <div><h3>Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng</h3><p>Kiến thức nền về công nghệ số và cách dùng trí tuệ nhân tạo trong học tập, công việc.</p></div><span class="st">Chưa có trang riêng</span>
+    </li>
+  </ul>
+</section>
 
-</body></html>
+<section class="part hai" id="nghien-cuu">
+  <div><h2>Hướng nghiên cứu</h2>
+    <p>Học máy và học sâu, thị giác máy tính, hệ thống thông tin, công nghệ tài chính, chuyển đổi số.</p></div>
+  <div><h2>Dùng trang này thế nào</h2>
+    <p>Đọc bài, thử mô phỏng và chơi luyện tập thì không cần đăng nhập, chỉ điền họ tên và mã sinh viên trước khi chơi. Bài kiểm tra thì phải đăng nhập bằng mã sinh viên và chỉ mở khi giảng viên phát đề.</p></div>
+</section>
+</main>
+<footer class="end"><div class="wrap"><p>TS. Hoàng Hữu Trung, Khoa Hệ thống thông tin Kinh tế, Trường Đại học Kinh tế, Đại học Huế.</p></div></footer>
+</body>
+</html>

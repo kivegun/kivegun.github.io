@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 3: Trực quan hóa dữ liệu với Python</title>
+<meta name="description" content="Viết và chạy code vẽ biểu đồ ngay trên trình duyệt, có bài tập chấm tự động. Học phần Trực quan hóa dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/tqh.css?v=c9fd780c">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Trực quan hóa dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#thu-vien">3.1 Thư viện</a><a href="#ve">3.2 Vẽ</a><a href="#thanh-phan">3.3 Tùy biến</a><a href="#pygwalker">3.4</a><a href="#dashboard">3.5 Dashboard</a><a href="#dong">3.6 Động</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 3"><p class="num">kivegun.github.io/truc-quan-hoa/chuong-3</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Viết vài dòng, thấy ngay hình</h1>
+    <p>Python chạy thẳng trong trang này. Chương đi từ một đường đơn giản đến dashboard và biểu đồ động, có năm bài code được chấm tự động với đề đổi mỗi lần.</p>
+    <p class="who">Chương 3, học phần Trực quan hóa dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero" role="img" aria-label="Vài dòng code dựng dần một biểu đồ đường"></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="thu-vien">
+  <header><div class="sec">3.1</div><h2>Các thư viện</h2></header>
+  <div class="scroll"><table><tr><th>Thư viện</th><th>Hợp với việc gì</th><th>Cài đặt</th></tr>
+    <tr><td>Matplotlib</td><td>Biểu đồ tĩnh, chỉnh được từng chi tiết</td><td><code>pip install matplotlib</code></td></tr>
+    <tr><td>Seaborn</td><td>Biểu đồ thống kê từ DataFrame, ít lệnh, kiểu dáng có sẵn</td><td><code>pip install seaborn</code></td></tr>
+    <tr><td>pandas.plot</td><td>Xem nhanh một cột trong lúc làm sạch dữ liệu</td><td>Có sẵn trong pandas, cần matplotlib</td></tr>
+    <tr><td>Plotly</td><td>Biểu đồ tương tác và chuyển động, xuất ra HTML</td><td><code>pip install plotly</code></td></tr>
+    <tr><td>PyGWalker</td><td>Kéo thả cột để dò dữ liệu trong Jupyter</td><td><code>pip install pygwalker</code></td></tr>
+  </table></div>
+  <p>Mọi ô code trong chương này chạy ngay trên trình duyệt, không phải cài gì. Lần bấm đầu tiên phải tải Python nên chờ khoảng nửa phút, sau đó chạy nhanh. Code dùng lại được nguyên vẹn trên Anaconda.</p>
+<div class="lab" data-act="thuvien"><header><h3>Trò chơi 1. Dùng thư viện nào?</h3><span class="pts"></span></header><div class="in"><div id="g-thuvien"></div></div></div>
+  <h3>Dữ liệu dùng chung</h3>
+  <p>Trang có sẵn <code>banhang.csv</code>: 488 hóa đơn mô phỏng của 5 cửa hàng ở Huế trong hai năm 2025 và 2026. Doanh thu và chi phí tính bằng nghìn đồng.</p>
+  <div class="py">import pandas as pd
+
+df = pd.read_csv("banhang.csv")
+print(df.shape)
+print(df.head())
+print(df.groupby("nam")["doanh_thu"].sum())</div>
+<div class="lab"><header><h3>Dùng số liệu của bạn</h3></header><div class="in"><p>Nạp một tệp CSV (mã hóa UTF-8) từ máy. Tệp chỉ nằm trong trình duyệt của bạn, không gửi đi đâu.</p><input type="file" id="nap" accept=".csv,.txt" aria-label="Chọn tệp CSV"><p id="nap-tb"></p></div></div>
+</section>
+
+<section class="part" id="ve">
+  <header><div class="sec">3.2</div><h2>Vẽ biểu đồ</h2></header>
+  <p>Vẽ bằng matplotlib luôn theo bốn bước: chuẩn bị số liệu, tạo khung bằng <code>plt.subplots()</code>, gọi lệnh vẽ trên <code>ax</code>, rồi thêm chữ. Sửa code trong ô và chạy lại để thấy từng tham số làm gì.</p>
+  <h3>Đường: <code>ax.plot()</code></h3>
+  <div class="py">import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("banhang.csv")
+theo_thang = df[df["nam"] == 2026].groupby("thang")["doanh_thu"].sum()
+
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(theo_thang.index, theo_thang.values, marker="o", linestyle="--", linewidth=2)
+ax.set_xticks(range(1, 13))
+ax.set_title("Doanh thu từng tháng năm 2026")
+ax.set_xlabel("Tháng")
+ax.set_ylabel("Nghìn đồng")
+plt.show()</div>
+  <h3>Hàm số: sin và cos</h3>
+  <div class="py">import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.linspace(0, 2 * np.pi, 200)      # 200 điểm từ 0 đến 2π
+fig, ax = plt.subplots(figsize=(8, 4))
+ax.plot(x, np.sin(x), label="sin(x)")
+ax.plot(x, np.cos(x), label="cos(x)")   # hàm nào thì ghi nhãn đúng hàm đó
+ax.axhline(0, color="gray", linewidth=0.8)
+ax.legend()
+plt.show()</div>
+  <h3>Cột: <code>ax.bar()</code> và <code>ax.barh()</code></h3>
+  <div class="py">import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("banhang.csv")
+bang = df.groupby("san_pham")["doanh_thu"].sum().sort_values()
+
+fig, ax = plt.subplots(figsize=(8, 4.5))
+thanh = ax.barh(bang.index, bang.values, color="#9cc9cd")
+thanh[-1].set_color("#d9701a")          # nhấn sản phẩm đứng đầu
+ax.bar_label(thanh, fmt="{:,.0f}", padding=4)
+ax.set_xlim(0, bang.max() * 1.15)
+ax.set_title(f"{bang.index[-1]} mang về nhiều doanh thu nhất")
+ax.set_xlabel("Nghìn đồng, cộng hai năm")
+plt.show()</div>
+<div class="lab" data-act="cot"><header><h3>Bài tập 2. Biểu đồ cột</h3><span class="pts"></span></header><div class="in"><div id="g-cot"></div></div></div>
+  <h3>Phân tán: <code>ax.scatter()</code></h3>
+  <div class="py">import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("banhang.csv")
+fig, ax = plt.subplots(figsize=(7, 4.5))
+for nhom, d in df.groupby("nhom_hang"):
+    ax.scatter(d["doanh_thu"], d["chi_phi"], s=28, alpha=0.6, label=nhom)
+ax.set_xlabel("Doanh thu mỗi hóa đơn (nghìn đồng)")
+ax.set_ylabel("Chi phí (nghìn đồng)")
+ax.legend(title="Nhóm hàng")
+plt.show()
+
+print("Tương quan:", round(df["doanh_thu"].corr(df["chi_phi"]), 3))</div>
+  <h3>Tròn: <code>ax.pie()</code></h3>
+  <div class="py">import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("banhang.csv")
+tt = df.groupby("nhom_hang")["doanh_thu"].sum()
+
+fig, ax = plt.subplots(figsize=(5, 5))
+ax.pie(tt.values, labels=tt.index, autopct="%.1f%%", startangle=90,
+       explode=[0.06 if v == tt.max() else 0 for v in tt])
+ax.set_title("Tỉ trọng doanh thu theo nhóm hàng")
+plt.show()</div>
+  <h3>Phân phối: <code>ax.hist()</code> và <code>ax.boxplot()</code></h3>
+  <div class="py">import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("banhang.csv")
+fig, ax = plt.subplots(1, 2, figsize=(11, 4))
+ax[0].hist(df["doanh_thu"], bins=20, edgecolor="white")
+ax[0].set_title("Phân phối giá trị hóa đơn")
+ax[0].set_xlabel("Nghìn đồng")
+ax[0].set_ylabel("Số hóa đơn")
+
+ten = sorted(df["nhom_hang"].unique())
+ax[1].boxplot([df.loc[df["nhom_hang"] == t, "doanh_thu"] for t in ten])
+ax[1].set_xticks(range(1, len(ten) + 1), ten)
+ax[1].set_title("Theo nhóm hàng")
+fig.tight_layout()
+plt.show()</div>
+  <h3>Bản đồ nhiệt với Seaborn</h3>
+  <p>Seaborn nhận thẳng bảng <code>pivot_table</code>. Lần đầu dùng, trang tải thêm thư viện này.</p>
+  <div class="py">import pandas as pd
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("banhang.csv")
+bang = df.pivot_table(index="cua_hang", columns="thang", values="doanh_thu", aggfunc="sum")
+
+fig, ax = plt.subplots(figsize=(10, 3.8))
+sns.heatmap(bang, cmap="Blues", annot=True, fmt=".0f", annot_kws={"size": 8}, ax=ax)
+ax.set_title("Doanh thu theo cửa hàng và tháng, cộng hai năm (nghìn đồng)")
+ax.set_xlabel("Tháng")
+ax.set_ylabel("")
+plt.show()</div>
+
+</section>
+
+<section class="part" id="thanh-phan">
+  <header><div class="sec">3.3</div><h2>Tùy biến các thành phần</h2></header>
+  <p>Đoạn dưới dùng gần đủ các thành phần đã học ở chương 2. Xóa từng dòng rồi chạy lại để thấy dòng đó phụ trách phần nào.</p>
+  <div class="py">import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("banhang.csv")
+b = df.pivot_table(index="thang", columns="nam", values="so_luong", aggfunc="sum")
+
+fig, ax = plt.subplots(figsize=(9, 4.8))
+ax.plot(b.index, b[2025], color="#8a97ad", linewidth=2, label="2025")
+ax.plot(b.index, b[2026], color="#0b6e75", linewidth=3, marker="s", label="2026")
+ax.fill_between(b.index, b[2025], b[2026], color="#0b6e75", alpha=0.1)
+
+ax.set_title("Số lượng bán từng tháng", loc="left", fontsize=15, fontweight="bold")
+ax.set_xlabel("Tháng")
+ax.set_ylabel("Sản phẩm")
+ax.set_xticks(b.index)
+ax.set_ylim(0, b.max().max() * 1.25)
+ax.grid(axis="y", alpha=0.3)
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(loc="lower right", frameon=False)
+
+t = b[2026].idxmax()
+ax.annotate(f"Tháng {t}: {b[2026].max():.0f}", xy=(t, b[2026].max()), xytext=(0, 24),
+            textcoords="offset points", ha="center", arrowprops={"arrowstyle": "-&gt;"})
+fig.savefig("so-luong.png", dpi=300, bbox_inches="tight")   # đặt trước plt.show()
+plt.show()</div>
+<div class="lab" data-act="duong"><header><h3>Bài tập 3. Biểu đồ đường</h3><span class="pts"></span></header><div class="in"><div id="g-duong"></div></div></div><div class="lab" data-act="sua"><header><h3>Bài tập 4. Sửa code hỏng</h3><span class="pts"></span></header><div class="in"><div id="g-sua"></div></div></div><div class="lab" data-act="lenh"><header><h3>Trò chơi 5. Lệnh này làm gì?</h3><span class="pts"></span></header><div class="in"><div id="g-lenh"></div></div></div><div class="lab" data-act="chuthich"><header><h3>Bài tập 6. Chú thích điểm cao nhất</h3><span class="pts"></span></header><div class="in"><div id="g-chuthich"></div></div></div>
+</section>
+
+<section class="part" id="pygwalker">
+  <header><div class="sec">3.4</div><h2>PyGWalker: kéo thả trong Jupyter</h2></header>
+  <p>PyGWalker mở một giao diện kéo thả ngay trong notebook. Bạn kéo cột vào trục X, trục Y, màu, kích thước và thấy biểu đồ đổi theo, khá giống Power BI ở chương 4. Công cụ này cần Jupyter nên không chạy được trên trang web này. Hãy chép đoạn sau vào notebook trên máy.</p>
+  <pre class="giai"># Chạy một lần trong Anaconda Prompt:  pip install pygwalker
+import pandas as pd
+import pygwalker as pyg
+
+df = pd.read_csv("banhang.csv")
+walker = pyg.walk(df, spec_path="./bieu-do.json")   # lưu lại các biểu đồ đã dựng</pre>
+  <p><button class="btn" type="button" id="tai-csv">Tải banhang.csv về máy</button> <a class="btn" href="../xuong-ve/">Kéo thả thử ở xưởng vẽ</a></p>
+  <p>Ba việc nên thử: kéo <code>thang</code> vào X và <code>doanh_thu</code> vào Y; kéo <code>nhom_hang</code> vào Color; đổi kiểu hình từ cột sang đường.</p>
+</section>
+
+<section class="part" id="dashboard">
+  <header><div class="sec">3.5</div><h2>Dashboard bằng Python</h2></header>
+  <p>Dashboard là một màn hình gồm nhiều biểu đồ cùng trả lời một câu hỏi quản lý. Trước khi viết code, hãy chốt người xem là ai, họ cần quyết định gì, và vài con số nào phải thấy đầu tiên. <code>GridSpec</code> cho phép một biểu đồ chiếm nhiều ô.</p>
+  <div class="py">import pandas as pd
+import matplotlib.pyplot as plt
+
+df = pd.read_csv("banhang.csv")
+from matplotlib.gridspec import GridSpec
+
+d, truoc = df[df["nam"] == 2026], df[df["nam"] == 2025]
+fig = plt.figure(figsize=(12, 7.5))
+gs = GridSpec(3, 3, figure=fig, height_ratios=[0.55, 2, 2], hspace=0.55, wspace=0.35)
+
+# Hàng 1: ba con số chính
+dt, dt0 = d["doanh_thu"].sum(), truoc["doanh_thu"].sum()
+lai = (d["doanh_thu"] - d["chi_phi"]).sum()
+kpi = [("Doanh thu", f"{dt / 1000:,.1f} triệu"), ("So với 2025", f"{dt / dt0 - 1:+.1%}"),
+       ("Tỉ suất lợi nhuận", f"{lai / dt:.1%}")]
+for i, (ten, so) in enumerate(kpi):
+    o = fig.add_subplot(gs[0, i]); o.axis("off")
+    o.text(0, 0.95, ten, fontsize=11, color="gray", va="top")
+    o.text(0, 0, so, fontsize=22, fontweight="bold")
+
+# Hàng 2: xu hướng, rộng cả ba cột
+a = fig.add_subplot(gs[1, :])
+for x, mau in ((truoc, "#b5bfd1"), (d, "#0b6e75")):
+    t = x.groupby("thang")["doanh_thu"].sum() / 1000
+    a.plot(t.index, t.values, marker="o", color=mau, label=str(x["nam"].iloc[0]))
+a.set_title("Doanh thu theo tháng (triệu đồng)", loc="left"); a.legend(ncols=2)
+a.set_xticks(range(1, 13))
+
+# Hàng 3: cửa hàng, nhóm hàng, giá trị hóa đơn
+b = fig.add_subplot(gs[2, 0]); c = d.groupby("cua_hang")["doanh_thu"].sum().sort_values() / 1000
+b.barh(c.index, c.values, color="#0b6e75"); b.set_title("Theo cửa hàng", loc="left")
+e = fig.add_subplot(gs[2, 1]); n = d.groupby("nhom_hang")["doanh_thu"].sum()
+e.pie(n, labels=n.index, autopct="%.0f%%"); e.set_title("Tỉ trọng nhóm hàng")
+h = fig.add_subplot(gs[2, 2]); h.hist(d["doanh_thu"], bins=15, color="#9cc9cd", edgecolor="white")
+h.set_title("Giá trị hóa đơn (nghìn đồng)", loc="left")
+
+fig.suptitle("Kết quả bán hàng năm 2026", x=0.125, ha="left", fontsize=17, fontweight="bold")
+plt.show()</div>
+<div class="lab" data-act="dash"><header><h3>Bài tập 7. Dashboard bốn vùng</h3><span class="pts"></span></header><div class="in"><div id="g-dash"></div></div></div>
+</section>
+
+<section class="part" id="dong">
+  <header><div class="sec">3.6</div><h2>Biểu đồ động với Plotly</h2></header>
+  <p>Biểu đồ Plotly cho rê chuột xem số, phóng to, bật tắt từng chuỗi. Tham số <code>animation_frame</code> biến một cột thành thời gian phát.</p>
+  <div class="py">import pandas as pd
+import plotly.express as px
+
+df = pd.read_csv("banhang.csv")
+d = df.groupby(["thang", "cua_hang"], as_index=False)["doanh_thu"].sum()
+d = d.set_index(["thang", "cua_hang"]).unstack(fill_value=0).stack(future_stack=True).reset_index()
+d["luy_ke"] = d.groupby("cua_hang")["doanh_thu"].cumsum()   # cộng dồn từ tháng 1
+
+fig = px.bar(d, x="luy_ke", y="cua_hang", color="cua_hang", orientation="h",
+             animation_frame="thang", range_x=[0, d["luy_ke"].max() * 1.1],
+             labels={"luy_ke": "Doanh thu cộng dồn (nghìn đồng)", "cua_hang": "", "thang": "Tháng"},
+             title="Cửa hàng nào vượt lên theo từng tháng?")
+fig.update_layout(showlegend=False)
+fig.show()</div>
+  <p>Trên máy của bạn, <code>fig.write_html("bieu-do.html")</code> lưu biểu đồ thành một tệp mở được bằng trình duyệt, gửi cho người không cài Python vẫn xem và bấm được.</p>
+
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Trực quan hóa dữ liệu, chương Trực quan hóa dữ liệu với Python.</li><li>Belorkar, A. và cộng sự (2020). Interactive Data Visualization with Python (2nd ed.). Packt.</li><li>Tài liệu chính thức: <a href="https://matplotlib.org/stable/">matplotlib</a>, <a href="https://seaborn.pydata.org/">seaborn</a>, <a href="https://plotly.com/python/">plotly</a>, <a href="https://github.com/Kanaries/pygwalker">PyGWalker</a>.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script>
+<script src="../assets/plotly-cartesian.min.js?v=27231051"></script><script src="../assets/du-lieu.js?v=d436ac96"></script><script src="../assets/bieu-do.js?v=f54ca167"></script><script src="../assets/python.js?v=ef2026f1"></script><script src="../assets/xuong.js?v=2719d9e7"></script><script src="../assets/chung.js?v=f2cf25f7"></script><script src="nganhang.js?v=d526ea21"></script><script src="chuong3.js?v=4311649d"></script>
+</body>
+</html>

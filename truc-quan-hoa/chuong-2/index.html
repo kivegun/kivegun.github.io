@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 2: Các loại biểu đồ và thành phần của biểu đồ</title>
+<meta name="description" content="Mười hai loại biểu đồ thử được ngay, cách chọn, cách đọc và tên gọi từng thành phần. Học phần Trực quan hóa dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/tqh.css?v=c9fd780c">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Trực quan hóa dữ liệu</a>
+  <nav aria-label="Các mục trong chương">
+    <a href="#loai">2.1 Các loại</a><a href="#thanh-phan">2.2 Thành phần</a><a href="#python">2.3 Python</a><a href="#on-tap">Ôn tập</a>
+  </nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 2"><p class="num">kivegun.github.io/truc-quan-hoa/chuong-2</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Cùng số liệu, chọn hình nào?</h1>
+    <p>Hình bên vẽ đúng một bảng số bằng bốn cách. Mỗi cách làm nổi một điều và giấu đi điều khác. Chương này cho bạn thử từng loại, tập chọn đúng loại cho câu hỏi, rồi gọi tên được mọi bộ phận trên hình.</p>
+    <p class="who">Chương 2, học phần Trực quan hóa dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero" role="img" aria-label="Biểu đồ minh họa đầu trang"></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="loai">
+  <header><div class="sec">2.1</div><h2>Các loại biểu đồ cơ bản</h2></header>
+  <p>Chọn biểu đồ bắt đầu từ câu hỏi, không phải từ hình. Muốn so sánh, xem thay đổi theo thời gian, xem tỉ trọng, xem quan hệ hay xem phân phối? Mỗi câu hỏi có vài loại hợp.</p>
+  <div class="scroll"><table><tr><th>Loại</th><th>Cho thấy điều gì</th><th>Đừng dùng khi</th></tr><tr><td>Cột, thanh (bar)</td><td>So độ lớn giữa các nhóm bằng chiều dài. Có thể đặt nhiều cột cạnh nhau, chồng lên nhau hoặc chồng 100%</td><td>Cắt trục; quá nhiều chuỗi cạnh nhau</td></tr><tr><td>Đường (line)</td><td>Giá trị nối theo thứ tự, thường là thời gian. Có thể một đường, nhiều đường, đường cong (spline) hoặc bậc thang</td><td>Nối các nhóm không có thứ tự</td></tr><tr><td>Tròn, vòng (pie, doughnut)</td><td>Tỉ trọng các phần trong một tổng 100%. Biểu đồ vòng có thể xếp nhiều vòng cho nhiều kỳ</td><td>Hơn 5 phần, phần gần bằng nhau, hiệu ứng 3D</td></tr><tr><td>Phân tán (scatter)</td><td>Quan hệ giữa hai biến số, mỗi điểm là một đối tượng</td><td>Kết luận nhân quả từ tương quan</td></tr><tr><td>Bong bóng (bubble)</td><td>Như phân tán, thêm biến thứ ba là diện tích</td><td>Cần so chính xác biến thứ ba</td></tr><tr><td>Histogram</td><td>Đếm số quan sát rơi vào từng khoảng của một biến số</td><td>Dữ liệu là nhóm chữ, không phải số</td></tr><tr><td>Mật độ (density)</td><td>Đường mượt ước lượng phân phối, diện tích dưới đường bằng 1</td><td>Quá ít quan sát</td></tr><tr><td>Vùng (area)</td><td>Thay đổi theo thời gian, thêm phần tô bên dưới. Dạng chồng cho thấy tổng</td><td>Cần đọc chính xác nhóm nằm phía trên</td></tr><tr><td>Hộp (box)</td><td>Trung vị, tứ phân vị và ngoại lệ của từng nhóm</td><td>Dữ liệu có nhiều đỉnh</td></tr><tr><td>Bản đồ nhiệt (heatmap)</td><td>Độ lớn của từng ô trong bảng hai chiều, thể hiện bằng màu</td><td>Cần đọc con số chính xác</td></tr></table></div>
+<div class="lab"><header><h3>Phòng thí nghiệm 12 loại biểu đồ</h3></header><div class="in"><p>Bấm vào từng loại. Khi loại vừa chọn không hợp với bộ số liệu, thử đổi sang bộ mẫu khác trong phần Bảng số liệu ở cuối khung. Muốn đủ mọi tùy chọn và lấy code Python thì mở <a href="../xuong-ve/">xưởng vẽ</a>.</p><div id="thu"></div></div></div><div class="lab" data-act="chon"><header><h3>Trò chơi 1. Chọn biểu đồ nào?</h3><span class="pts"></span></header><div class="in"><div id="g-chon"></div></div></div>
+  <h3>Bong bóng: diện tích hay bán kính</h3>
+  <p>Khi dùng hình tròn để chở số liệu, mắt so diện tích. Nếu người vẽ cho bán kính tỉ lệ với số liệu, chênh lệch bị phóng đại.</p>
+<div class="lab" id="bk"><header><h3>Phòng thí nghiệm bong bóng</h3></header><div class="in"><label class="f" for="bk-r">Số liệu bên phải gấp bên trái <output id="bk-o"></output> lần</label><input type="range" id="bk-r" min="1" max="3.8" step="0.1" value="3"><div class="pair" id="bk-h"></div><div class="say" id="bk-s" aria-live="polite"></div></div></div>
+  <h3>Phân tán và tương quan</h3>
+  <p>Biểu đồ phân tán đặt biến dùng để giải thích ở trục ngang, biến cần giải thích ở trục dọc. Hệ số tương quan r đo mức các điểm bám quanh một đường thẳng: gần 1 hoặc −1 là chặt, gần 0 là không có quan hệ tuyến tính. r cao cho biết hai biến thay đổi cùng nhau, chưa cho biết biến nào gây ra biến nào.</p>
+<div class="lab" data-act="doanr"><header><h3>Trò chơi 2. Đoán hệ số tương quan</h3><span class="pts"></span></header><div class="in"><div id="g-doanr"></div></div></div>
+  <h3>Histogram và mật độ</h3>
+  <p>Histogram chia trục số thành các khoảng rồi đếm. Số khoảng do người vẽ chọn, và lựa chọn đó có thể làm một nhóm khách biến mất. Biểu đồ mật độ cũng có một núm tương tự là độ rộng cửa sổ.</p>
+<div class="lab" id="hi"><header><h3>Phòng thí nghiệm số khoảng chia</h3></header><div class="in"><div class="two"><div id="hi-c" class="hinh"></div><div><label class="f" for="hi-n">Số khoảng chia <output id="hi-no"></output></label><input type="range" id="hi-n" min="2" max="50" value="12"><label class="f" for="hi-h">Độ rộng cửa sổ của đường mật độ <output id="hi-ho"></output></label><input type="range" id="hi-h" min="0.15" max="2.5" step="0.05" value="0.6"><button class="btn" type="button" id="hi-m">Lấy 120 khách khác</button><div class="say" id="hi-s" aria-live="polite"></div></div></div></div></div>
+  <h3>Biểu đồ hộp</h3>
+  <p>Hộp kéo từ Q1 đến Q3, vạch giữa là trung vị. Râu kéo tới giá trị xa nhất còn nằm trong ranh giới 1,5 lần IQR, các điểm vượt ra ngoài được vẽ riêng.</p>
+<div class="lab" data-act="hopso"><header><h3>Bài tập 3. Dựng biểu đồ hộp bằng tay</h3><span class="pts"></span></header><div class="in"><div id="g-hopso"></div></div></div><div class="lab" data-act="doc"><header><h3>Trò chơi 4. Đọc biểu đồ</h3><span class="pts"></span></header><div class="in"><div id="h-doc" class="hinh" hidden></div><div id="g-doc"></div></div></div>
+</section>
+
+<section class="part" id="thanh-phan">
+  <header><div class="sec">2.2</div><h2>Các thành phần cơ bản của biểu đồ</h2></header>
+  <p>Biết tên từng phần thì mới biết gọi lệnh nào để sửa. Bảng sau dùng tên trong matplotlib, phần mềm khác gọi gần giống.</p>
+  <div class="scroll"><table>
+    <tr><th>Thành phần</th><th>Việc của nó</th><th>Lệnh matplotlib</th></tr>
+    <tr><td>Figure</td><td>Cả khung hình, chứa một hoặc nhiều vùng vẽ</td><td><code>plt.figure()</code></td></tr>
+    <tr><td>Axes</td><td>Một vùng vẽ có trục riêng</td><td><code>plt.subplots()</code></td></tr>
+    <tr><td>Tiêu đề</td><td>Nói điều cần thấy</td><td><code>ax.set_title()</code></td></tr>
+    <tr><td>Tên trục</td><td>Đại lượng và đơn vị</td><td><code>ax.set_xlabel()</code> <code>ax.set_ylabel()</code></td></tr>
+    <tr><td>Vạch chia và nhãn</td><td>Mốc để đọc giá trị, có vạch chính và vạch phụ</td><td><code>ax.set_xticks()</code></td></tr>
+    <tr><td>Đường lưới</td><td>Dẫn mắt từ điểm về trục</td><td><code>ax.grid()</code></td></tr>
+    <tr><td>Chú giải</td><td>Màu nào là chuỗi nào</td><td><code>ax.legend()</code></td></tr>
+    <tr><td>Chú thích</td><td>Giải thích một điểm cụ thể</td><td><code>ax.annotate()</code></td></tr>
+  </table></div>
+<div class="lab" data-act="thanhphan"><header><h3>Trò chơi 5. Chỉ đúng thành phần</h3><span class="pts"></span></header><div class="in"><div id="g-thanhphan"></div></div></div><div class="lab" data-act="dungmau"><header><h3>Trò chơi 6. Dựng lại hình mẫu</h3><span class="pts"></span></header><div class="in"><div id="g-dungmau"></div></div></div>
+</section>
+
+<section class="part" id="python">
+  <header><div class="sec">2.3</div><h2>Trực quan hóa dữ liệu với Python</h2></header>
+  <p>Python có nhiều thư viện vẽ. Matplotlib là nền, dựng trên mảng NumPy và cho chỉnh từng chi tiết. Seaborn dùng matplotlib để vẽ biểu đồ thống kê với ít lệnh hơn. Plotly và Bokeh tạo biểu đồ tương tác để xem trên web.</p>
+  <p>Chạy thử ngay đoạn dưới đây. Sửa một con số hoặc tên một tháng rồi chạy lại.</p>
+  <div class="py">import matplotlib.pyplot as plt
+
+thang = ["T1", "T2", "T3", "T4", "T5", "T6"]
+khach = [96, 118, 104, 99, 112, 131]
+
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.plot(thang, khach, marker="o")
+ax.set_title("Lượt khách nửa đầu năm")
+ax.set_ylabel("Nghìn lượt")
+ax.annotate("Cao nhất", xy=(5, 131), xytext=(3.2, 130),
+            arrowprops={"arrowstyle": "->"})
+plt.show()</div>
+  <p><a class="btn main" href="../chuong-3/">Sang chương 3 để vẽ bằng Python</a></p>
+  <h3>Bài tập về nhà</h3>
+  <p>Tự chọn một bộ dữ liệu, vẽ đủ 10 loại biểu đồ đã học bằng Python, mỗi biểu đồ trả lời một câu hỏi. Dùng chú thích (annotate) cho điểm đặc biệt ở ít nhất hai biểu đồ.</p>
+
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Hoàng Hữu Trung. Bài giảng Trực quan hóa dữ liệu, chương Các loại biểu đồ thông dụng và các thành phần cơ bản của biểu đồ.</li><li>Healy, K. (2019). Data Visualization: A Practical Introduction. Princeton University Press.</li><li>Tài liệu matplotlib: <a href="https://matplotlib.org/stable/users/explain/quick_start.html">Quick start guide</a>, <a href="https://matplotlib.org/stable/plot_types/index.html">Plot types</a>.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script>
+<script src="../assets/plotly-cartesian.min.js?v=27231051"></script><script src="../assets/du-lieu.js?v=d436ac96"></script><script src="../assets/bieu-do.js?v=f54ca167"></script><script src="../assets/python.js?v=ef2026f1"></script><script src="../assets/xuong.js?v=2719d9e7"></script><script src="../assets/chung.js?v=f2cf25f7"></script><script src="nganhang.js?v=a8ee7c3e"></script><script src="chuong2.js?v=442c0009"></script>
+</body>
+</html>
