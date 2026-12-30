@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 3: Mô hình thực thể, mối quan hệ (ERD)</title>
+<meta name="description" content="Thực thể, thuộc tính, khóa, mối quan hệ 1-1, 1-n, n-n, quan hệ phản xạ, ISA và cách vẽ sơ đồ ERD theo ký hiệu Chen. Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các mục trong chương"><a href="#thuc-the">3.1 Thực thể</a><a href="#moi-qh">3.2 Mối quan hệ</a><a href="#ti-so">3.3 Tỉ số</a><a href="#dac-biet">3.4 Phản xạ, ISA</a><a href="#ve">3.5 Tự vẽ</a><a href="#on-tap">Ôn tập</a><a href="../phong-sql/">Phòng SQL</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 3"><p class="num">kivegun.github.io/quan-tri-csdl/chuong-3</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Vẽ trước, tạo bảng sau</h1>
+    <p>Sơ đồ ERD là bản vẽ mà cả người dùng lẫn người lập trình cùng đọc được. Bấm vào từng hình ở khung bên để xem nó có nghĩa gì.</p>
+    <p class="who">Chương 3, học phần Quản trị Cơ sở dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="hinh"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="thuc-the">
+  <header><div class="sec">3.1</div><h2>Thực thể, thuộc tính, khóa</h2></header>
+  <p>Peter Chen đề xuất mô hình thực thể, mối quan hệ (Entity-Relationship) năm 1976. Mô hình trả lời ba câu hỏi: ta quan tâm tới những đối tượng nào, mỗi đối tượng có đặc điểm gì, chúng liên hệ với nhau ra sao.</p>
+  <dl class="defs">
+    <dt>Thực thể</dt><dd>Một đối tượng cụ thể phân biệt được với đối tượng khác. Sinh viên có mã SV01 là một thực thể.</dd>
+    <dt>Tập thực thể</dt><dd>Các thực thể cùng loại. Vẽ bằng hình chữ nhật, tên là danh từ IN HOA không dấu, ví dụ SINHVIEN.</dd>
+    <dt>Thuộc tính</dt><dd>Đặc điểm của thực thể. Vẽ bằng hình bầu dục, viết hoa chữ đầu mỗi từ, ví dụ HoTen.</dd>
+    <dt>Khóa</dt><dd>Thuộc tính, hoặc nhóm thuộc tính, phân biệt các thực thể. Gạch chân.</dd>
+  </dl>
+  <p>Thuộc tính còn chia theo hai cách khác. Đơn trị là mỗi thực thể một giá trị, như ngày sinh. Đa trị là có thể nhiều giá trị, như số điện thoại của người dùng hai máy; thường vẽ bầu dục viền đôi. Thuộc tính đơn không chia nhỏ được nữa, còn thuộc tính gộp thì được, như địa chỉ gồm số nhà, đường, phường, tỉnh.</p>
+<div class="lab" id="thuc"><header><h3>Thực thể hay thuộc tính? Tùy câu hỏi nghiệp vụ</h3></header><div class="in">
+    <p>Cùng một thứ, chẳng hạn địa chỉ, có nơi là thuộc tính, có nơi là thực thể. Chọn nhu cầu để xem sơ đồ đổi theo.</p>
+    <div class="row" id="thuc-v"></div><div class="erd" id="thuc-k"></div><div class="say" id="thuc-s" aria-live="polite"></div>
+</div></div>
+<div class="lab" data-act="kyhieu"><header><h3>Trò chơi 1. Vẽ bằng hình gì?</h3><span class="pts"></span></header><div class="in"><div id="g-kyhieu"></div></div></div>
+</section>
+
+<section class="part" id="moi-qh">
+  <header><div class="sec">3.2</div><h2>Mối quan hệ</h2></header>
+  <p>Mối quan hệ nối các tập thực thể, vẽ bằng hình thoi, tên là động từ: SINHVIEN <i>đăng ký</i> LOPTINCHI. Số tập thực thể tham gia gọi là cấp. Phần lớn là cấp hai. Có khi cần cấp ba: giảng viên nào, dạy môn nào, ở phòng nào là một sự kiện gồm cả ba bên.</p>
+  <p>Mối quan hệ cũng có thuộc tính. Điểm không thuộc về sinh viên, vì một người có nhiều điểm. Cũng không thuộc về lớp. Điểm chỉ có nghĩa khi biết cả sinh viên lẫn lớp, nên nó gắn vào mối quan hệ đăng ký.</p>
+  <div class="erd" id="vd-dk"></div>
+</section>
+
+<section class="part" id="ti-so">
+  <header><div class="sec">3.3</div><h2>Tỉ số của mối quan hệ</h2></header>
+  <p>Để tìm tỉ số, đặt hai câu hỏi, mỗi bên một câu. Một A đi với tối đa mấy B? Một B đi với tối đa mấy A? Trong sơ đồ của học phần, cung có mũi tên chỉ về phía 1, cung không mũi tên là phía n.</p>
+<div class="lab" id="tiso"><header><h3>Tự suy ra tỉ số</h3></header><div class="in">
+    <div id="tiso-k"></div>
+</div></div>
+<div class="lab" data-act="tiso2"><header><h3>Trò chơi 2. 1-1, 1-n hay n-n?</h3><span class="pts"></span></header><div class="in"><div id="g-tiso2"></div></div></div>
+<div class="lab" data-act="docsd"><header><h3>Trò chơi 3. Đọc sơ đồ</h3><span class="pts"></span></header><div class="in"><div id="g-docsd"></div></div></div>
+</section>
+
+<section class="part" id="dac-biet">
+  <header><div class="sec">3.4</div><h2>Quan hệ phản xạ và ISA</h2></header>
+  <div class="doi"><div>
+    <p><b>Phản xạ.</b> Một tập thực thể quan hệ với chính nó. Một nhân viên quản lý nhiều nhân viên, mỗi người có một quản lý trực tiếp. Cả hai đầu cung cùng nối về NHANVIEN.</p>
+    <div class="erd" id="vd-px"></div>
+  </div><div>
+    <p><b>ISA (là một loại).</b> Giám đốc và nhân viên giám sát đều là nhân viên. Thực thể con thừa hưởng khóa và thuộc tính của thực thể cha, chỉ thêm phần riêng.</p>
+    <div class="erd" id="vd-isa"></div>
+  </div></div>
+<div class="lab" data-act="loisd"><header><h3>Trò chơi 4. Sơ đồ này sai chỗ nào?</h3><span class="pts"></span></header><div class="in"><div id="g-loisd"></div></div></div>
+</section>
+
+<section class="part" id="ve">
+  <header><div class="sec">3.5</div><h2>Tự vẽ sơ đồ</h2></header>
+  <p>Dưới đây là một xưởng vẽ nhỏ. Kéo hình để sắp xếp, bấm vào hình để sửa. Bản vẽ lớn hơn, có lưu nháp và tải ảnh, nằm ở <a href="../xuong-erd/">xưởng ERD</a>.</p>
+<div class="lab" data-act="veerd"><header><h3>Trò chơi 5. Vẽ theo mô tả nghiệp vụ</h3><span class="pts"></span></header><div class="in"><div id="g-veerd"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng Quản trị Cơ sở dữ liệu, chương III: Mô hình thực thể, mối quan hệ, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>P. P. Chen, The Entity-Relationship Model: Toward a Unified View of Data, ACM Transactions on Database Systems 1(1), 1976, 9 đến 36.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=00626747"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="nganhang.js?v=6503e461"></script><script src="chuong3.js?v=6ef1df6c"></script>
+</body>
+</html>

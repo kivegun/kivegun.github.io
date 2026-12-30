@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 8: Người dùng, bảo mật và sao lưu</title>
+<meta name="description" content="Tài khoản, quyền, vai trò, GRANT, REVOKE, DENY, chống chèn lệnh SQL, sao lưu và phục hồi trên SQL Server và MySQL. Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các mục trong chương"><a href="#nguoi">8.1 Người dùng</a><a href="#quyen">8.2 Quyền</a><a href="#tiem">8.3 Chèn lệnh SQL</a><a href="#sao-luu">8.4 Sao lưu</a><a href="#on-tap">Ôn tập</a><a href="../phong-sql/">Phòng SQL</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 8"><p class="num">kivegun.github.io/quan-tri-csdl/chuong-8</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Ai được làm gì, và khi hỏng thì sao</h1>
+    <p>Ô tìm kiếm bên cạnh do một lập trình viên vội vàng viết ra. Gõ mã sinh viên để tra điểm, rồi bấm mẫu thứ hai xem điều gì xảy ra.</p>
+    <p class="who">Chương 8, học phần Quản trị Cơ sở dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="web"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="nguoi">
+  <header><div class="sec">8.1</div><h2>Tài khoản và người dùng</h2></header>
+  <p>SQL Server tách làm hai lớp. <b>Login</b> mở cửa vào máy chủ. <b>User</b> là danh tính bên trong từng cơ sở dữ liệu, gắn với một login. Có login mà không có user thì vào được tòa nhà nhưng không vào được phòng nào. MySQL chỉ có một lớp: tài khoản gồm tên và máy được phép kết nối, ví dụ <code>'an'@'localhost'</code>.</p>
+<div class="sosanh"><div><h4>SQL Server</h4><pre class="lenh">CREATE LOGIN an WITH PASSWORD = 'Matkhau@123';
+GO
+USE QLSV;
+GO
+CREATE USER an FOR LOGIN an;</pre></div><div><h4>MySQL</h4><pre class="lenh">CREATE USER 'an'@'localhost'
+  IDENTIFIED BY 'Matkhau@123';</pre></div></div>
+  <p>Tài khoản <code>sa</code> và <code>root</code> có mọi quyền. Chỉ dùng chúng để quản trị. Ứng dụng web phải có tài khoản riêng, với đúng những quyền nó cần. Khi ứng dụng bị tấn công, thiệt hại dừng ở phạm vi của tài khoản đó.</p>
+</section>
+
+<section class="part" id="quyen">
+  <header><div class="sec">8.2</div><h2>GRANT, REVOKE, DENY và vai trò</h2></header>
+  <dl class="defs">
+    <dt><code>GRANT</code></dt><dd>Cấp quyền.</dd>
+    <dt><code>REVOKE</code></dt><dd>Thu lại quyền đã cấp. Người đó vẫn có thể còn quyền qua một vai trò khác.</dd>
+    <dt><code>DENY</code></dt><dd>Chỉ có ở SQL Server. Cấm hẳn, thắng mọi GRANT khác, kể cả quyền đến từ vai trò.</dd>
+    <dt>Vai trò (role)</dt><dd>Một nhóm quyền có tên. Cấp quyền cho vai trò, rồi thêm người vào vai trò. Người mới đến chỉ cần một lệnh.</dd>
+  </dl>
+<div class="lab" id="dn"><header><h3>Phòng thí nghiệm phân quyền</h3></header><div class="in">
+    <p>Chạy đoạn lệnh bằng tài khoản quản trị, sau đó đổi sang tài khoản <code>an</code> và thử lại từng câu truy vấn ở cuối.</p>
+    <div class="row"><label class="f" style="margin:0">Đăng nhập với <select id="dn-t" style="width:auto"></select></label><span class="note" id="dn-g"></span></div>
+    <div class="row cmds" id="dn-n"></div>
+    <div id="dn-o"></div>
+</div></div>
+<div class="lab" data-act="quyenn"><header><h3>Trò chơi 1. Được hay bị từ chối?</h3><span class="pts"></span></header><div class="in"><div id="g-quyenn"></div></div></div>
+<div class="lab" data-act="phanquyen"><header><h3>Trò chơi 2. Viết lệnh phân quyền</h3><span class="pts"></span></header><div class="in"><div id="g-phanquyen"></div></div></div>
+</section>
+
+<section class="part" id="tiem">
+  <header><div class="sec">8.3</div><h2>Chèn lệnh SQL và cách chặn</h2></header>
+  <p>Chèn lệnh SQL (SQL injection) xảy ra khi chương trình ghép chữ người dùng gõ thẳng vào câu lệnh. Máy chủ không phân biệt được đâu là lệnh của lập trình viên, đâu là chữ của người dùng. Cách chặn chính là <b>truy vấn có tham số</b>: câu lệnh gửi đi trước với chỗ trống, giá trị gửi riêng và luôn được coi là dữ liệu.</p>
+  <div class="sosanh"><div><h4>Ghép chuỗi, dễ bị chèn lệnh</h4><pre class="go">ma = input("Mã SV: ")
+cur.execute(
+  "SELECT * FROM TCDANGKY "
+  "WHERE IDSV = '" + ma + "'")</pre></div><div><h4>Có tham số, an toàn</h4><pre class="go">ma = input("Mã SV: ")
+cur.execute(
+  "SELECT * FROM TCDANGKY "
+  "WHERE IDSV = %s", (ma,))</pre></div></div>
+  <p>Ký hiệu chỗ trống tùy thư viện: <code>%s</code> với PyMySQL và mysql-connector, <code>?</code> với pyodbc. Quyền tối thiểu là lớp chặn thứ hai: tài khoản của trang tra điểm chỉ có SELECT thì kẻ xấu cũng không xóa được bảng. Chỉ thử kỹ thuật này trên hệ thống của chính bạn hoặc khi được phép bằng văn bản.</p>
+<div class="lab" data-act="antoan"><header><h3>Trò chơi 3. Đoạn mã nào an toàn?</h3><span class="pts"></span></header><div class="in"><div id="g-antoan"></div></div></div>
+  <h3>Mật khẩu người dùng trong bảng</h3>
+  <p>Không lưu mật khẩu dạng đọc được. Lưu kết quả băm bằng thuật toán dành riêng cho mật khẩu như bcrypt, scrypt hoặc Argon2, mỗi người một chuỗi muối. Khi bảng bị lộ, kẻ lấy được cũng phải dò từng mật khẩu. MD5 và SHA-1 chạy quá nhanh nên không dùng cho việc này.</p>
+</section>
+
+<section class="part" id="sao-luu">
+  <header><div class="sec">8.4</div><h2>Sao lưu và phục hồi</h2></header>
+  <dl class="defs">
+    <dt>Toàn phần (full)</dt><dd>Chép toàn bộ cơ sở dữ liệu.</dd>
+    <dt>Khác biệt (differential)</dt><dd>Chép những gì thay đổi kể từ bản toàn phần gần nhất.</dd>
+    <dt>Nhật ký giao dịch (log)</dt><dd>Chép các giao dịch kể từ bản nhật ký trước. Cần chế độ phục hồi FULL trong SQL Server. MySQL có nhật ký nhị phân (binary log).</dd>
+  </dl>
+<div class="sosanh"><div><h4>SQL Server</h4><pre class="lenh">BACKUP DATABASE QLSV
+TO DISK = 'C:\Backup\QLSV.bak'
+WITH INIT;
+
+-- khi cần phục hồi
+USE master;
+GO
+RESTORE DATABASE QLSV
+FROM DISK = 'C:\Backup\QLSV.bak'
+WITH REPLACE;</pre></div><div><h4>MySQL</h4><pre class="lenh"># gõ ở cửa sổ lệnh của hệ điều hành,
+# không gõ trong Workbench
+mysqldump -u root -p --single-transaction
+  --routines QLSV &gt; qlsv.sql
+
+# khi cần phục hồi
+mysql -u root -p QLSV &lt; qlsv.sql</pre></div></div>
+<div class="lab" id="sl"><header><h3>Hỏng lúc này thì mất bao nhiêu?</h3></header><div class="in">
+    <p>Trong ngày: toàn phần lúc 0 giờ, khác biệt lúc 12 giờ, nhật ký theo chu kỳ bạn chọn. Kéo thời điểm đĩa hỏng. Giả sử phần nhật ký chưa sao lưu cũng mất theo đĩa.</p>
+    <div class="two"><label class="f">Đĩa hỏng lúc <output id="sl-o"></output><input type="range" id="sl-t" min="1" max="47" value="35"></label><label class="f">Sao lưu nhật ký<select id="sl-c"><option value="0">Không</option><option value="1">Mỗi 1 giờ</option><option value="2" selected>Mỗi 2 giờ</option><option value="4">Mỗi 4 giờ</option></select></label></div>
+    <label class="ck"><input type="checkbox" id="sl-d" checked>Có bản khác biệt lúc 12 giờ</label>
+    <div id="sl-v"></div><div class="say" id="sl-s" aria-live="polite"></div>
+</div></div>
+  <p>Bản sao lưu nằm cùng ổ đĩa với dữ liệu thì hỏng đĩa là mất cả hai. Quy tắc 3-2-1: ba bản, hai loại thiết bị, một bản ở nơi khác. Bản sao chưa từng phục hồi thử thì chưa biết có dùng được không.</p>
+  <p>Thử ngay: sao lưu, lỡ tay xóa bảng, rồi phục hồi.</p>
+<div data-sql data-db="QLSV" data-co-dinh="ss"><script type="text/plain" data-he="ss">
+BACKUP DATABASE QLSV TO DISK = 'C:\Backup\QLSV.bak' WITH INIT;
+DROP TABLE TCDANGKY;
+GO
+SELECT COUNT(*) FROM TCDANGKY;
+GO
+USE master;
+GO
+RESTORE DATABASE QLSV FROM DISK = 'C:\Backup\QLSV.bak' WITH REPLACE;
+GO
+USE QLSV;
+GO
+SELECT COUNT(*) AS DaCoLai FROM TCDANGKY;
+</script><script type="text/plain" data-he="my">
+BACKUP DATABASE QLSV TO DISK = 'C:\Backup\QLSV.bak' WITH INIT;
+DROP TABLE TCDANGKY;
+GO
+SELECT COUNT(*) FROM TCDANGKY;
+GO
+USE master;
+GO
+RESTORE DATABASE QLSV FROM DISK = 'C:\Backup\QLSV.bak' WITH REPLACE;
+GO
+USE QLSV;
+GO
+SELECT COUNT(*) AS DaCoLai FROM TCDANGKY;
+</script></div>
+<div class="lab" data-act="phuchoi"><header><h3>Trò chơi 4. Phục hồi những tệp nào?</h3><span class="pts"></span></header><div class="in"><div id="g-phuchoi"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Đề cương học phần Quản trị Cơ sở dữ liệu, các chương về quản trị người dùng và bảo mật, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>Microsoft Learn, Permissions (Database Engine); Back up and restore of SQL Server databases.</li>
+    <li>MySQL Reference Manual, Access Control and Account Management; mysqldump.</li>
+    <li>OWASP, SQL Injection Prevention Cheat Sheet; Password Storage Cheat Sheet.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=00626747"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="nganhang.js?v=55e8fdea"></script><script src="chuong8.js?v=2de6879b"></script>
+</body>
+</html>

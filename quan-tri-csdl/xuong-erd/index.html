@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xưởng ERD, học phần Quản trị Cơ sở dữ liệu</title>
+<meta name="description" content="Vẽ sơ đồ thực thể liên kết bằng cách kéo thả, xem lược đồ quan hệ và lệnh SQL tương ứng.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các trang"><a href="../phong-sql/">Phòng SQL</a><a href="../xuong-erd/" class=on>Xưởng ERD</a><a href="../chuong-3/">Chương 3</a><a href="../chuong-4/">Chương 4</a><a href="../chuong-5/">Chương 5</a><a href="../chuong-6/">Chương 6</a><a href="../chuong-7/">Chương 7</a><a href="../chuong-8/">Chương 8</a></nav>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<main class="wrap" style="padding-block:1.6rem 3rem">
+  <h1 style="font-size:clamp(1.6rem,3.4vw,2.2rem)">Xưởng ERD</h1>
+  <p>Thêm tập thực thể, thêm mối quan hệ, bấm vào hình để sửa tên, thuộc tính và tỉ số. Bản vẽ tự lưu trên trình duyệt này.</p>
+  <div id="ve"></div>
+  <section class="part"><header><h2>Lược đồ quan hệ</h2></header><p class="note">Khóa chính gạch chân, khóa ngoại màu cam.</p><div class="lds" id="ld"></div><ul id="gi"></ul></section>
+  <section class="part"><header><h2>Lệnh tạo bảng</h2></header><p>Kiểu dữ liệu do trang đoán theo tên cột. Xem lại từng cột trước khi dùng.</p><div class="row"><div class="he" id="he"><button type="button">SQL Server</button><button type="button">MySQL</button></div><button class="btn" type="button" id="chep">Chép lệnh</button><button class="btn" type="button" id="thu">Chạy thử</button></div><pre class="lenh" id="sql"></pre><div class="sql"><div class="kq" id="kq" aria-live="polite"></div></div></section>
+</main>
+<footer class="end"><div class="wrap"><p>Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</p></div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="../assets/xuong-erd.js?v=44febc19"></script>
+</body>
+</html>

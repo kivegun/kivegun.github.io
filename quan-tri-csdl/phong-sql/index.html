@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phòng SQL, học phần Quản trị Cơ sở dữ liệu</title>
+<meta name="description" content="Ô soạn lệnh SQL chạy trên trình duyệt, cú pháp SQL Server và MySQL, có cơ sở dữ liệu mẫu và bài luyện.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các trang"><a href="../phong-sql/" class=on>Phòng SQL</a><a href="../xuong-erd/">Xưởng ERD</a><a href="../chuong-3/">Chương 3</a><a href="../chuong-4/">Chương 4</a><a href="../chuong-5/">Chương 5</a><a href="../chuong-6/">Chương 6</a><a href="../chuong-7/">Chương 7</a><a href="../chuong-8/">Chương 8</a></nav>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<main class="wrap" style="padding-block:1.6rem 3rem">
+  <h1 style="font-size:clamp(1.6rem,3.4vw,2.2rem)">Phòng SQL</h1>
+  <p>Chọn dữ liệu, gõ lệnh, bấm Chạy hoặc Ctrl+Enter. Bôi đen một đoạn để chỉ chạy đoạn đó. Lệnh bạn gõ được giữ trên trình duyệt này; dữ liệu trong bảng trở về ban đầu khi tải lại trang.</p>
+  <div class="phong"><div>
+    <label class="f" style="margin-top:0">Dữ liệu<select id="bo"></select></label>
+    <label class="f">Đăng nhập với<select id="dn"></select></label><p class="note" id="dn-g" aria-live="polite"></p>
+    <div class="cay" id="cay"><p>Đang tải máy SQL.</p></div>
+    <div class="row"><button class="btn" type="button" id="luu">Tải tệp .sql</button><button class="btn" type="button" id="mau">Tải lệnh tạo dữ liệu</button></div>
+  </div><div id="o"></div></div>
+  <section class="part" id="bai-luyen"><header><h2>Bài luyện theo buổi thực hành</h2></header>
+    <p>Không tính điểm, không cần nhập tên. Bấm Chấm thử để biết bài đã đúng chưa.</p>
+    <div class="lab"><div class="in"><label class="f" style="margin-top:0">Buổi<select id="th"></select></label><div id="bai"></div></div></div></section>
+  <section class="part" id="khac"><header><h2>Khác gì máy chủ thật</h2></header>
+    <p>Máy SQL ở đây chạy trên SQLite, có bộ dịch riêng cho cú pháp T-SQL và MySQL. Kết quả của khoảng 500 đoạn lệnh, gồm mọi lời giải của bài viết lệnh, đã được so với SQL Server 2022 và MySQL 8.0. Vẫn có những thứ chưa làm được:</p>
+    <ul><li>Con trỏ (cursor), biến bảng, MERGE, CROSS APPLY, cột tính toán, hàm trả về bảng nhiều lệnh.</li><li>REPLACE và INSERT ... ON DUPLICATE KEY của MySQL, UPDATE TOP và DELETE TOP của SQL Server.</li><li>Sao lưu khác biệt và nhật ký, nhiều người dùng cùng lúc, khóa và mức cô lập, kế hoạch thực thi.</li></ul>
+    <p>Gặp lệnh lạ, trang sẽ báo là chưa hỗ trợ hoặc báo lỗi cú pháp. Khi đó hãy chạy trên SSMS hoặc Workbench trước khi kết luận lệnh sai.</p></section>
+</main>
+<footer class="end"><div class="wrap"><p>Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</p></div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../chuong-5/nganhang.js?v=c5cfba2e"></script><script src="../chuong-6/nganhang.js?v=c4c2c292"></script><script src="../chuong-7/nganhang.js?v=5ef66a1a"></script><script src="../chuong-8/nganhang.js?v=55e8fdea"></script><script src="../assets/phong.js?v=39eb8131"></script>
+</body>
+</html>

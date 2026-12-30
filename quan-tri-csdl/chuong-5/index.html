@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 5: Tạo lập cơ sở dữ liệu</title>
+<meta name="description" content="Kiểu dữ liệu, CREATE DATABASE, CREATE TABLE, khóa, INSERT, UPDATE, DELETE, ràng buộc khóa ngoại trên SQL Server và MySQL. Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các mục trong chương"><a href="#kieu">5.1 Kiểu dữ liệu</a><a href="#tao">5.2 Tạo bảng</a><a href="#nhap">5.3 Nhập dữ liệu</a><a href="#sua">5.4 Sửa, xóa</a><a href="#rb">5.5 Khóa ngoại</a><a href="#on-tap">Ôn tập</a><a href="../phong-sql/">Phòng SQL</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 5"><p class="num">kivegun.github.io/quan-tri-csdl/chuong-5</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Từ lược đồ đến bảng thật</h1>
+    <p>Khai báo vài cột ở khung bên, trang viết sẵn câu lệnh cho cả hai hệ. Phần còn lại của chương giúp bạn tự gõ được câu lệnh đó.</p>
+    <p class="who">Chương 5, học phần Quản trị Cơ sở dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="dung"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="kieu">
+  <header><div class="sec">5.1</div><h2>Chọn kiểu dữ liệu</h2></header>
+  <p>Kiểu dữ liệu quyết định cột nhận gì, tốn bao nhiêu chỗ và so sánh ra sao. Chọn sai kiểu thì dữ liệu sai vẫn vào được bảng. Lưu ngày bằng chuỗi, 31/02/2026 cũng lọt.</p>
+  <div class="scroll"><table>
+    <tr><th>Cần lưu</th><th>SQL Server</th><th>MySQL</th></tr>
+    <tr><td>Mã ngắn, không dấu</td><td><code>VARCHAR(10)</code></td><td><code>VARCHAR(10)</code></td></tr>
+    <tr><td>Họ tên, địa chỉ có dấu</td><td><code>NVARCHAR(50)</code></td><td><code>VARCHAR(50)</code>, bảng mã utf8mb4</td></tr>
+    <tr><td>Số nguyên</td><td><code>INT</code>, <code>BIGINT</code></td><td><code>INT</code>, <code>BIGINT</code></td></tr>
+    <tr><td>Điểm, tiền có phần lẻ</td><td><code>DECIMAL(4,2)</code></td><td><code>DECIMAL(4,2)</code></td></tr>
+    <tr><td>Ngày</td><td><code>DATE</code></td><td><code>DATE</code></td></tr>
+    <tr><td>Ngày và giờ</td><td><code>DATETIME2</code></td><td><code>DATETIME</code></td></tr>
+    <tr><td>Đúng, sai</td><td><code>BIT</code></td><td><code>BOOLEAN</code> (thực chất là TINYINT)</td></tr>
+  </table></div>
+  <p><code>DECIMAL(4,2)</code> nghĩa là tối đa 4 chữ số, trong đó 2 chữ số sau dấu phẩy, nên lớn nhất là 99,99. Không dùng <code>FLOAT</code> cho tiền và điểm, vì số 0,1 không biểu diễn chính xác được trong hệ nhị phân. Số điện thoại và mã số để kiểu chữ, vì số 0 ở đầu sẽ mất nếu lưu dạng số.</p>
+<div class="lab" data-act="kieudl"><header><h3>Trò chơi 1. Chọn kiểu dữ liệu</h3><span class="pts"></span></header><div class="in"><div id="g-kieudl"></div></div></div>
+</section>
+
+<section class="part" id="tao">
+  <header><div class="sec">5.2</div><h2>Tạo cơ sở dữ liệu và bảng</h2></header>
+<div class="sosanh"><div><h4>SQL Server</h4><pre class="lenh">CREATE DATABASE QLSV;
+GO
+USE QLSV;
+GO
+CREATE TABLE SV (
+  IDSV     VARCHAR(10) PRIMARY KEY,
+  HoTen    NVARCHAR(50) NOT NULL,
+  NgaySinh DATE,
+  DiaChi   NVARCHAR(100),
+  SDT      VARCHAR(10)
+);</pre></div><div><h4>MySQL</h4><pre class="lenh">CREATE DATABASE QLSV
+  CHARACTER SET utf8mb4;
+USE QLSV;
+
+CREATE TABLE SV (
+  IDSV     VARCHAR(10) PRIMARY KEY,
+  HoTen    VARCHAR(50) NOT NULL,
+  NgaySinh DATE,
+  DiaChi   VARCHAR(100),
+  SDT      VARCHAR(10)
+);</pre></div></div>
+  <dl class="defs">
+    <dt><code>PRIMARY KEY</code></dt><dd>Khóa chính. Khóa gồm nhiều cột thì viết riêng một dòng: <code>PRIMARY KEY (IDSV, IDLopTC)</code>.</dd>
+    <dt><code>NOT NULL</code></dt><dd>Bắt buộc nhập.</dd>
+    <dt><code>UNIQUE</code></dt><dd>Không trùng, dùng cho cột như email. SQL Server chỉ cho một dòng NULL trong cột UNIQUE, MySQL cho nhiều.</dd>
+    <dt><code>DEFAULT</code></dt><dd>Giá trị dùng khi không nhập.</dd>
+    <dt><code>CHECK</code></dt><dd>Điều kiện mà mọi dòng phải thỏa.</dd>
+    <dt><code>FOREIGN KEY ... REFERENCES</code></dt><dd>Khóa ngoại trỏ tới bảng khác. Bảng được trỏ tới phải có trước.</dd>
+  </dl>
+  <p>Ô dưới bắt đầu từ con số không, chưa có cơ sở dữ liệu nào. Chạy một lần, rồi chạy lần nữa để xem lỗi "đã tồn tại".</p>
+<div data-sql data-db=""><script type="text/plain" data-he="ss">
+CREATE DATABASE QUANCAPHE;
+GO
+USE QUANCAPHE;
+GO
+CREATE TABLE MON (
+  MaMon  VARCHAR(10) PRIMARY KEY,
+  TenMon NVARCHAR(50) NOT NULL,
+  Gia    INT CHECK (Gia > 0)
+);
+CREATE TABLE HOADON (
+  SoHD    INT IDENTITY(1,1) PRIMARY KEY,
+  NgayLap DATE DEFAULT GETDATE(),
+  MaMon   VARCHAR(10),
+  FOREIGN KEY (MaMon) REFERENCES MON(MaMon)
+);
+INSERT INTO MON VALUES ('CF1', N'Cà phê muối', 25000);
+INSERT INTO HOADON (MaMon) VALUES ('CF1');
+SELECT * FROM HOADON;
+</script><script type="text/plain" data-he="my">
+CREATE DATABASE QUANCAPHE;
+USE QUANCAPHE;
+
+CREATE TABLE MON (
+  MaMon  VARCHAR(10) PRIMARY KEY,
+  TenMon VARCHAR(50) NOT NULL,
+  Gia    INT CHECK (Gia > 0)
+);
+CREATE TABLE HOADON (
+  SoHD    INT AUTO_INCREMENT PRIMARY KEY,
+  NgayLap DATE DEFAULT (CURRENT_DATE),
+  MaMon   VARCHAR(10),
+  FOREIGN KEY (MaMon) REFERENCES MON(MaMon)
+);
+INSERT INTO MON VALUES ('CF1', 'Cà phê muối', 25000);
+INSERT INTO HOADON (MaMon) VALUES ('CF1');
+SELECT * FROM HOADON;
+</script></div>
+  <p>Bảng đã tạo vẫn sửa được bằng <code>ALTER TABLE</code>: thêm cột, bỏ cột, thêm ràng buộc. <code>DROP TABLE</code> xóa cả bảng lẫn dữ liệu, không hỏi lại.</p>
+<div class="lab" data-act="thutu"><header><h3>Trò chơi 2. Thứ tự tạo và xóa</h3><span class="pts"></span></header><div class="in"><div id="g-thutu"></div></div></div>
+<div class="lab" data-act="taobang"><header><h3>Trò chơi 3. Viết lệnh tạo và sửa bảng</h3><span class="pts"></span></header><div class="in"><div id="g-taobang"></div></div></div>
+</section>
+
+<section class="part" id="nhap">
+  <header><div class="sec">5.3</div><h2>Nhập dữ liệu</h2></header>
+<div class="sosanh"><div><h4>SQL Server</h4><pre class="lenh">INSERT INTO SV (IDSV, HoTen, NgaySinh)
+VALUES ('SV15', N'Đỗ Thu Thảo', '2005-07-21');
+
+INSERT INTO HOCPHAN VALUES
+  ('HP07', N'Kinh tế lượng'),
+  ('HP08', N'Marketing số');</pre></div><div><h4>MySQL</h4><pre class="lenh">INSERT INTO SV (IDSV, HoTen, NgaySinh)
+VALUES ('SV15', 'Đỗ Thu Thảo', '2005-07-21');
+
+INSERT INTO HOCPHAN VALUES
+  ('HP07', 'Kinh tế lượng'),
+  ('HP08', 'Marketing số');</pre></div></div>
+  <p>Nên ghi rõ danh sách cột. Bảng thêm cột mới thì lệnh cũ vẫn chạy. Cột không nhắc tới sẽ nhận giá trị mặc định hoặc NULL. Ngày viết theo dạng năm, tháng, ngày để không phụ thuộc cài đặt vùng của máy.</p>
+</section>
+
+<section class="part" id="sua">
+  <header><div class="sec">5.4</div><h2>Sửa và xóa</h2></header>
+<pre class="lenh">UPDATE SV SET SDT = '0905111222' WHERE IDSV = 'SV06';
+DELETE FROM TCDANGKY WHERE IDSV = 'SV12';</pre>
+  <p>Quên <code>WHERE</code> là sự cố phổ biến nhất của người mới: mọi dòng đều bị sửa hoặc xóa. Thói quen tốt là viết <code>SELECT</code> với cùng điều kiện trước, xem đúng dòng cần sửa rồi mới đổi thành <code>UPDATE</code>.</p>
+<div class="lab" id="quen"><header><h3>Quên WHERE thì sao?</h3></header><div class="in">
+    <p>Chạy từng lệnh trên cùng một bảng và để ý số dòng bị tác động. Cơ sở dữ liệu này chỉ của riêng bạn.</p>
+    <div class="row cmds" id="quen-n"></div><div class="kq" id="quen-k" aria-live="polite"></div>
+</div></div>
+<div class="lab" data-act="dml"><header><h3>Trò chơi 4. Viết lệnh thêm, sửa, xóa</h3><span class="pts"></span></header><div class="in"><div id="g-dml"></div></div></div>
+</section>
+
+<section class="part" id="rb">
+  <header><div class="sec">5.5</div><h2>Khóa ngoại khi xóa và sửa</h2></header>
+  <p>Học phần HP01 đang có hai lớp. Xóa HP01 thì hai lớp đó trỏ vào đâu? Người thiết kế chọn một trong ba cách khi khai báo khóa ngoại.</p>
+  <dl class="defs">
+    <dt>Không ghi gì (NO ACTION)</dt><dd>Từ chối xóa khi còn dòng con. Đây là mặc định.</dd>
+    <dt><code>ON DELETE CASCADE</code></dt><dd>Xóa luôn các dòng con. Tiện nhưng nguy hiểm.</dd>
+    <dt><code>ON DELETE SET NULL</code></dt><dd>Giữ dòng con, cột khóa ngoại thành NULL.</dd>
+  </dl>
+<div class="lab" id="fk"><header><h3>Xóa một học phần, ba kết cục</h3></header><div class="in">
+    <div class="row" id="fk-v"></div><div class="doi"><div><h3>HOCPHAN</h3><div id="fk-a"></div></div><div><h3>LOPTC</h3><div id="fk-b"></div></div></div><div class="say" id="fk-s" aria-live="polite"></div>
+</div></div>
+<div class="lab" data-act="doanloi"><header><h3>Trò chơi 5. Chạy được hay báo lỗi?</h3><span class="pts"></span></header><div class="in"><div id="g-doanloi"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài thực hành 1 đến 3, học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>Microsoft Learn, CREATE TABLE (Transact-SQL).</li>
+    <li>MySQL Reference Manual, CREATE TABLE Statement.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=00626747"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="nganhang.js?v=c5cfba2e"></script><script src="chuong5.js?v=a9e9193f"></script>
+</body>
+</html>

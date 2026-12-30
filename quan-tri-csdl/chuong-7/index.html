@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 7: View, thủ tục, hàm, trigger và giao dịch</title>
+<meta name="description" content="View, ràng buộc CHECK, stored procedure, function, trigger và transaction trên SQL Server và MySQL, theo bài thực hành 7 đến 13. Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các mục trong chương"><a href="#view">7.1 View, CHECK</a><a href="#sp">7.2 Thủ tục</a><a href="#ham">7.3 Hàm</a><a href="#trigger">7.4 Trigger</a><a href="#gd">7.5 Giao dịch</a><a href="#on-tap">Ôn tập</a><a href="../phong-sql/">Phòng SQL</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 7"><p class="num">kivegun.github.io/quan-tri-csdl/chuong-7</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Để cơ sở dữ liệu tự làm việc</h1>
+    <p>Chuyển khoản gồm hai lệnh: trừ bên này, cộng bên kia. Thử cho mất điện ở giữa hai lệnh, khi có và khi không có giao dịch.</p>
+    <p class="who">Chương 7, học phần Quản trị Cơ sở dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="dien"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="view">
+  <header><div class="sec">7.1</div><h2>View và ràng buộc CHECK</h2></header>
+  <p>View là một câu SELECT được đặt tên. Nó không chứa dữ liệu riêng. Mỗi lần hỏi view, hệ chạy lại câu SELECT bên trong, nên bảng gốc đổi thì view đổi theo. View dùng để viết gọn truy vấn dài và để che bớt cột.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+CREATE VIEW VW_DiemA AS
+SELECT s.IDSV, s.HoTen, l.TenLopTC, d.Diem
+FROM SV s
+JOIN TCDANGKY d ON d.IDSV = s.IDSV
+JOIN LOPTC l ON l.IDLopTC = d.IDLopTC
+WHERE d.Diem >= 8.5;
+GO
+SELECT * FROM VW_DiemA;
+UPDATE TCDANGKY SET Diem = 10 WHERE IDSV = 'SV03' AND IDLopTC = 'L01';
+SELECT * FROM VW_DiemA WHERE IDSV = 'SV03';
+</script><script type="text/plain" data-he="my">
+CREATE VIEW VW_DiemA AS
+SELECT s.IDSV, s.HoTen, l.TenLopTC, d.Diem
+FROM SV s
+JOIN TCDANGKY d ON d.IDSV = s.IDSV
+JOIN LOPTC l ON l.IDLopTC = d.IDLopTC
+WHERE d.Diem >= 8.5;
+
+SELECT * FROM VW_DiemA;
+UPDATE TCDANGKY SET Diem = 10 WHERE IDSV = 'SV03' AND IDLopTC = 'L01';
+SELECT * FROM VW_DiemA WHERE IDSV = 'SV03';
+</script></div>
+  <p>Trong SQL Server, <code>CREATE VIEW</code> phải đứng đầu một lô, nên cần <code>GO</code> trước và sau. Thủ tục, hàm, trigger cũng vậy.</p>
+  <p><code>CHECK</code> đặt điều kiện cho dữ liệu của chính bảng. Dòng nào làm điều kiện sai thì bị từ chối. Điều kiện cho kết quả không rõ, do có NULL, thì vẫn được nhận. Vì vậy <code>CHECK (TGKetThuc &gt;= TGBatDau)</code> tự động cho phép lớp chưa có ngày kết thúc.</p>
+<div class="sosanh"><div><h4>SQL Server</h4><pre class="lenh">ALTER TABLE SV ADD CONSTRAINT CK_SDT
+CHECK (LEN(SDT) = 10 AND SDT NOT LIKE '%[^0-9]%');</pre></div><div><h4>MySQL</h4><pre class="lenh">ALTER TABLE SV ADD CONSTRAINT CK_SDT
+CHECK (SDT REGEXP '^[0-9]{10}$');</pre></div></div>
+<div class="lab" data-act="xem"><header><h3>Trò chơi 1. Viết view và ràng buộc</h3><span class="pts"></span></header><div class="in"><div id="g-xem"></div></div></div>
+</section>
+
+<section class="part" id="sp">
+  <header><div class="sec">7.2</div><h2>Thủ tục (stored procedure)</h2></header>
+  <p>Thủ tục là một nhóm câu lệnh lưu sẵn trên máy chủ, gọi bằng tên, nhận tham số. Ứng dụng chỉ cần gọi <code>sp_XoaSV 'SV12'</code> mà không cần biết phải xóa ở mấy bảng. Có thể cấp quyền chạy thủ tục mà không cấp quyền trên bảng.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+CREATE PROCEDURE sp_BangDiem
+  @IDSV VARCHAR(10),
+  @SoLop INT OUTPUT
+AS
+BEGIN
+  SELECT l.TenLopTC, d.Diem
+  FROM TCDANGKY d
+  JOIN LOPTC l ON l.IDLopTC = d.IDLopTC
+  WHERE d.IDSV = @IDSV;
+
+  SELECT @SoLop = COUNT(*) FROM TCDANGKY WHERE IDSV = @IDSV;
+END;
+GO
+DECLARE @n INT;
+EXEC sp_BangDiem 'SV04', @n OUTPUT;
+PRINT N'Số lớp đã đăng ký: ' + CAST(@n AS VARCHAR(10));
+</script><script type="text/plain" data-he="my">
+DELIMITER $$
+CREATE PROCEDURE sp_BangDiem(
+  IN p_IDSV VARCHAR(10),
+  OUT p_SoLop INT
+)
+BEGIN
+  SELECT l.TenLopTC, d.Diem
+  FROM TCDANGKY d
+  JOIN LOPTC l ON l.IDLopTC = d.IDLopTC
+  WHERE d.IDSV = p_IDSV;
+
+  SELECT COUNT(*) INTO p_SoLop FROM TCDANGKY WHERE IDSV = p_IDSV;
+END$$
+DELIMITER ;
+
+CALL sp_BangDiem('SV04', @n);
+SELECT @n AS SoLopDaDangKy;
+</script></div>
+  <div class="scroll"><table>
+    <tr><th></th><th>SQL Server</th><th>MySQL</th></tr>
+    <tr><td>Tham số</td><td><code>@IDSV VARCHAR(10)</code>, sau tên thủ tục, không cần ngoặc</td><td><code>IN p_IDSV VARCHAR(10)</code>, luôn có ngoặc</td></tr>
+    <tr><td>Tham số trả ra</td><td><code>OUTPUT</code>, phải ghi cả khi gọi</td><td><code>OUT</code></td></tr>
+    <tr><td>Gọi</td><td><code>EXEC sp_X 'SV04'</code></td><td><code>CALL sp_X('SV04')</code></td></tr>
+    <tr><td>Sửa thủ tục đã có</td><td><code>ALTER PROCEDURE</code></td><td>Xóa rồi tạo lại</td></tr>
+  </table></div>
+  <p>MySQL Workbench coi dấu <code>;</code> là hết câu lệnh, nên phải đổi dấu kết thúc bằng <code>DELIMITER</code> để không cắt đôi thân thủ tục. Trong MySQL, đừng đặt tham số trùng tên cột: <code>WHERE IDSV = IDSV</code> luôn đúng và thủ tục sẽ tác động tới mọi dòng.</p>
+<div class="lab" data-act="thutuc"><header><h3>Trò chơi 2. Viết thủ tục</h3><span class="pts"></span></header><div class="in"><div id="g-thutuc"></div></div></div>
+</section>
+
+<section class="part" id="ham">
+  <header><div class="sec">7.3</div><h2>Hàm (function)</h2></header>
+  <p>Hàm trả về một giá trị và dùng được ngay trong câu SELECT. Thủ tục thì không. Đổi lại, hàm trong SQL Server không được sửa dữ liệu trong bảng.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+CREATE FUNCTION fn_DiemChu (@d DECIMAL(4,2))
+RETURNS VARCHAR(2)
+AS
+BEGIN
+  RETURN CASE
+    WHEN @d IS NULL THEN NULL
+    WHEN @d >= 8.5 THEN 'A'
+    WHEN @d >= 7   THEN 'B'
+    WHEN @d >= 5.5 THEN 'C'
+    WHEN @d >= 4   THEN 'D'
+    ELSE 'F' END;
+END;
+GO
+SELECT IDSV, Diem, dbo.fn_DiemChu(Diem) AS DiemChu
+FROM TCDANGKY WHERE IDLopTC = 'L01';
+</script><script type="text/plain" data-he="my">
+DELIMITER $$
+CREATE FUNCTION fn_DiemChu (d DECIMAL(4,2))
+RETURNS VARCHAR(2)
+DETERMINISTIC
+BEGIN
+  RETURN CASE
+    WHEN d IS NULL THEN NULL
+    WHEN d >= 8.5 THEN 'A'
+    WHEN d >= 7   THEN 'B'
+    WHEN d >= 5.5 THEN 'C'
+    WHEN d >= 4   THEN 'D'
+    ELSE 'F' END;
+END$$
+DELIMITER ;
+
+SELECT IDSV, Diem, fn_DiemChu(Diem) AS DiemChu
+FROM TCDANGKY WHERE IDLopTC = 'L01';
+</script></div>
+  <p>SQL Server bắt buộc ghi <code>dbo.</code> khi gọi hàm trả về một giá trị. SQL Server còn có hàm trả về cả bảng (<code>RETURNS TABLE</code>), MySQL không có, ta dùng view hoặc thủ tục thay thế. MySQL thường đòi ghi <code>DETERMINISTIC</code> (cùng đầu vào thì cùng kết quả) hoặc <code>READS SQL DATA</code> khi máy chủ bật nhật ký nhị phân.</p>
+<div class="lab" data-act="viethh"><header><h3>Trò chơi 3. Viết hàm</h3><span class="pts"></span></header><div class="in"><div id="g-viethh"></div></div></div>
+</section>
+
+<section class="part" id="trigger">
+  <header><div class="sec">7.4</div><h2>Trigger</h2></header>
+  <p>Trigger là đoạn lệnh tự chạy khi bảng có INSERT, UPDATE hoặc DELETE. Không ai gọi nó. Hai hệ khác nhau ở một điểm quan trọng. SQL Server chạy trigger <b>một lần cho cả câu lệnh</b> và đưa các dòng vào hai bảng tạm <code>inserted</code>, <code>deleted</code>. MySQL chạy <b>từng dòng một</b>, dùng <code>NEW</code> và <code>OLD</code>.</p>
+<div class="lab" id="tg"><header><h3>Bên trong trigger có gì?</h3></header><div class="in">
+    <div class="row" id="tg-v"></div><div id="tg-k" aria-live="polite"></div>
+</div></div>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+CREATE TABLE SV_audit (
+  ID INT IDENTITY(1,1) PRIMARY KEY,
+  IDSV VARCHAR(10), SDTCu VARCHAR(10), SDTMoi VARCHAR(10),
+  Luc DATETIME DEFAULT GETDATE()
+);
+GO
+CREATE TRIGGER TRG_DoiSDT ON SV
+AFTER UPDATE
+AS
+BEGIN
+  INSERT INTO SV_audit (IDSV, SDTCu, SDTMoi)
+  SELECT i.IDSV, d.SDT, i.SDT
+  FROM inserted i JOIN deleted d ON d.IDSV = i.IDSV;
+END;
+GO
+UPDATE SV SET SDT = '0905999999' WHERE IDSV IN ('SV01', 'SV02');
+SELECT IDSV, SDTCu, SDTMoi FROM SV_audit;
+</script><script type="text/plain" data-he="my">
+CREATE TABLE SV_audit (
+  ID INT AUTO_INCREMENT PRIMARY KEY,
+  IDSV VARCHAR(10), SDTCu VARCHAR(10), SDTMoi VARCHAR(10),
+  Luc DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+DELIMITER $$
+CREATE TRIGGER TRG_DoiSDT
+AFTER UPDATE ON SV FOR EACH ROW
+BEGIN
+  INSERT INTO SV_audit (IDSV, SDTCu, SDTMoi)
+  VALUES (NEW.IDSV, OLD.SDT, NEW.SDT);
+END$$
+DELIMITER ;
+
+UPDATE SV SET SDT = '0905999999' WHERE IDSV IN ('SV01', 'SV02');
+SELECT IDSV, SDTCu, SDTMoi FROM SV_audit;
+</script></div>
+  <p>Trigger chạy ngầm nên khó dò lỗi. Việc gì <code>CHECK</code>, <code>UNIQUE</code>, khóa ngoại làm được thì để ràng buộc làm. Dùng trigger cho nhật ký thay đổi, cập nhật số liệu tổng hợp, và quy tắc liên quan nhiều bảng.</p>
+<div class="lab" data-act="vietg"><header><h3>Trò chơi 4. Viết trigger</h3><span class="pts"></span></header><div class="in"><div id="g-vietg"></div></div></div>
+</section>
+
+<section class="part" id="gd">
+  <header><div class="sec">7.5</div><h2>Giao dịch (transaction)</h2></header>
+  <p>Giao dịch gói nhiều lệnh thành một khối: hoặc tất cả có hiệu lực, hoặc không lệnh nào. Bốn tính chất ACID gồm nguyên tố (atomicity), nhất quán (consistency), cô lập (isolation), bền vững (durability). <code>COMMIT</code> chốt lại, <code>ROLLBACK</code> trả về như lúc bắt đầu.</p>
+<div data-sql data-db="NGANHANG"><script type="text/plain" data-he="ss">
+BEGIN TRANSACTION;
+UPDATE TAIKHOAN SET SoDu = SoDu - 300 WHERE SoTK = 1234;
+UPDATE TAIKHOAN SET SoDu = SoDu + 300 WHERE SoTK = 5678;
+SELECT * FROM TAIKHOAN;   -- trong giao dịch
+ROLLBACK;                 -- đổi thành COMMIT rồi chạy lại
+SELECT * FROM TAIKHOAN;
+</script><script type="text/plain" data-he="my">
+START TRANSACTION;
+UPDATE TAIKHOAN SET SoDu = SoDu - 300 WHERE SoTK = 1234;
+UPDATE TAIKHOAN SET SoDu = SoDu + 300 WHERE SoTK = 5678;
+SELECT * FROM TAIKHOAN;   -- trong giao dịch
+ROLLBACK;                 -- đổi thành COMMIT rồi chạy lại
+SELECT * FROM TAIKHOAN;
+</script></div>
+  <p>Trong MySQL, các lệnh như <code>CREATE TABLE</code>, <code>ALTER TABLE</code> tự động COMMIT giao dịch đang mở. SQL Server thì cho phép ROLLBACK cả <code>CREATE TABLE</code>.</p>
+<div class="lab" data-act="giaodich"><header><h3>Trò chơi 5. Số dư cuối cùng là bao nhiêu?</h3><span class="pts"></span></header><div class="in"><div id="g-giaodich"></div></div></div>
+<div class="lab" id="ct"><header><h3>Bài luyện thêm: thủ tục chuyển tiền</h3></header><div class="in">
+    <div id="ct-k"></div>
+</div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài thực hành 7 đến 13, học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>Microsoft Learn, CREATE VIEW; CREATE PROCEDURE; CREATE FUNCTION; CREATE TRIGGER (Transact-SQL).</li>
+    <li>MySQL Reference Manual, Stored Objects; Statements That Cause an Implicit Commit.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=00626747"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="nganhang.js?v=5ef66a1a"></script><script src="chuong7.js?v=84a80dc7"></script>
+</body>
+</html>

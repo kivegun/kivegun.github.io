@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 4: Phân tích và thiết kế cơ sở dữ liệu</title>
+<meta name="description" content="Sáu bước từ mô tả nghiệp vụ đến lược đồ quan hệ, quy tắc chuyển ERD thành bảng, bài tập cửa hàng sách ABC. Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các mục trong chương"><a href="#sau-buoc">4.1 Sáu bước</a><a href="#tu-mo-ta">4.2 Từ mô tả đến ERD</a><a href="#chuyen">4.3 Chuyển thành bảng</a><a href="#abc">4.4 Cửa hàng sách ABC</a><a href="#kiem">4.5 Kiểm tra thiết kế</a><a href="#on-tap">Ôn tập</a><a href="../phong-sql/">Phòng SQL</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 4"><p class="num">kivegun.github.io/quan-tri-csdl/chuong-4</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Từ lời kể của khách hàng đến lược đồ bảng</h1>
+    <p>Người dùng kể công việc bằng câu chữ. Người thiết kế phải biến câu chữ đó thành bảng. Bấm từng bước để xem một câu nói đi tới đâu.</p>
+    <p class="who">Chương 4, học phần Quản trị Cơ sở dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="di"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="sau-buoc">
+  <header><div class="sec">4.1</div><h2>Sáu bước thiết kế</h2></header>
+  <ol>
+    <li>Liệt kê các danh từ trong hồ sơ, biểu mẫu, lời kể của người dùng.</li>
+    <li>Mô tả nghiệp vụ thành những câu ngắn: ai làm gì, một đi với mấy.</li>
+    <li>Xác định tập thực thể và thuộc tính, chọn khóa.</li>
+    <li>Xác định mối quan hệ, tỉ số, vẽ ERD.</li>
+    <li>Chuyển ERD sang mô hình quan hệ.</li>
+    <li>Xây dựng mô hình dữ liệu quan hệ hoàn chỉnh: kiểu dữ liệu, khóa ngoại, ràng buộc.</li>
+  </ol>
+  <p>Các bước đi theo thứ tự nhưng không đi một chiều. Vẽ xong ERD mà người dùng nói "không, một lớp có khi hai thầy dạy" thì phải quay lại bước 2. Sửa trên giấy mất vài phút, sửa khi đã có dữ liệu thật mất vài ngày.</p>
+<div class="lab" data-act="sau"><header><h3>Trò chơi 1. Xếp thứ tự công việc</h3><span class="pts"></span></header><div class="in"><div id="g-sau"></div></div></div>
+</section>
+
+<section class="part" id="tu-mo-ta">
+  <header><div class="sec">4.2</div><h2>Từ mô tả nghiệp vụ đến ERD</h2></header>
+  <p>Không phải danh từ nào cũng thành tập thực thể. Có ba câu hỏi để lọc. Nó có đặc điểm riêng cần lưu không? Có nhiều cái cùng loại không? Nó có phải là chính tổ chức ta đang làm hệ thống cho không? "Nhà trường" trong bài quản lý sinh viên của một trường thì không cần bảng, vì chỉ có một.</p>
+<div class="lab" data-act="danhtu"><header><h3>Trò chơi 2. Danh từ nào thành tập thực thể?</h3><span class="pts"></span></header><div class="in"><div id="g-danhtu"></div></div></div>
+</section>
+
+<section class="part" id="chuyen">
+  <header><div class="sec">4.3</div><h2>Chuyển ERD thành lược đồ quan hệ</h2></header>
+  <dl class="defs">
+    <dt>Tập thực thể</dt><dd>Thành một bảng. Thuộc tính thành cột, khóa thành khóa chính.</dd>
+    <dt>Quan hệ 1-n</dt><dd>Đưa khóa của bên 1 sang bên n làm khóa ngoại. Thuộc tính của mối quan hệ cũng sang bên n.</dd>
+    <dt>Quan hệ n-n</dt><dd>Thêm một bảng mới chứa khóa của cả hai bên, cộng thuộc tính của mối quan hệ.</dd>
+    <dt>Quan hệ 1-1</dt><dd>Thường gộp hai bảng. Khi hai bên là hai đối tượng độc lập, như lớp và giáo viên chủ nhiệm, thì giữ hai bảng và đặt khóa ngoại ở một bên, kèm UNIQUE.</dd>
+    <dt>ISA</dt><dd>Bảng con dùng lại khóa của bảng cha, vừa là khóa chính vừa là khóa ngoại.</dd>
+    <dt>Thuộc tính đa trị</dt><dd>Tách thành bảng riêng gồm khóa của thực thể và giá trị.</dd>
+  </dl>
+<div class="lab" id="tn"><header><h3>Đổi tỉ số, xem bảng đổi theo</h3></header><div class="in">
+    <p>Cùng hai tập thực thể, chỉ đổi tỉ số của mối quan hệ Giảng dạy.</p>
+    <div class="row" id="tn-v"></div>
+    <div class="erd" id="tn-e"></div>
+    <div class="lds" id="tn-l"></div><ul id="tn-g"></ul>
+    <details class="goi"><summary>Lệnh tạo bảng tương ứng</summary><div class="row" id="tn-h"></div><pre class="lenh" id="tn-s"></pre></details>
+</div></div>
+  <p>Hay sai nhất là đặt khóa ngoại nhầm phía. Mẹo kiểm tra: một ô chỉ chứa một giá trị. Nếu đặt IDLopTC trong bảng GV, giảng viên dạy ba lớp sẽ phải nhét ba mã vào một ô.</p>
+<div class="lab" data-act="quytac"><header><h3>Trò chơi 3. Áp dụng quy tắc nào?</h3><span class="pts"></span></header><div class="in"><div id="g-quytac"></div></div></div>
+<div class="lab" data-act="luocdo4"><header><h3>Trò chơi 4. Lược đồ nào đúng với sơ đồ?</h3><span class="pts"></span></header><div class="in"><div id="g-luocdo4"></div></div></div>
+</section>
+
+<section class="part" id="abc">
+  <header><div class="sec">4.4</div><h2>Bài tập: cửa hàng sách ABC</h2></header>
+  <p>Cửa hàng ABC nhận sách từ nhiều nhà xuất bản. Mỗi lần nhận hàng, nhà xuất bản gửi kèm phiếu xuất ghi số phiếu, ngày xuất, các đầu sách và số lượng từng đầu sách. Mỗi đầu sách do một nhà xuất bản phát hành và được trưng bày ở một gian hàng. Một gian hàng có nhiều nhân viên phụ trách, một nhân viên có thể phụ trách nhiều gian hàng. Mỗi nhân viên có một người quản lý, trừ người đứng đầu.</p>
+  <p>Tự vẽ ra giấy trước. Sau đó mở lần lượt từng bước.</p>
+<div class="lab" id="abc-l"><header><h3>Lời giải theo từng bước</h3></header><div class="in">
+    <div class="row" id="abc-v"></div><div id="abc-k" aria-live="polite"></div>
+</div></div>
+  <p>Dưới đây là cơ sở dữ liệu tạo từ thiết kế trên, có sẵn vài dòng. Thiết kế tốt thì trả lời được câu hỏi của cửa hàng: mỗi nhà xuất bản đã giao bao nhiêu cuốn?</p>
+<div data-sql data-db="NHASACH"><script type="text/plain" data-he="ss">
+SELECT n.TenNXB, SUM(c.SoLuong) AS TongNhan
+FROM NXB n
+JOIN PHIEUXUAT p ON p.MaNXB = n.MaNXB
+JOIN CTPHIEUXUAT c ON c.SoPhieu = p.SoPhieu
+GROUP BY n.TenNXB
+ORDER BY TongNhan DESC;
+</script><script type="text/plain" data-he="my">
+SELECT n.TenNXB, SUM(c.SoLuong) AS TongNhan
+FROM NXB n
+JOIN PHIEUXUAT p ON p.MaNXB = n.MaNXB
+JOIN CTPHIEUXUAT c ON c.SoPhieu = p.SoPhieu
+GROUP BY n.TenNXB
+ORDER BY TongNhan DESC;
+</script></div>
+</section>
+
+<section class="part" id="kiem">
+  <header><div class="sec">4.5</div><h2>Kiểm tra bản thiết kế</h2></header>
+  <p>Trước khi gõ CREATE TABLE, đọc lại lược đồ với danh sách sau.</p>
+  <ul>
+    <li>Mọi bảng đều có khóa chính?</li>
+    <li>Có ô nào phải chứa nhiều giá trị ngăn cách bằng dấu phẩy không?</li>
+    <li>Có thông tin nào nằm ở hai bảng không? Tên nhà xuất bản chỉ nên nằm ở NXB.</li>
+    <li>Có cột nào tính được từ cột khác không? Tuổi tính được từ ngày sinh. Lưu tuổi thì sang năm là sai.</li>
+    <li>Với bảng có khóa ghép, mỗi cột còn lại có phụ thuộc vào cả khóa không? Trong TCDANGKY(IDSV, IDLopTC, Diem, HoTen), HoTen chỉ phụ thuộc IDSV nên phải trả về bảng SV.</li>
+    <li>Thử trả lời ba câu hỏi mà người dùng hay hỏi nhất. Trả lời được không?</li>
+  </ul>
+<div class="lab" data-act="soi4"><header><h3>Trò chơi 5. Soi lỗi lược đồ</h3><span class="pts"></span></header><div class="in"><div id="g-soi4"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng Quản trị Cơ sở dữ liệu, chương IV: Phân tích và thiết kế cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>A. Silberschatz, H. F. Korth, S. Sudarshan, Database System Concepts, McGraw-Hill, phần thiết kế cơ sở dữ liệu.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=00626747"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="nganhang.js?v=18663ee2"></script><script src="chuong4.js?v=44656ca8"></script>
+</body>
+</html>

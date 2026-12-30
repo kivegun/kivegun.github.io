@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 1: Dữ liệu và cơ sở dữ liệu</title>
+<meta name="description" content="Các loại dữ liệu, nhược điểm của cách quản lý bằng tập tin, cơ sở dữ liệu, ba mức biểu diễn, lược đồ và thể hiện. Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các mục trong chương"><a href="#du-lieu">1.1 Dữ liệu</a><a href="#tap-tin">1.2 Tập tin</a><a href="#csdl">1.3 CSDL</a><a href="#ba-muc">1.4 Ba mức</a><a href="#luoc-do">1.5 Lược đồ</a><a href="#on-tap">Ôn tập</a><a href="../phong-sql/">Phòng SQL</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 1"><p class="num">kivegun.github.io/quan-tri-csdl/chuong-1</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Khi một bảng tính không còn đủ</h1>
+    <p>Thử sửa địa chỉ của một sinh viên trong bảng bên cạnh. Bạn sẽ thấy vì sao người ta cần đến cơ sở dữ liệu.</p>
+    <p class="who">Chương 1, học phần Quản trị Cơ sở dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="mo-dau"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="du-lieu">
+  <header><div class="sec">1.1</div><h2>Dữ liệu và các loại dữ liệu</h2></header>
+  <p>Dữ liệu là các sự kiện được ghi lại dưới dạng số, chữ, hình ảnh, âm thanh hay video. Con số 8,5 đứng một mình chưa cho biết điều gì. Khi biết đó là điểm môn Cơ sở dữ liệu của sinh viên SV01, ta có thông tin.</p>
+  <dl class="defs">
+    <dt>Có cấu trúc</dt><dd>Chia thành hàng, cột, mỗi cột một kiểu. Bảng điểm, danh sách hóa đơn. Đây là loại dữ liệu của cả học phần.</dd>
+    <dt>Bán cấu trúc</dt><dd>Có nhãn để máy đọc nhưng không ép mọi bản ghi giống nhau. Tệp JSON, XML, email có phần đầu và phần thân.</dd>
+    <dt>Phi cấu trúc</dt><dd>Không có khuôn sẵn. Ảnh chụp, bản ghi âm, đoạn văn bình luận.</dd>
+  </dl>
+<div class="lab" data-act="loaidl"><header><h3>Trò chơi 1. Dữ liệu này thuộc loại nào?</h3><span class="pts"></span></header><div class="in"><div id="g-loaidl"></div></div></div>
+</section>
+
+<section class="part" id="tap-tin">
+  <header><div class="sec">1.2</div><h2>Quản lý bằng tập tin và bốn cái khó</h2></header>
+  <p>Trước khi có hệ quản trị cơ sở dữ liệu, mỗi phòng ban tự giữ tập tin của mình. Phòng đào tạo có tệp điểm, phòng công tác sinh viên có tệp hồ sơ, thư viện có tệp bạn đọc. Địa chỉ của cùng một sinh viên nằm ở cả ba nơi.</p>
+  <dl class="defs">
+    <dt>Dư thừa và không nhất quán</dt><dd>Một thông tin lưu nhiều chỗ, tốn chỗ và dễ lệch nhau khi chỉ sửa một nơi.</dd>
+    <dt>Khó truy cập</dt><dd>Mỗi câu hỏi mới lại phải viết một chương trình mới hoặc lọc tay.</dd>
+    <dt>Cô lập dữ liệu</dt><dd>Tệp nằm rải rác, khác định dạng, khó ghép lại.</dd>
+    <dt>Không an toàn</dt><dd>Khó cho người này xem cột này mà giấu cột kia, khó phục hồi khi hỏng.</dd>
+  </dl>
+<div class="lab" id="tach"><header><h3>Phòng thí nghiệm: một bảng lớn hay ba bảng nhỏ</h3></header><div class="in">
+    <p>Hai cách lưu cùng một nội dung. Bấm một việc cần làm rồi so xem mỗi cách phải đụng tới bao nhiêu ô và có gì bị mất.</p>
+    <div class="row" id="tach-v"></div>
+    <div class="doi"><div><h3>Cách A. Một bảng lớn</h3><div class="scroll" id="tach-a"></div></div><div><h3>Cách B. Ba bảng</h3><div class="scroll" id="tach-b"></div></div></div>
+    <div class="say" id="tach-s" aria-live="polite"></div>
+</div></div>
+<div class="lab" data-act="nhuoc"><header><h3>Trò chơi 2. Sự cố này do nhược điểm nào?</h3><span class="pts"></span></header><div class="in"><div id="g-nhuoc"></div></div></div>
+</section>
+
+<section class="part" id="csdl">
+  <header><div class="sec">1.3</div><h2>Cơ sở dữ liệu</h2></header>
+  <p>Cơ sở dữ liệu là tập hợp dữ liệu có liên quan với nhau, được tổ chức và lưu trữ có cấu trúc để nhiều người và nhiều chương trình cùng dùng. Hai chữ đáng chú ý là "liên quan" và "có cấu trúc". Một thư mục đầy ảnh và hóa đơn chưa phải là cơ sở dữ liệu.</p>
+  <p>Dưới đây là cơ sở dữ liệu QLSV mà ta sẽ dùng trong suốt học phần: sinh viên (SV), giảng viên (GV), học phần (HOCPHAN), lớp tín chỉ (LOPTC) và bảng đăng ký (TCDANGKY). Tên người và điểm đều là dữ liệu đặt ra. Bấm Chạy, rồi thử thay <code>SV</code> bằng tên một bảng khác.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+SELECT * FROM SV;
+</script><script type="text/plain" data-he="my">
+SELECT * FROM SV;
+</script></div>
+  <p>Câu lệnh chạy trên một máy SQL mô phỏng nằm ngay trong trình duyệt. Bạn sửa, xóa thoải mái, nút Làm lại dữ liệu sẽ đưa mọi thứ về ban đầu.</p>
+</section>
+
+<section class="part" id="ba-muc">
+  <header><div class="sec">1.4</div><h2>Ba mức biểu diễn dữ liệu</h2></header>
+  <p>Người dùng không cần biết dữ liệu nằm ở đâu trên đĩa. Người viết ứng dụng cũng vậy. Cơ sở dữ liệu che bớt chi tiết bằng ba mức.</p>
+  <dl class="defs">
+    <dt>Mức ngoài (khung nhìn)</dt><dd>Phần dữ liệu mà một nhóm người dùng được thấy. Mỗi nhóm một khung nhìn.</dd>
+    <dt>Mức khái niệm (logic)</dt><dd>Có những bảng nào, cột nào, bảng nào liên hệ với bảng nào.</dd>
+    <dt>Mức vật lý (trong)</dt><dd>Dữ liệu nằm trong tệp nào, chia trang ra sao, có chỉ mục gì.</dd>
+  </dl>
+<div class="lab" id="muc"><header><h3>Nhìn cùng một dữ liệu từ ba mức</h3></header><div class="in">
+    <div class="row" id="muc-v"></div><div id="muc-k" aria-live="polite"></div>
+</div></div>
+  <p>Nhờ chia mức mà có hai loại độc lập dữ liệu. Độc lập vật lý: chuyển tệp sang ổ đĩa khác hay thêm chỉ mục mà không phải sửa bảng, sửa ứng dụng. Độc lập logic: thêm một cột vào bảng mà các khung nhìn cũ vẫn chạy.</p>
+<div class="lab" data-act="mucnao"><header><h3>Trò chơi 3. Việc này thuộc mức nào?</h3><span class="pts"></span></header><div class="in"><div id="g-mucnao"></div></div></div>
+</section>
+
+<section class="part" id="luoc-do">
+  <header><div class="sec">1.5</div><h2>Lược đồ và thể hiện</h2></header>
+  <p>Lược đồ (schema) là bản thiết kế: tên bảng, tên cột, kiểu dữ liệu, khóa. Nó ít thay đổi. Thể hiện (instance) là dữ liệu đang nằm trong bảng tại một thời điểm, thay đổi mỗi khi có người thêm, sửa, xóa. Giống bản vẽ căn hộ và đồ đạc trong căn hộ hôm nay.</p>
+<div class="lab" id="lds"><header><h3>Đổi lược đồ hay đổi thể hiện?</h3></header><div class="in">
+    <p>Bấm một lệnh để chạy trên cùng một cơ sở dữ liệu. Trang tự so trước và sau.</p>
+    <div class="row cmds" id="lds-n"></div><div class="doi"><div><h3>Lược đồ</h3><div class="lds" id="lds-a"></div></div><div><h3>Thể hiện</h3><div id="lds-b"></div></div></div><div class="say" id="lds-s" aria-live="polite"></div>
+</div></div>
+<div class="lab" data-act="luocdo"><header><h3>Trò chơi 4. Lược đồ, thể hiện hay không đổi gì?</h3><span class="pts"></span></header><div class="in"><div id="g-luocdo"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng Quản trị Cơ sở dữ liệu, chương I: Dữ liệu và cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>A. Silberschatz, H. F. Korth, S. Sudarshan, Database System Concepts, McGraw-Hill.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=00626747"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="nganhang.js?v=eba871f2"></script><script src="chuong1.js?v=77e7a37a"></script>
+</body>
+</html>

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 2: Tổng quan hệ quản trị cơ sở dữ liệu</title>
+<meta name="description" content="Hệ quản trị cơ sở dữ liệu làm gì, ai làm việc với nó, mô hình quan hệ, khóa chính, khóa ngoại, SQL Server và MySQL. Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các mục trong chương"><a href="#he-qt">2.1 Hệ quản trị</a><a href="#chuc-nang">2.2 Chức năng</a><a href="#quan-he">2.3 Mô hình quan hệ</a><a href="#hai-he">2.4 SQL Server, MySQL</a><a href="#on-tap">Ôn tập</a><a href="../phong-sql/">Phòng SQL</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 2"><p class="num">kivegun.github.io/quan-tri-csdl/chuong-2</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Hai người cùng rút một tài khoản</h1>
+    <p>Tài khoản 1234 có 1.000 đô la. Hai người đứng ở hai máy ATM cùng bấm rút. Bấm lần lượt từng bước ở khung bên và thử tìm cách làm ngân hàng mất tiền.</p>
+    <p class="who">Chương 2, học phần Quản trị Cơ sở dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="atm"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="he-qt">
+  <header><div class="sec">2.1</div><h2>Hệ quản trị cơ sở dữ liệu và những người dùng nó</h2></header>
+  <p>Cơ sở dữ liệu là dữ liệu. Hệ quản trị cơ sở dữ liệu (DBMS) là phần mềm để tạo, lưu, sửa, truy vấn và bảo vệ dữ liệu đó. SQL Server, MySQL, PostgreSQL, Oracle là hệ quản trị. Dữ liệu, phần mềm, phần cứng và con người gộp lại thành hệ thống cơ sở dữ liệu.</p>
+  <p>Phần lớn hệ quản trị chạy theo kiểu khách và chủ (client/server). Máy chủ giữ dữ liệu và chạy câu lệnh. Máy khách, chẳng hạn SQL Server Management Studio, MySQL Workbench hay một trang web, chỉ gửi câu lệnh đi và nhận kết quả về. Vì vậy cài SSMS xong mà chưa cài SQL Server thì vẫn chưa có gì để kết nối.</p>
+<div class="lab" id="khach"><header><h3>Theo dấu một câu lệnh</h3></header><div class="in">
+    <p>Bấm Bước tiếp để xem câu lệnh đi từ máy khách tới máy chủ rồi quay về.</p>
+    <div id="khach-k"></div>
+</div></div>
+  <dl class="defs">
+    <dt>Quản trị viên (DBA)</dt><dd>Cài đặt, cấp quyền, sao lưu, phục hồi, theo dõi hiệu năng.</dd>
+    <dt>Người thiết kế</dt><dd>Hỏi nghiệp vụ, vẽ ERD, quyết định bảng, khóa, ràng buộc.</dd>
+    <dt>Lập trình viên</dt><dd>Viết ứng dụng gửi câu lệnh tới cơ sở dữ liệu.</dd>
+    <dt>Người dùng cuối</dt><dd>Làm việc qua màn hình ứng dụng, thường không biết phía sau có SQL.</dd>
+  </dl>
+<div class="lab" data-act="vaitro"><header><h3>Trò chơi 1. Việc này của ai?</h3><span class="pts"></span></header><div class="in"><div id="g-vaitro"></div></div></div>
+</section>
+
+<section class="part" id="chuc-nang">
+  <header><div class="sec">2.2</div><h2>Bảy chức năng của hệ quản trị</h2></header>
+  <dl class="defs">
+    <dt>Quản lý siêu dữ liệu</dt><dd>Giữ mô tả về các bảng, cột, kiểu, quyền trong từ điển dữ liệu.</dd>
+    <dt>Cung cấp giao diện, ngôn ngữ</dt><dd>SQL để định nghĩa và thao tác, cổng nối cho ứng dụng.</dd>
+    <dt>Tối ưu truy vấn</dt><dd>Bạn nói cần gì, hệ tự chọn cách lấy nhanh.</dd>
+    <dt>Bảo đảm toàn vẹn</dt><dd>Từ chối ngày 30/2, điểm 57 (gõ nhầm từ 5,7), mã lớp không tồn tại.</dd>
+    <dt>Điều khiển đồng thời</dt><dd>Nhiều người cùng đọc và ghi mà không đè lên nhau.</dd>
+    <dt>Sao lưu và phục hồi</dt><dd>Trở về trạng thái đúng sau sự cố.</dd>
+    <dt>Bảo mật</dt><dd>Ai được xem, được sửa phần nào.</dd>
+  </dl>
+  <p>Ba lệnh dưới đây đều có dữ liệu sai. Bôi đen từng lệnh rồi bấm Chạy (hoặc Ctrl + Enter) để xem hệ từ chối ra sao. Đổi sang MySQL để so thông báo.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+-- Ngày không có thật
+INSERT INTO SV VALUES ('SV90', N'Lê Thử', '2005-02-30', N'Huế', '0905000190');
+
+-- Học một lớp không tồn tại
+INSERT INTO TCDANGKY VALUES ('SV01', 'L99', 8);
+
+-- Trùng mã sinh viên
+INSERT INTO SV VALUES ('SV01', N'Lê Thử', '2005-02-20', N'Huế', '0905000190');
+</script><script type="text/plain" data-he="my">
+-- Ngày không có thật
+INSERT INTO SV VALUES ('SV90', 'Lê Thử', '2005-02-30', 'Huế', '0905000190');
+
+-- Học một lớp không tồn tại
+INSERT INTO TCDANGKY VALUES ('SV01', 'L99', 8);
+
+-- Trùng mã sinh viên
+INSERT INTO SV VALUES ('SV01', 'Lê Thử', '2005-02-20', 'Huế', '0905000190');
+</script></div>
+  <p>Từ điển dữ liệu cũng là bảng, nên hỏi được bằng SELECT.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'LOPTC';
+</script><script type="text/plain" data-he="my">
+SELECT TABLE_NAME, COLUMN_NAME, DATA_TYPE
+FROM INFORMATION_SCHEMA.COLUMNS
+WHERE TABLE_NAME = 'LOPTC';
+</script></div>
+<div class="lab" data-act="chucnang"><header><h3>Trò chơi 2. Chức năng nào đang làm việc?</h3><span class="pts"></span></header><div class="in"><div id="g-chucnang"></div></div></div>
+</section>
+
+<section class="part" id="quan-he">
+  <header><div class="sec">2.3</div><h2>Mô hình quan hệ, khóa chính và khóa ngoại</h2></header>
+  <p>Năm 1970, E. F. Codd ở IBM đề xuất lưu dữ liệu thành các quan hệ, tức là các bảng. Mỗi dòng là một bộ, mỗi cột là một thuộc tính. Các bảng nối với nhau bằng giá trị chung chứ không bằng con trỏ hay vị trí trên đĩa.</p>
+  <dl class="defs">
+    <dt>Khóa chính (primary key)</dt><dd>Cột hoặc nhóm cột xác định duy nhất một dòng. Không trùng, không NULL.</dd>
+    <dt>Khóa ngoại (foreign key)</dt><dd>Cột trỏ tới khóa của bảng khác. Giá trị phải có bên bảng kia, hoặc là NULL.</dd>
+  </dl>
+<div class="lab" id="khoa"><header><h3>Thử tìm khóa chính</h3></header><div class="in">
+    <p>Bảng dưới là các lượt đăng ký. Chọn một hoặc vài cột, trang sẽ kiểm tra tổ hợp đó có trùng không.</p>
+    <div id="khoa-k"></div>
+</div></div>
+  <p>Dữ liệu đang có chỉ giúp loại bỏ một khóa sai. Hai người trong bảng chưa trùng họ tên không có nghĩa họ tên là khóa, vì ngày mai có thể có người trùng. Chọn khóa phải dựa vào quy tắc nghiệp vụ.</p>
+<div class="lab" data-act="khoa2"><header><h3>Trò chơi 3. Khóa chính, khóa ngoại</h3><span class="pts"></span></header><div class="in"><div id="g-khoa2"></div></div></div>
+</section>
+
+<section class="part" id="hai-he">
+  <header><div class="sec">2.4</div><h2>SQL Server và MySQL</h2></header>
+  <p>Cả hai cùng theo chuẩn SQL nhưng mỗi bên có phần riêng. SQL Server dùng T-SQL của Microsoft. MySQL do Oracle phát triển, có bản cộng đồng mã nguồn mở.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>SQL Server</th><th>MySQL</th></tr>
+    <tr><td>Bản miễn phí để học</td><td>Express; Developer (chỉ để phát triển và thử nghiệm)</td><td>Community Server</td></tr>
+    <tr><td>Công cụ</td><td>SSMS (chỉ có trên Windows), VS Code với tiện ích MSSQL</td><td>MySQL Workbench, dòng lệnh <code>mysql</code></td></tr>
+    <tr><td>Chạy trên</td><td>Windows, Linux, container</td><td>Windows, Linux, macOS, container</td></tr>
+    <tr><td>Lấy 5 dòng đầu</td><td><code>SELECT TOP 5 ...</code></td><td><code>... LIMIT 5</code></td></tr>
+    <tr><td>Số tự tăng</td><td><code>IDENTITY(1,1)</code></td><td><code>AUTO_INCREMENT</code></td></tr>
+    <tr><td>Chữ có dấu</td><td><code>NVARCHAR</code>, viết <code>N'Huế'</code></td><td><code>VARCHAR</code> với bảng mã utf8mb4</td></tr>
+    <tr><td>Ngày giờ hiện tại</td><td><code>GETDATE()</code></td><td><code>NOW()</code></td></tr>
+    <tr><td>Nối chuỗi</td><td><code>+</code> hoặc <code>CONCAT()</code></td><td><code>CONCAT()</code></td></tr>
+    <tr><td>Thay NULL</td><td><code>ISNULL(x, 0)</code></td><td><code>IFNULL(x, 0)</code></td></tr>
+    <tr><td>Kết thúc một lô lệnh</td><td><code>GO</code></td><td><code>DELIMITER</code> khi viết thủ tục</td></tr>
+  </table></div>
+  <p>Quên chữ <code>N</code> trước chuỗi có dấu là lỗi hay gặp nhất của người mới dùng SQL Server. Chạy thử để thấy hậu quả.</p>
+<div data-sql data-db="QLSV" data-co-dinh="ss"><script type="text/plain" data-he="ss">
+INSERT INTO HOCPHAN VALUES ('HP08', 'Kỹ năng mềm');
+INSERT INTO HOCPHAN VALUES ('HP09', N'Kỹ năng mềm');
+SELECT * FROM HOCPHAN WHERE IDHP IN ('HP08', 'HP09');
+</script><script type="text/plain" data-he="my">
+INSERT INTO HOCPHAN VALUES ('HP08', 'Kỹ năng mềm');
+INSERT INTO HOCPHAN VALUES ('HP09', N'Kỹ năng mềm');
+SELECT * FROM HOCPHAN WHERE IDHP IN ('HP08', 'HP09');
+</script></div>
+  <h3>Cài đặt trên máy của bạn</h3>
+  <p>Trang web này đủ để luyện câu lệnh, nhưng bạn vẫn cần cài phần mềm thật để làm bài tập nhóm. Tính đến tháng 12/2026:</p>
+  <div class="doi"><div>
+    <p><b>SQL Server</b></p>
+    <ol>
+      <li>Tải SQL Server 2025 bản Express hoặc Standard Developer tại <a href="https://www.microsoft.com/en-us/sql-server/sql-server-downloads">trang của Microsoft</a>. Chọn kiểu cài Basic.</li>
+      <li>Ghi lại tên máy chủ hiện ở màn hình cuối, ví dụ <code>localhost\SQLEXPRESS</code>.</li>
+      <li>Cài <a href="https://learn.microsoft.com/en-us/ssms/install/install">SQL Server Management Studio 22</a>, cần Windows 11 bản 64 bit.</li>
+      <li>Mở SSMS, nhập tên máy chủ, chọn Windows Authentication, đánh dấu Trust server certificate, bấm Connect.</li>
+    </ol></div><div>
+    <p><b>MySQL</b></p>
+    <ol>
+      <li>Tải bản LTS của MySQL Community Server tại <a href="https://dev.mysql.com/downloads/">dev.mysql.com</a>. Bản LTS được sửa lỗi lâu dài và ít thay đổi.</li>
+      <li>Khi cài, đặt mật khẩu cho tài khoản <code>root</code> và ghi lại ngay.</li>
+      <li>Cài MySQL Workbench.</li>
+      <li>Mở kết nối Local instance, cổng 3306, nhập mật khẩu root.</li>
+    </ol></div></div>
+  <p>Máy Mac không cài được SSMS. Bạn có thể dùng VS Code với tiện ích MSSQL và chạy SQL Server trong Docker, hoặc dùng MySQL.</p>
+<div class="lab" id="ketnoi"><header><h3>Không kết nối được? Tìm nguyên nhân</h3></header><div class="in">
+    <div class="row" id="kn-v"></div><div class="say" id="kn-k" aria-live="polite"></div>
+</div></div>
+<div class="lab" data-act="henao"><header><h3>Trò chơi 4. Câu lệnh này của hệ nào?</h3><span class="pts"></span></header><div class="in"><div id="g-henao"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng Quản trị Cơ sở dữ liệu, chương II: Tổng quan về hệ quản trị cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>E. F. Codd, A Relational Model of Data for Large Shared Data Banks, Communications of the ACM 13(6), 1970, 377 đến 387.</li>
+    <li>Microsoft Learn, System requirements for SQL Server Management Studio.</li>
+    <li>MySQL Reference Manual, MySQL Releases: Innovation and LTS.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=00626747"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="nganhang.js?v=e50c0f51"></script><script src="chuong2.js?v=3c382a50"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 6: Ngôn ngữ SQL</title>
+<meta name="description" content="SELECT, WHERE, LIKE, NULL, ORDER BY, GROUP BY, HAVING, các loại JOIN, UNION và truy vấn con, có bài tự chấm trên SQL Server và MySQL. Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Quản trị CSDL</a>
+  <nav aria-label="Các mục trong chương"><a href="#chon">6.1 SELECT</a><a href="#loc">6.2 Lọc</a><a href="#nhom">6.3 Sắp xếp, nhóm</a><a href="#noi">6.4 JOIN</a><a href="#con">6.5 UNION, truy vấn con</a><a href="#on-tap">Ôn tập</a><a href="../phong-sql/">Phòng SQL</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 6"><p class="num">kivegun.github.io/quan-tri-csdl/chuong-6</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Hỏi dữ liệu bằng một câu lệnh</h1>
+    <p>Câu lệnh SQL viết theo một thứ tự nhưng chạy theo thứ tự khác. Bấm từng bước để xem bao nhiêu dòng còn lại sau mỗi mệnh đề.</p>
+    <p class="who">Chương 6, học phần Quản trị Cơ sở dữ liệu. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="tt"></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="chon">
+  <header><div class="sec">6.1</div><h2>SELECT: chọn cột, tính cột</h2></header>
+  <p>Mọi ví dụ dùng cơ sở dữ liệu QLSV: <code>SV</code>, <code>GV</code>, <code>HOCPHAN</code>, <code>LOPTC</code>, <code>TCDANGKY</code>. Bôi đen một câu rồi bấm Ctrl + Enter để chỉ chạy câu đó.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+-- Chọn vài cột, đặt tên mới bằng AS
+SELECT IDSV, HoTen AS HoVaTen FROM SV;
+
+-- Cột tính toán: tuổi theo năm
+SELECT HoTen, YEAR(GETDATE()) - YEAR(NgaySinh) AS Tuoi FROM SV;
+
+-- Bỏ giá trị trùng
+SELECT DISTINCT DiaChi FROM SV;
+
+-- Ba dòng đầu theo ngày sinh
+SELECT TOP 3 HoTen, NgaySinh FROM SV ORDER BY NgaySinh;
+</script><script type="text/plain" data-he="my">
+-- Chọn vài cột, đặt tên mới bằng AS
+SELECT IDSV, HoTen AS HoVaTen FROM SV;
+
+-- Cột tính toán: tuổi theo năm
+SELECT HoTen, YEAR(NOW()) - YEAR(NgaySinh) AS Tuoi FROM SV;
+
+-- Bỏ giá trị trùng
+SELECT DISTINCT DiaChi FROM SV;
+
+-- Ba dòng đầu theo ngày sinh
+SELECT HoTen, NgaySinh FROM SV ORDER BY NgaySinh LIMIT 3;
+</script></div>
+</section>
+
+<section class="part" id="loc">
+  <header><div class="sec">6.2</div><h2>WHERE: lọc dòng</h2></header>
+  <dl class="defs">
+    <dt>So sánh</dt><dd><code>=</code>, <code>&lt;&gt;</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>BETWEEN 7 AND 8</code> (lấy cả hai đầu).</dd>
+    <dt>Danh sách</dt><dd><code>DiaChi IN (N'Huế', N'Đà Nẵng')</code></dd>
+    <dt>Mẫu chuỗi</dt><dd><code>LIKE N'Nguyễn %'</code>: dấu % thay cho nhiều ký tự, dấu _ thay cho đúng một ký tự.</dd>
+    <dt>Thiếu giá trị</dt><dd><code>IS NULL</code>, <code>IS NOT NULL</code>.</dd>
+  </dl>
+  <p>NULL nghĩa là chưa biết. So sánh bất cứ thứ gì với NULL đều cho kết quả "không rõ", và WHERE chỉ giữ những dòng đúng. Vì vậy <code>SDT = NULL</code> luôn trả về 0 dòng, và <code>SDT &lt;&gt; '0905000101'</code> bỏ sót cả những người chưa có số.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+SELECT HoTen, SDT FROM SV WHERE SDT = NULL;
+SELECT HoTen, SDT FROM SV WHERE SDT IS NULL;
+</script><script type="text/plain" data-he="my">
+SELECT HoTen, SDT FROM SV WHERE SDT = NULL;
+SELECT HoTen, SDT FROM SV WHERE SDT IS NULL;
+</script></div>
+<div class="lab" data-act="tim"><header><h3>Trò chơi 1. Viết câu lệnh SELECT và WHERE</h3><span class="pts"></span></header><div class="in"><div id="g-tim"></div></div></div>
+</section>
+
+<section class="part" id="nhom">
+  <header><div class="sec">6.3</div><h2>ORDER BY, GROUP BY, HAVING</h2></header>
+  <p><code>GROUP BY</code> gom các dòng có cùng giá trị thành một nhóm, rồi mỗi nhóm cho ra một dòng. Các hàm <code>COUNT</code>, <code>SUM</code>, <code>AVG</code>, <code>MIN</code>, <code>MAX</code> tính trên từng nhóm. <code>WHERE</code> lọc dòng trước khi gom, <code>HAVING</code> lọc nhóm sau khi gom.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+SELECT IDLopTC, COUNT(*) AS SoSV, COUNT(Diem) AS CoDiem, AVG(Diem) AS DiemTB
+FROM TCDANGKY
+GROUP BY IDLopTC
+HAVING COUNT(*) >= 5
+ORDER BY DiemTB DESC;
+</script><script type="text/plain" data-he="my">
+SELECT IDLopTC, COUNT(*) AS SoSV, COUNT(Diem) AS CoDiem, AVG(Diem) AS DiemTB
+FROM TCDANGKY
+GROUP BY IDLopTC
+HAVING COUNT(*) >= 5
+ORDER BY DiemTB DESC;
+</script></div>
+  <p><code>COUNT(*)</code> đếm số dòng, <code>COUNT(Diem)</code> chỉ đếm dòng có điểm. <code>AVG</code> cũng bỏ qua NULL: lớp có ba người, một người chưa có điểm, trung bình chia cho hai.</p>
+  <p>Cột nào đứng ở <code>SELECT</code> mà không nằm trong hàm tổng hợp thì phải có trong <code>GROUP BY</code>. Nếu không, hệ không biết lấy giá trị của dòng nào trong nhóm.</p>
+<div class="lab" data-act="gom"><header><h3>Trò chơi 2. Viết câu lệnh nhóm và sắp xếp</h3><span class="pts"></span></header><div class="in"><div id="g-gom"></div></div></div>
+</section>
+
+<section class="part" id="noi">
+  <header><div class="sec">6.4</div><h2>JOIN: ghép bảng</h2></header>
+<div class="lab" id="jo"><header><h3>Phòng thí nghiệm JOIN</h3></header><div class="in">
+    <p>Bấm vào mã giảng viên của lớp để đổi, chọn kiểu ghép, xem dòng nào sống sót. NULL được tô cam.</p>
+    <div class="row" id="jo-v"></div>
+    <div id="jo-t"></div>
+    <pre class="lenh" id="jo-s"></pre><div id="jo-k"></div><div class="say" id="jo-l" aria-live="polite"></div>
+</div></div>
+  <p>Ghép ba bảng thì nối lần lượt: từ <code>SV</code> qua <code>TCDANGKY</code> rồi tới <code>LOPTC</code>. Đặt bí danh ngắn để câu lệnh dễ đọc.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+SELECT s.HoTen, l.TenLopTC, d.Diem
+FROM SV s
+JOIN TCDANGKY d ON d.IDSV = s.IDSV
+JOIN LOPTC l ON l.IDLopTC = d.IDLopTC
+WHERE d.Diem >= 8.5
+ORDER BY d.Diem DESC;
+</script><script type="text/plain" data-he="my">
+SELECT s.HoTen, l.TenLopTC, d.Diem
+FROM SV s
+JOIN TCDANGKY d ON d.IDSV = s.IDSV
+JOIN LOPTC l ON l.IDLopTC = d.IDLopTC
+WHERE d.Diem >= 8.5
+ORDER BY d.Diem DESC;
+</script></div>
+  <p>MySQL không có <code>FULL OUTER JOIN</code>. Cách thay thế là lấy <code>LEFT JOIN</code> hợp với <code>RIGHT JOIN</code> bằng <code>UNION</code>.</p>
+<div class="lab" data-act="demdong"><header><h3>Trò chơi 3. Ghép xong còn mấy dòng?</h3><span class="pts"></span></header><div class="in"><div id="g-demdong"></div></div></div>
+<div class="lab" data-act="ghep"><header><h3>Trò chơi 4. Viết câu lệnh JOIN</h3><span class="pts"></span></header><div class="in"><div id="g-ghep"></div></div></div>
+</section>
+
+<section class="part" id="con">
+  <header><div class="sec">6.5</div><h2>UNION và truy vấn con</h2></header>
+  <p><code>UNION</code> xếp kết quả của hai câu lệnh chồng lên nhau, cùng số cột, và bỏ dòng trùng. <code>UNION ALL</code> giữ cả dòng trùng. Truy vấn con là câu SELECT nằm trong câu khác.</p>
+<div data-sql data-db="QLSV"><script type="text/plain" data-he="ss">
+-- Danh bạ chung của giảng viên và sinh viên
+SELECT HoTen, SDT, N'Giảng viên' AS VaiTro FROM GV
+UNION
+SELECT HoTen, SDT, N'Sinh viên' FROM SV;
+
+-- Lượt đăng ký có điểm cao hơn điểm trung bình chung
+SELECT IDSV, IDLopTC, Diem
+FROM TCDANGKY
+WHERE Diem > (SELECT AVG(Diem) FROM TCDANGKY);
+
+-- Sinh viên chưa đăng ký lớp nào
+SELECT IDSV, HoTen FROM SV s
+WHERE NOT EXISTS (SELECT 1 FROM TCDANGKY d WHERE d.IDSV = s.IDSV);
+</script><script type="text/plain" data-he="my">
+-- Danh bạ chung của giảng viên và sinh viên
+SELECT HoTen, SDT, 'Giảng viên' AS VaiTro FROM GV
+UNION
+SELECT HoTen, SDT, 'Sinh viên' FROM SV;
+
+-- Lượt đăng ký có điểm cao hơn điểm trung bình chung
+SELECT IDSV, IDLopTC, Diem
+FROM TCDANGKY
+WHERE Diem > (SELECT AVG(Diem) FROM TCDANGKY);
+
+-- Sinh viên chưa đăng ký lớp nào
+SELECT IDSV, HoTen FROM SV s
+WHERE NOT EXISTS (SELECT 1 FROM TCDANGKY d WHERE d.IDSV = s.IDSV);
+</script></div>
+<div class="lab" data-act="batloi"><header><h3>Trò chơi 5. Câu lệnh này hỏng ở đâu?</h3><span class="pts"></span></header><div class="in"><div id="g-batloi"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài thực hành 4 đến 6, học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>Microsoft Learn, SELECT (Transact-SQL), mục Logical processing order of the SELECT statement.</li>
+    <li>MySQL Reference Manual, SELECT Statement; JOIN Clause.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=00626747"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=9d008fde"></script><script src="../assets/sql-wasm.js?v=41749017"></script><script src="../assets/sql-doc.js?v=7ea85ee8"></script><script src="../assets/sql-cau.js?v=0dbf1422"></script><script src="../assets/sql-ham.js?v=da35fd68"></script><script src="../assets/sql-dich.js?v=4215118c"></script><script src="../assets/sql-may.js?v=39afb73f"></script><script src="../assets/sql-dt.js?v=17cd4804"></script><script src="../assets/du-lieu.js?v=3aaea1e3"></script><script src="../assets/o-sql.js?v=74770b5e"></script><script src="../assets/erd.js?v=659dde76"></script><script src="nganhang.js?v=c4c2c292"></script><script src="chuong6.js?v=d7e0cec6"></script>
+</body>
+</html>

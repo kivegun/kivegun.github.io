@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị Cơ sở dữ liệu, TS. Hoàng Hữu Trung, Trường Đại học Kinh tế, Đại học Huế</title>
+<meta name="description" content="Trang học tương tác của học phần Quản trị Cơ sở dữ liệu: tám chương, máy SQL chạy trên trình duyệt với cú pháp SQL Server và MySQL, xưởng vẽ ERD.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="assets/qt.css?v=32d5b02a">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Hoàng Hữu Trung</a>
+  <nav aria-label="Các mục trong trang"><a href="#cac-chuong">Các chương</a><a href="phong-sql/">Phòng SQL</a><a href="xuong-erd/">Xưởng ERD</a><a href="#lich">Lịch học</a><a href="#hoc-phan">Học phần</a><a href="admin/">Quản trị</a></nav>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Quản trị Cơ sở dữ liệu</h1>
+    <p>Vẽ sơ đồ, tạo bảng, viết truy vấn, thủ tục, trigger và phân quyền ngay trên trình duyệt. Gõ được cả cú pháp SQL Server và MySQL, chưa cần cài gì.</p>
+    <p class="who">Giảng viên: TS. Hoàng Hữu Trung, Khoa Hệ thống thông tin Kinh tế, Trường Đại học Kinh tế, Đại học Huế</p>
+    <div class="row"><a class="btn main" href="chuong-1/">Vào chương 1</a><a class="btn" href="phong-sql/">Mở phòng SQL</a></div>
+  </div>
+  <div id="ds"></div>
+</div></header>
+<main class="wrap">
+<section class="part" id="cac-chuong">
+  <header><h2>Các chương</h2></header>
+  <div class="chap open"><div class="no">1</div><div><h2><a href="chuong-1/">Dữ liệu và cơ sở dữ liệu</a></h2><p>Dữ liệu có cấu trúc và phi cấu trúc, bốn cái khó khi quản lý bằng tập tin, ba mức biểu diễn, lược đồ và thể hiện. Có 5 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-1/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">2</div><div><h2><a href="chuong-2/">Hệ quản trị cơ sở dữ liệu</a></h2><p>Bảy chức năng của hệ quản trị, khóa chính và khóa ngoại, cài đặt và chọn giữa SQL Server và MySQL. Có 5 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-2/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">3</div><div><h2><a href="chuong-3/">Mô hình thực thể liên kết ERD</a></h2><p>Thực thể, thuộc tính, tỉ số 1-1, 1-n, n-n, quan hệ phản xạ, ISA. Vẽ sơ đồ của bạn ngay trên trang. Có 6 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-3/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">4</div><div><h2><a href="chuong-4/">Phân tích, thiết kế cơ sở dữ liệu</a></h2><p>Từ lời kể của khách hàng tới sơ đồ, tới bảng, tới lệnh SQL. Bài cửa hàng sách ABC giải từng bước. Có 6 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-4/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">5</div><div><h2><a href="chuong-5/">Tạo cơ sở dữ liệu và bảng</a></h2><p>Chọn kiểu dữ liệu, CREATE TABLE, INSERT, UPDATE, DELETE, điều xảy ra với khóa ngoại khi xóa. Có 6 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-5/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">6</div><div><h2><a href="chuong-6/">Ngôn ngữ SQL</a></h2><p>SELECT, WHERE, GROUP BY, HAVING, JOIN, truy vấn con. Mỗi lượt viết câu lệnh thật và được chấm ngay. Có 6 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-6/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">7</div><div><h2><a href="chuong-7/">View, thủ tục, hàm, trigger, giao dịch</a></h2><p>Viết và chạy thủ tục, trigger trên web. Thử mất điện giữa hai lệnh chuyển khoản. Có 6 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-7/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">8</div><div><h2><a href="chuong-8/">Người dùng, bảo mật và sao lưu</a></h2><p>GRANT, REVOKE, DENY, vai trò. Tự tay chèn lệnh SQL vào một trang tra điểm viết ẩu, rồi vá nó. Có 5 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-8/">Mở chương</a></div></div>
+</section>
+<section class="part" id="cong-cu">
+  <header><h2>Hai công cụ dùng suốt học phần</h2></header>
+  <div class="two"><div><h3 style="margin-top:0"><a href="phong-sql/">Phòng SQL</a></h3><p>Ba cơ sở dữ liệu mẫu, cây bảng, đăng nhập bằng tài khoản khác, bài luyện theo TH2 đến TH13 có chấm thử. Lưu tệp .sql để mở tiếp trên SSMS hoặc Workbench.</p></div>
+  <div><h3 style="margin-top:0"><a href="xuong-erd/">Xưởng ERD</a></h3><p>Kéo thả tập thực thể, đặt tỉ số, xem lược đồ quan hệ và lệnh CREATE TABLE đổi theo. Tải ảnh PNG để nộp bài.</p></div></div>
+</section>
+<section class="part" id="cach-hoc">
+  <header><h2>Cách học với trang này</h2></header>
+  <p>Đọc và chạy thử không cần đăng nhập. Khi chơi hoặc làm bài tính điểm, bạn điền họ tên và mã sinh viên; điểm chỉ giảng viên xem được. Câu hỏi đổi theo từng lượt, bảng điểm giữ lượt cao nhất.</p>
+  <p>Máy SQL trên trang là máy mô phỏng dành cho việc học. Các buổi thực hành và đồ án vẫn làm trên SQL Server hoặc MySQL thật.</p>
+</section>
+<section class="part" id="lich">
+  <header><h2>Lịch học và phần tương ứng trên web</h2></header>
+  <div class="scroll"><table class="buoi"><tr><th>Buổi</th><th>Nội dung</th><th>Trên web</th></tr><tr><td class="num">1</td><td>Giới thiệu học phần, chương I</td><td><a href="chuong-1/">Chương 1</a></td></tr><tr><td class="num">2</td><td>Chương I, chương II, cài SQL Server và MySQL Workbench</td><td><a href="chuong-1/#ba-muc">1.4</a>, <a href="chuong-2/">Chương 2</a></td></tr><tr><td class="num">3</td><td>Chương II, cài đặt</td><td><a href="chuong-2/#hai-he">2.4</a></td></tr><tr><td class="num">4</td><td>TH1: Cài cơ sở dữ liệu mẫu</td><td><a href="phong-sql/">phòng SQL</a></td></tr><tr><td class="num">5</td><td>Chương III: ERD</td><td><a href="chuong-3/">Chương 3</a></td></tr><tr><td class="num">6</td><td>TH2: Tạo cơ sở dữ liệu và bảng</td><td><a href="chuong-5/#kieu">5.1</a>, <a href="chuong-5/#tao">5.2</a></td></tr><tr><td class="num">7</td><td>Chương III: ERD</td><td><a href="chuong-3/#dac-biet">3.4</a>, <a href="xuong-erd/">xưởng ERD</a></td></tr><tr><td class="num">8</td><td>TH3: Nhập dữ liệu</td><td><a href="chuong-5/#nhap">5.3 đến 5.5</a></td></tr><tr><td class="num">9</td><td>Chương IV: Chuyển ERD sang quan hệ</td><td><a href="chuong-4/">Chương 4</a></td></tr><tr><td class="num">10</td><td>TH4: SELECT</td><td><a href="chuong-6/#chon">6.1</a>, <a href="chuong-6/#loc">6.2</a></td></tr><tr><td class="num">11</td><td>Chương IV: Thiết kế cơ sở dữ liệu</td><td><a href="chuong-4/#abc">4.4</a>, <a href="chuong-4/#kiem">4.5</a></td></tr><tr><td class="num">12</td><td>TH5: ORDER BY, GROUP BY</td><td><a href="chuong-6/#nhom">6.3</a></td></tr><tr><td class="num">13</td><td>TH6: JOIN</td><td><a href="chuong-6/#noi">6.4</a>, <a href="chuong-6/#con">6.5</a></td></tr><tr><td class="num">14</td><td>Kiểm tra phân tích thiết kế</td><td>Ôn <a href="chuong-3/#on-tap">chương 3</a>, <a href="chuong-4/#on-tap">chương 4</a></td></tr><tr><td class="num">15</td><td>TH7: View và CHECK</td><td><a href="chuong-7/#view">7.1</a></td></tr><tr><td class="num">16</td><td>TH8: Thủ tục</td><td><a href="chuong-7/#sp">7.2</a></td></tr><tr><td class="num">17</td><td>Kiểm tra phân tích thiết kế</td><td>Ôn <a href="chuong-4/#on-tap">chương 4</a></td></tr><tr><td class="num">18</td><td>TH9: Thủ tục</td><td><a href="chuong-7/#sp">7.2</a>, <a href="chuong-7/#ham">7.3</a></td></tr><tr><td class="num">19</td><td>TH9: Trigger</td><td><a href="chuong-7/#trigger">7.4</a></td></tr><tr><td class="num">20</td><td>TH10: Trigger</td><td><a href="chuong-7/#trigger">7.4</a>, <a href="chuong-7/#gd">7.5</a></td></tr><tr><td class="num">21</td><td>Kiểm tra</td><td>Luyện bài TH4 đến TH10 trong <a href="phong-sql/">phòng SQL</a></td></tr><tr><td class="num">22</td><td>Ôn tập</td><td><a href="chuong-8/">Chương 8</a>, ôn tập cuối mỗi chương</td></tr></table></div>
+  <p class="note">Theo lịch trình giảng dạy của học phần. Lịch thực tế từng lớp do giảng viên thông báo.</p>
+</section>
+<section class="part" id="hoc-phan">
+  <header><h2>Về học phần</h2></header>
+  <div class="two"><div><h3 style="margin-top:0">Tài liệu</h3><ul>
+    <li>Bùi Đức Tiến, Vũ Minh Tâm, Bùi Thị Thu Hiền (2024). Giáo trình Hệ Quản trị CSDL SQL Server. NXB Văn học.</li>
+    <li>Petkovic, D. Microsoft SQL Server 2019: A Beginner's Guide, ấn bản 7. McGraw-Hill.</li>
+    <li>Murach, J. Murach's MySQL, ấn bản 3. Mike Murach &amp; Associates.</li></ul></div>
+  <div class="lab facts"><div class="in"><table>
+      <tr><th>Mã học phần</th><td class="num">ECO2424</td></tr><tr><th>Thời lượng</th><td>3 tín chỉ</td></tr><tr><th>Học trước</th><td>Cơ sở dữ liệu (ECO2403)</td></tr><tr><th>Công cụ</th><td>SQL Server và SSMS, MySQL và Workbench</td></tr><tr><th>Đánh giá</th><td>Chuyên cần 10%, bài tập nhóm 10%, xây dựng cơ sở dữ liệu 20%, thi vấn đáp 60%</td></tr>
+  </table></div></div></div>
+</section>
+</main>
+<footer class="end"><div class="wrap"><p>Học phần Quản trị Cơ sở dữ liệu, Trường Đại học Kinh tế, Đại học Huế.</p><p><a href="../">Trang của giảng viên</a>, <a href="../khai-pha-du-lieu/">Khai phá dữ liệu</a>, <a href="../truc-quan-hoa/">Trực quan hóa dữ liệu</a>, <a href="../cong-nghe-so/">Công nghệ số và AI</a>, <a href="admin/">Quản trị</a></p></div></footer>
+<script src="../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="assets/chung.js?v=9d008fde"></script><script src="assets/sql-wasm.js?v=41749017"></script><script src="assets/sql-doc.js?v=7ea85ee8"></script><script src="assets/sql-cau.js?v=0dbf1422"></script><script src="assets/sql-ham.js?v=da35fd68"></script><script src="assets/sql-dich.js?v=4215118c"></script><script src="assets/sql-may.js?v=39afb73f"></script><script src="assets/sql-dt.js?v=17cd4804"></script><script src="assets/du-lieu.js?v=3aaea1e3"></script><script src="assets/o-sql.js?v=74770b5e"></script><script src="assets/trang-chu.js?v=68a9d0bb"></script>
+</body>
+</html>
