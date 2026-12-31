@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ôn thi cuối kỳ: Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng</title>
+<meta name="description" content="Thi thử 60 câu trong 75 phút, luyện theo phần, câu chọn nhiều đáp án, điền chỗ trống và trò chơi ôn tập. Học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=3699833f"><link rel="stylesheet" href="on-tap.css?v=4399f708">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Công nghệ số và AI</a>
+  <nav aria-label="Các mục trong trang"><a href="#thi-thu">Thi thử</a><a href="#luyen-tap">Luyện theo phần</a><a href="#cau-sai">Câu sai</a><a href="#tro-choi">Trò chơi</a><a href="#doc-nhanh">Đọc nhanh</a><a href="#bang-diem">Bảng điểm</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang ôn thi"><p class="num">kivegun.github.io/cong-nghe-so/on-tap</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Ôn thi cuối kỳ</h1>
+    <p>Đề thi hỏi bạn xử lý tình huống, không hỏi thuộc định nghĩa. Các câu ở đây được soạn theo hướng đó, mỗi câu kèm lý do vì sao đúng, vì sao sai.</p>
+    <p class="who">Học phần Nhập môn Công nghệ số, Trí tuệ nhân tạo và Ứng dụng. TS. Hoàng Hữu Trung</p>
+    <div class="row"><a class="btn main" href="#thi">Thi thử 60 câu</a><a class="btn" href="#luyen-tap">Luyện từng phần</a></div>
+  </div>
+  <div><ul class="the-de"><li><span>Đề thi thật</span><b>60 câu, 75 phút</b></li><li><span>Nội dung</span><b>Các buổi lý thuyết LT1 đến LT9</b></li><li><span>Có hỏi thêm</span><b>Thông tư 49, Creative Commons</b></li><li><span>Trung bình một câu</span><b>1 phút 15 giây</b></li></ul></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="thi-thu">
+  <header><h2>Thi thử có đồng hồ</h2></header>
+  <p>Làm một đề trước khi ôn để biết mình yếu phần nào, rồi mới quay lại học phần đó. Bài nộp xong có bảng phân tích theo mười phần và lời giải từng câu.</p>
+  <div class="lab" data-act="thi" id="thi"><header><h3>Đề 60 câu, 75 phút</h3><span class="pts"></span></header><div class="in" id="g-thi"></div></div>
+  <div class="lab" data-act="nhanh" id="nhanh"><header><h3>Đề ngắn 20 câu, 25 phút</h3><span class="pts"></span></header><div class="in" id="g-nhanh"></div></div>
+  <div class="lab" data-act="dudang" id="dudang"><header><h3>Đề đủ dạng 30 câu, 40 phút</h3><span class="pts"></span></header><div class="in" id="g-dudang"></div></div>
+</section>
+
+<section class="part" id="luyen-tap">
+  <header><h2>Luyện theo phần</h2></header>
+  <div class="lab" data-act="luyen" id="luyen"><header><h3>Chọn phần, chọn dạng câu</h3><span class="pts"></span></header><div class="in chon-loc" style="margin-bottom:0;padding-bottom:0"><p class="f">Phần</p><div class="row" id="l-phan"></div><p class="f">Dạng câu</p><div class="row" id="l-dang"></div></div><div class="in" id="g-luyen"></div></div>
+</section>
+
+<section class="part" id="cau-sai">
+  <header><h2>Sổ câu sai</h2></header>
+  <p>Sổ này chỉ nằm trên trình duyệt của bạn, theo từng mã sinh viên.</p>
+  <div class="lab"><header><h3>Làm lại câu từng sai</h3></header><div class="in" id="g-sai"></div></div>
+</section>
+
+<section class="part" id="tro-choi">
+  <header><h2>Trò chơi ôn tập</h2></header>
+  <div class="lab" data-act="cc" id="cc"><header><h3>Phòng cấp phép Creative Commons</h3><span class="pts"></span></header><div class="in" id="g-cc"></div></div>
+  <div class="lab" data-act="lc" id="lc"><header><h3>Ban liêm chính</h3><span class="pts"></span></header><div class="in" id="g-lc"></div></div>
+  <div class="lab" data-act="doan" id="doan"><header><h3>Một tuần của nhóm đồ án</h3><span class="pts"></span></header><div class="in" id="g-doan"></div></div>
+  <div class="lab" data-act="dungsai" id="dungsai"><header><h3>Đúng hay sai trong 60 giây</h3><span class="pts"></span></header><div class="in" id="g-dungsai"></div></div>
+  <div class="lab" data-act="ghep" id="ghep"><header><h3>Nối đôi</h3><span class="pts"></span></header><div class="in" id="g-ghep"></div></div>
+</section>
+
+<section class="part" id="doc-nhanh">
+  <header><h2>Đọc nhanh trước khi làm bài</h2></header>
+  <h3>Khoản 2 Điều 10 Thông tư 49/2026/TT-BGDĐT</h3>
+  <p>Thông tư có hiệu lực từ ngày 15/8/2026, áp dụng cho đại học và giáo dục nghề nghiệp. AI được coi là công cụ hỗ trợ, người dùng chịu trách nhiệm về sản phẩm. Bảng dưới tóm tắt nhóm hành vi bị coi là vi phạm liêm chính.</p>
+  <div class="scroll"><table>
+    <tr><th>Điểm</th><th>Nhóm hành vi</th><th>Chỗ hay nhầm</th></tr>
+    <tr><td class="num">a</td><td>Dùng công nghệ số, AI để gian lận trong học tập, thi cử</td><td>Khai báo sau khi thi không biến việc gian lận thành hợp lệ.</td></tr>
+    <tr><td class="num">b</td><td>Sao chép, đạo văn, dùng trái phép sản phẩm của người khác</td><td>Trùng lặp thấp vẫn có thể là đạo văn, trùng lặp cao chưa chắc.</td></tr>
+    <tr><td class="num">c</td><td>Giả mạo, làm sai lệch dữ liệu, kết quả</td><td>Phiếu khảo sát do AI tạo thay người thật thuộc điểm này, dù có ghi chú.</td></tr>
+    <tr><td class="num">d</td><td>Nhờ người khác làm hộ hoặc làm thay người khác</td><td>Cả người nhờ và người làm đều vi phạm, không cần có AI.</td></tr>
+    <tr><td class="num">đ</td><td>Không công bố hoặc công bố không đầy đủ việc dùng AI khi có yêu cầu</td><td>Chữ "khi có yêu cầu" quyết định. Đọc quy định của trường và học phần trước.</td></tr>
+  </table></div>
+  <p class="note">Bảng chỉ tóm tắt năm điểm hay hỏi. Thông tư không đặt ngưỡng phần trăm trùng lặp và không chia ba mức dùng AI; ba mức là quy định của trường, của học phần.</p>
+  <h3>Sáu giấy phép Creative Commons</h3>
+  <div class="scroll"><table>
+    <tr><th>Giấy phép</th><th>Dùng để kinh doanh</th><th>Chia sẻ bản đã sửa</th><th>Bản sửa phải theo</th></tr>
+    <tr><td class="num">CC BY</td><td>Được</td><td>Được</td><td>Tự chọn, vẫn ghi công bản gốc</td></tr>
+    <tr><td class="num">CC BY-SA</td><td>Được</td><td>Được</td><td>BY-SA hoặc giấy phép tương thích</td></tr>
+    <tr><td class="num">CC BY-ND</td><td>Được</td><td>Không</td><td class="na">không có bản sửa</td></tr>
+    <tr><td class="num">CC BY-NC</td><td>Không</td><td>Được</td><td>Không dùng để kinh doanh, vẫn ghi công bản gốc</td></tr>
+    <tr><td class="num">CC BY-NC-SA</td><td>Không</td><td>Được</td><td>BY-NC-SA hoặc giấy phép tương thích</td></tr>
+    <tr><td class="num">CC BY-NC-ND</td><td>Không</td><td>Không</td><td class="na">không có bản sửa</td></tr>
+  </table></div>
+  <p>Mọi giấy phép trên đều đòi ghi công: tên tác giả, giấy phép, đường dẫn, và nói rõ nếu đã sửa. CC0 không phải một trong sáu giấy phép, đó là cách tác giả từ bỏ quyền.</p>
+  <h3>Cách làm một câu tình huống</h3>
+  <ol>
+    <li>Đọc câu hỏi cuối trước, rồi mới đọc tình huống để tìm dữ kiện cần cho câu đó.</li>
+    <li>Gạch chi tiết quyết định: có yêu cầu khai báo không, có mục đích kinh doanh không, tỉ lệ hay số tuyệt đối.</li>
+    <li>Tự trả lời trong đầu trước khi nhìn bốn lựa chọn. Lựa chọn nghe hay mà không dựa vào dữ kiện nào thì bỏ.</li>
+    <li>Quá hai phút chưa ra thì đánh dấu, sang câu khác, quay lại sau.</li>
+  </ol>
+</section>
+
+<section class="part" id="bang-diem">
+  <header><h2>Bảng điểm</h2></header>
+  <div class="lab"><header><h3>Kết quả ôn thi của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Căn cứ soạn câu hỏi</p>
+  <ul>
+    <li>Giáo trình và bài giảng lý thuyết LT1 đến LT9, Nhập môn Công nghệ số và Trí tuệ nhân tạo, Trường Đại học Kinh tế, Đại học Huế.</li>
+    <li>Thông tư 49/2026/TT-BGDĐT của Bộ Giáo dục và Đào tạo.</li>
+    <li>Creative Commons, <a href="https://creativecommons.org/share-your-work/cclicenses/">About CC Licenses</a> và <a href="https://creativecommons.org/faq/">Frequently Asked Questions</a>.</li>
+  </ul>
+  <p>Đây là câu soạn để ôn, không phải đề thi.</p>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=e83113f3"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="khung.js?v=47e4d1f6"></script><script src="cau-1.js?v=cef914d3"></script><script src="cau-2.js?v=10fa1f91"></script><script src="cau-3.js?v=de614833"></script><script src="cau-4.js?v=8c2e8a04"></script><script src="nhieu.js?v=acfd0359"></script><script src="dien.js?v=bc56063c"></script><script src="tro-du-lieu.js?v=bb8b9156"></script><script src="tu-sinh.js?v=6255bacc"></script><script src="thi.js?v=1eb6f2e9"></script><script src="tro-choi.js?v=30181893"></script>
+</body>
+</html>
