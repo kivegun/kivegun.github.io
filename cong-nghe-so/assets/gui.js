@@ -1,7 +1,10 @@
-/* Bộ quy tắc của kho kết quả chỉ nhận số chương đến 20. Tab ôn thi mang số 29 ở phía trang web,
-   khi gửi đi dùng chung chương 10 và ghi số chương vào tên hoạt động, ví dụ "29.thi". Nạp sau store.js. */
+/* Web này không hỏi họ tên, mã sinh viên và không gửi kết quả đi đâu. Điểm chỉ nằm trên trình duyệt của người học.
+   ui.js dùng chung cần một người chơi nên đặt sẵn một người ẩn danh, không ghi vào phiên để các web môn khác không bị ảnh hưởng.
+   Nạp sau store.js, trước ui.js. */
 (function () {
   "use strict";
-  const them = Store.add;
-  Store.add = function (r) { return them.call(Store, r.ch > 20 ? { ...r, ch: 10, act: `${r.ch}.${r.act}`.slice(0, 30) } : r); };
+  const an = { name: "Người học", sid: "MAYNAY" };
+  Player.cur = an;
+  Player.set = Player.clear = function () { this.cur = an; };
+  Store.add = function () {};
 })();

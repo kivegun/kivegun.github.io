@@ -107,3 +107,6 @@ pre.giai,pre.go{background:var(--ink);color:#e6edf9;border-radius:10px;padding:.
 .tr-in b{font-weight:700;line-height:1.2}.tr-in p{margin:0;line-height:1.45}
 .hero .wrap>*{min-width:0}
 .opts.inline+.two{margin-top:.8rem}
+
+/* Phần của ui.js dùng chung mà web này không cần hiện */
+.an{display:none!important}

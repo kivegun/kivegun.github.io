@@ -8,13 +8,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
-<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=3699833f"><link rel="stylesheet" href="on-tap.css?v=4399f708">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/cns.css?v=15ae269c"><link rel="stylesheet" href="on-tap.css?v=4399f708">
 </head>
 <body>
 <div class="bar"><div class="wrap">
   <a class="home" href="../">Công nghệ số và AI</a>
   <nav aria-label="Các mục trong trang"><a href="#thi-thu">Thi thử</a><a href="#luyen-tap">Luyện theo phần</a><a href="#cau-sai">Câu sai</a><a href="#tro-choi">Trò chơi</a><a href="#doc-nhanh">Đọc nhanh</a><a href="#bang-diem">Bảng điểm</a></nav>
-  <button type="button" id="who">Nhập tên</button>
   <button type="button" id="qr">Mã QR</button>
   <button type="button" id="big" aria-pressed="false">Chữ to</button>
 </div></div>
@@ -47,7 +46,7 @@
 
 <section class="part" id="cau-sai">
   <header><h2>Sổ câu sai</h2></header>
-  <p>Sổ này chỉ nằm trên trình duyệt của bạn, theo từng mã sinh viên.</p>
+  <p>Sổ này chỉ nằm trên trình duyệt của bạn.</p>
   <div class="lab"><header><h3>Làm lại câu từng sai</h3></header><div class="in" id="g-sai"></div></div>
 </section>
 
@@ -96,10 +95,10 @@
 <section class="part" id="bang-diem">
   <header><h2>Bảng điểm</h2></header>
   <div class="lab"><header><h3>Kết quả ôn thi của bạn</h3></header><div class="in">
-    <p class="num" id="board-who"></p>
+    <p>Điểm chỉ lưu trên trình duyệt này, không gửi đi đâu.</p><p id="board-who" class="an"></p>
     <div class="scroll"><table id="board"></table></div>
-    <p id="sync"></p>
-    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+    <p id="sync" class="an"></p>
+    <div class="row"><button class="btn" id="again" type="button">Xóa điểm, chơi lại từ đầu</button><button class="an" id="swap" type="button">Đổi người chơi</button></div>
   </div></div>
 </section>
 </main>
@@ -113,6 +112,6 @@
   </ul>
   <p>Đây là câu soạn để ôn, không phải đề thi.</p>
 </div></footer>
-<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=e83113f3"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="khung.js?v=47e4d1f6"></script><script src="cau-1.js?v=cef914d3"></script><script src="cau-2.js?v=10fa1f91"></script><script src="cau-3.js?v=de614833"></script><script src="cau-4.js?v=8c2e8a04"></script><script src="nhieu.js?v=acfd0359"></script><script src="dien.js?v=bc56063c"></script><script src="tro-du-lieu.js?v=bb8b9156"></script><script src="tu-sinh.js?v=6255bacc"></script><script src="thi.js?v=1eb6f2e9"></script><script src="tro-choi.js?v=30181893"></script>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=0020ff18"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=10b29b34"></script><script src="../assets/cns.js?v=bb50a220"></script><script src="khung.js?v=47e4d1f6"></script><script src="cau-1.js?v=cef914d3"></script><script src="cau-2.js?v=10fa1f91"></script><script src="cau-3.js?v=de614833"></script><script src="cau-4.js?v=8c2e8a04"></script><script src="nhieu.js?v=acfd0359"></script><script src="dien.js?v=bc56063c"></script><script src="tro-du-lieu.js?v=bb8b9156"></script><script src="tu-sinh.js?v=6255bacc"></script><script src="thi.js?v=1eb6f2e9"></script><script src="tro-choi.js?v=30181893"></script>
 </body>
 </html>
