@@ -138,7 +138,7 @@
   function marks(v) {
     v.replaceChildren(el("p", {}, "Đang chấm…"));
     load().then(() => {
-      if (tab !== "diem") return; const all = graded(), G = all.filter((g) => !g.s.thu), X = all.filter((g) => g.s.thu && g.r), D = G.filter((g) => g.r), C = [1, 2, 3, 4, 5, 6], P = names(), avg = D.length ? D.reduce((t, g) => t + g.r.total, 0) / D.length : 0;
+      if (tab !== "diem") return; const all = graded(), G = all.filter((g) => !g.s.thu), X = all.filter((g) => g.s.thu && g.r), D = G.filter((g) => g.r), C = CHS, P = names(), avg = D.length ? D.reduce((t, g) => t + g.r.total, 0) / D.length : 0;
       const row = ({ s, a, r, T }) => el("tr", {}, el("td", {}, hien(s.id)), el("td", {}, r ? el("button", { type: "button", class: "link", onclick: () => detail(s, r) }, s.name) : s.name), el("td", { class: "n" }, el("b", {}, r ? vn(r.total, 2) : "–")), C.map((c) => el("td", { class: "n" }, r && r.max[c] ? vn(r.ch[c], 2) : "–")), P.map((_, i) => el("td", { class: "n" }, r ? vn(r.part[i], 2) : "–")), el("td", { class: "n" }, String(T)), el("td", {}, el("span", { class: "st " + status(a)[0] }, a ? status(a)[1] : "Không làm bài")));
       const head = [["Mã SV"], ["Họ tên"], ["Điểm", 1], ...C.map((c) => ["Ch. " + c, 1]), ...P.map((n) => [n, 1]), ["Lần rời", 1], ["Trạng thái"]];
       v.replaceChildren(el("div", { class: "sum" }, [[vn(D.length), "bài có điểm"], [vn(avg, 2), "điểm trung bình"], [vn(D.filter((g) => g.r.total >= 5).length), "bài từ 5 điểm"]].map(([b, t]) => el("div", {}, el("b", {}, b), el("span", {}, t)))),
@@ -147,6 +147,7 @@
         table(head, G.map(row)), ...(X.length ? [el("h2", {}, "Tài khoản thi thử"), el("p", { class: "tip" }, "Không tính vào thống kê và tệp Excel."), table(head, X.map(row))] : []));
     }).catch(fail);
   }
+  const CHS = De.CH.map((_, i) => i).slice(1);
   const names = () => { const p = [...papers.values()][0]; return p ? p.parts.map((x) => x.n) : []; };
   function detail(s, r) {
     const p = papers.get(s.id), k = keys.get(s.id), a = JSON.parse(att.get(s.id).ans);
@@ -154,7 +155,7 @@
     $("#dlg").showModal();
   }
   function excel(G) {
-    const rows = [["Mã SV", "Họ tên", "Lớp", "Điểm", ...[1, 2, 3, 4, 5, 6].map((c) => `Chương ${c}: ${De.CH[c]}`), ...names(), "Số lần rời trang", "Thời điểm rời trang", "Bắt đầu", "Nộp bài", "Trạng thái"], ...G.map(({ s, a, r, T }) => [hien(s.id), s.name, s.lop || "", r ? r.total : "", ...[1, 2, 3, 4, 5, 6].map((c) => (r && r.max[c] ? r.ch[c] : "")), ...names().map((_, i) => (r ? r.part[i] : "")), T, trail(s.id).filter((e) => HOT.includes(e.kind)).reverse().map((e) => full(e.left) + (e.back ? ` (${e.back.secs} giây)` : "")).join("; "), a ? full(a.started) : "", a && a.done ? full(a.done) : "", a ? status(a)[1] : "Không làm bài"])];
+    const rows = [["Mã SV", "Họ tên", "Lớp", "Điểm", ...CHS.map((c) => `Chương ${c}: ${De.CH[c]}`), ...names(), "Số lần rời trang", "Thời điểm rời trang", "Bắt đầu", "Nộp bài", "Trạng thái"], ...G.map(({ s, a, r, T }) => [hien(s.id), s.name, s.lop || "", r ? r.total : "", ...CHS.map((c) => (r && r.max[c] ? r.ch[c] : "")), ...names().map((_, i) => (r ? r.part[i] : "")), T, trail(s.id).filter((e) => HOT.includes(e.kind)).reverse().map((e) => full(e.left) + (e.back ? ` (${e.back.secs} giây)` : "")).join("; "), a ? full(a.started) : "", a && a.done ? full(a.done) : "", a ? status(a)[1] : "Không làm bài"])];
     const url = URL.createObjectURL(window.toXlsx(rows, "Điểm kiểm tra")); el("a", { href: url, download: `diem-kiem-tra-${ex.lop || "tat-ca"}-${new Date().toLocaleDateString("sv")}.xlsx` }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
@@ -162,7 +163,7 @@
   const setOf = (id) => menu.find((x) => x.id === id);
   const getBank = async (id) => { if (!banks[id]) { const b = await F.get(BK + id); if (!b) throw new Error("Chưa nạp bộ đề này."); banks[id] = JSON.parse(b.json); } return banks[id]; };
   const total = (b) => b.parts.reduce((s, p) => s + p.slots.length, 0);
-  const info = (b) => b.parts.map((p) => `${p.slots.length} ${{ "Trắc nghiệm": "câu trắc nghiệm", "Điền chỗ trống": "câu điền chỗ trống", "Bài tương tác": "bài tương tác", "Trò chơi": "trò chơi", "Ghép nối": "câu ghép nối", "Phân loại": "câu phân loại" }[p.n] || p.n}`).join(", ");
+  const info = (b) => b.parts.map((p) => `${p.slots.length} ${{ "Trắc nghiệm": "câu trắc nghiệm", "Điền chỗ trống": "câu điền chỗ trống", "Bài tương tác": "bài tương tác", "Trò chơi": "trò chơi", "Ghép nối": "câu ghép nối", "Viết code và công thức": "câu viết code, công thức", "Phân loại": "câu phân loại" }[p.n] || p.n}`).join(", ");
   /* Soạn đề cho những ai trong lớp chưa có */
   async function fill() {
     const have = new Set((await F.list(`exams/${ex.id}/keys`)).map((x) => x.id)), todo = De.mix(klass().filter((s) => !have.has(s.id))); if (!todo.length) return 0;
