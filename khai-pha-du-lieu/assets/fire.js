@@ -1,5 +1,11 @@
 /* Gọi Firebase bằng REST: đăng nhập, đọc, ghi Firestore, giờ máy chủ.
    Dùng cho trang kiểm tra và trang quản lý kiểm tra. */
+/* Mỗi môn một cấu hình, đặt trong window.KT trước khi nạp tệp này; không đặt thì là Khai phá dữ liệu.
+   mon: mã môn ghi trong lớp và đợt thi; pre: tiền tố mã SV trên máy chủ, để tài khoản các môn tách hẳn nhau;
+   ses: tên phiên; bank: tiền tố bộ đề; tuTao: tài khoản tạo khi SV đăng nhập lần đầu; luu, xem: giãn cách tự lưu và hỏi máy chủ (ms). */
+window.KT = { mon: "", pre: "", ses: "kpdl", bank: "", tuTao: false, luu: 20000, xem: 40000, ...window.KT };
+KT.hien = (id) => (KT.pre && id.startsWith(KT.pre) ? id.slice(KT.pre.length) : id);
+KT.cua = (L) => L.filter((x) => (x.mon || "") === KT.mon);
 (function () {
   "use strict";
   const cfg = window.KPDL_CONFIG || {};

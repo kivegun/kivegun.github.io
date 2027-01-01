@@ -29,6 +29,8 @@
       const L = p.slots.map((s) => { const T = bank.tasks[s]; return T[order ? order[s] % T.length : rnd(T.length)]; });
       mix(L).forEach((t) => {
         const id = "q" + (items.length + 1); let d = t.d, k = t.k;
+        if (t.type === "ghep") { const a = mix(d.l.map((_, x) => x)), b = mix(d.r.map((_, x) => x)); k = a.map((x) => b.indexOf(t.k[x])); d = { q: d.q, l: a.map((x) => d.l[x]), r: b.map((x) => d.r[x]) }; }
+        if (t.type === "xep" && d.tron) { const a = mix(d.items.map((_, x) => x)); k = a.map((x) => t.k[x]); d = { q: d.q, bins: d.bins, items: a.map((x) => d.items[x]) }; }
         if (t.type === "mc") { const o = mix(d.o.map((_, x) => x)); k = o.indexOf(t.k); d = { q: d.q, o: o.map((x) => d.o[x]) }; }
         items.push({ id, part: i, ch: t.ch, type: t.type, d }); key[id] = { k, src: t.id };
       });
@@ -64,7 +66,7 @@
     const share = (f) => k.filter((x, i) => f(x, a[i])).length / k.length;
     switch (it.type) {
       case "mc": return a === k ? 1 : 0;
-      case "xep": case "loai": return share((x, y) => x === y);
+      case "xep": case "loai": case "ghep": return share((x, y) => x === y);
       case "lenh": return share((x, y) => x.some((c) => norm(c) === norm(y)));
       case "dien": return share(fits);
       case "tinh": return share(([v, e], y) => Math.abs(num(y) - v) <= e + 1e-9);
@@ -73,7 +75,7 @@
     }
     return 0;
   }
-  const parts = (it) => (it.type === "mc" ? 1 : it.type === "cham" ? it.d.k + 1 : it.type === "loai" ? it.d.ask.length : it.type === "nguong" ? it.d.rounds.length : it.type === "dien" ? it.d.t.length - 1 : it.d.items.length);
+  const parts = (it) => (it.type === "mc" ? 1 : it.type === "cham" ? it.d.k + 1 : it.type === "loai" ? it.d.ask.length : it.type === "nguong" ? it.d.rounds.length : it.type === "dien" ? it.d.t.length - 1 : it.type === "ghep" ? it.d.l.length : it.d.items.length);
   /* Số ý đã trả lời của một câu */
   const filled = (it, a) => (a == null ? 0 : it.type === "mc" ? 1 : it.type === "cham" ? (a.s || []).length + (a.c != null) : a.filter((x) => x != null && x !== "").length);
   const done = (it, a) => filled(it, a) >= parts(it);
@@ -109,6 +111,14 @@
         const draw = () => row.replaceChildren(el("p", {}, t), pills(it.d.bins, v[i], (k) => { v[i] = k; set(v.slice()); draw(); }));
         draw();
       });
+    },
+    /* Nối hai cột: mỗi ý ở danh sách trên mang một chữ cái, mỗi chữ dùng một lần */
+    ghep(box, it, a, set) {
+      const d = it.d, v = a ? a.slice() : d.l.map(() => null), C = d.r.map((_, i) => "ABCDEFGH"[i]), rows = el("div");
+      const pick = (i, k) => { if (v[i] === k) v[i] = null; else { const j = v.indexOf(k); if (j >= 0) v[j] = null; v[i] = k; } set(v.slice()); draw(); const b = rows.children[i].querySelectorAll("button")[k]; if (b) b.focus({ preventScroll: true }); };
+      const draw = () => rows.replaceChildren(...d.l.map((t, i) => el("div", { class: "sort" }, el("p", {}, t), el("div", { class: "pills", role: "group", "aria-label": t }, C.map((c, k) => el("button", { type: "button", class: "pill chu" + (v[i] !== k && v.includes(k) ? " roi" : ""), "aria-pressed": String(v[i] === k), "aria-label": `${c}: ${d.r[k]}`, onclick: () => pick(i, k) }, c))), el("p", { class: "tip da" }, v[i] == null ? "Chưa chọn" : d.r[v[i]]))));
+      draw();
+      box.append(el("p", { class: "card-q" }, rich(d.q)), el("ul", { class: "cotb" }, d.r.map((t, i) => el("li", {}, el("i", {}, C[i]), el("span", {}, t)))), rows, el("p", { class: "tip" }, "Với mỗi dòng, bấm chữ cái của ý khớp với nó. Mỗi chữ dùng một lần, bấm chữ đã dùng thì nó chuyển sang dòng mới."));
     },
     lenh(box, it, a, set) {
       const v = a ? a.slice() : it.d.items.map(() => "");
@@ -212,6 +222,7 @@
     switch (it.type) {
       case "mc": return [[bare(d.q), a == null ? no : d.o[a], d.o[k], a === k]];
       case "xep": return d.items.map((q, i) => [q, a && a[i] != null ? d.bins[a[i]] : no, d.bins[k[i]], !!a && a[i] === k[i]]);
+      case "ghep": return d.l.map((q, i) => [q, a && a[i] != null ? d.r[a[i]] : no, d.r[k[i]], !!a && a[i] === k[i]]);
       case "lenh": return d.items.map((q, i) => [q, t(a && a[i]), k[i][0], !!a && k[i].some((c) => norm(c) === norm(a[i]))]);
       case "dien": return k.map((x, i) => [bare(d.t[i]).slice(-70) + " (…)", t(a && a[i]), typeof x[0] === "number" ? vn(x[0], Number.isInteger(x[0]) ? 0 : 2) : x[0], !!a && fits(x, a[i])]);
       case "tinh": return d.items.map((q, i) => [q, t(a && a[i]), vn(k[i][0], Number.isInteger(k[i][0]) ? 0 : 2), !!a && Math.abs(num(a[i]) - k[i][0]) <= k[i][1] + 1e-9]);
@@ -221,5 +232,5 @@
     }
     return [];
   }
-  window.De = { make, orders, bare, grade, score, render, done, filled, explain, norm, num, el, vn, mix, CH: ["", "Giới thiệu", "Anaconda", "Tiền xử lý", "Học có giám sát", "Đánh giá mô hình", "Học không giám sát"] };
+  window.De = { make, orders, bare, grade, score, render, done, filled, explain, norm, num, el, vn, mix, CH: KT.chuong || ["", "Giới thiệu", "Anaconda", "Tiền xử lý", "Học có giám sát", "Đánh giá mô hình", "Học không giám sát"] };
 })();

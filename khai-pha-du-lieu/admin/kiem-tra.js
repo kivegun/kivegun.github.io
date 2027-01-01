@@ -9,6 +9,8 @@
   const say = (t) => ($("#state").textContent = t || "");
   const KIND = { an: "chuyển thẻ, chuyển ứng dụng hoặc tắt màn hình", "cua-so": "chuyển sang cửa sổ khác", "dong-trang": "đóng hoặc tải lại trang", "mat-focus": "mở thanh thông báo hoặc cửa sổ nổi (chưa tính)", "toan-man-hinh": "thoát toàn màn hình (chưa tính)", "mo-lai": "được giảng viên cho làm tiếp", "gv-khoa": "bị giảng viên khóa bài" };
   const HOT = ["an", "cua-so", "dong-trang"];
+  const BK = "bank/" + KT.bank, hien = KT.hien;
+  const load1 = (c) => F.list(c, KT.mon ? { where: [["mon", "EQUAL", KT.mon]] } : {}).then(KT.cua), owner = KT.mon ? { mon: KT.mon } : {};
   let roster = [], exams = [], banks = {}, menu = [], ex = null, code = "", bo = "", tab = "gs", att = new Map(), evs = new Map(), lastA = null, lastE = null, tm = 0, tk = 0, keys = null, papers = null, sound = true, busy = false;
 
   /* ---------- Đăng nhập ---------- */
@@ -21,7 +23,7 @@
   async function open() {
     $("#login").hidden = true; $("#app").hidden = false; $("#out").hidden = false; $("#me").textContent = F.ses.email; say("Đang tải…");
     try {
-      let m; [roster, exams, m] = await Promise.all([F.list("roster"), F.list("exams"), F.get("bank/muc-luc")]); menu = m ? JSON.parse(m.json) : []; roster.sort(byName); exams.sort((a, b) => b.made - a.made);
+      let m; [roster, exams, m] = await Promise.all([load1("roster"), load1("exams"), F.get(BK + "muc-luc")]); menu = m ? JSON.parse(m.json) : []; roster.sort(byName); exams.sort((a, b) => b.made - a.made);
       const t = await sync(m && m.v); say(t); tab = exams.some((x) => x.status === "mo") ? "gs" : "ky"; await choose((exams.find((x) => x.status === "mo") || exams[0] || {}).id);
     } catch (x) { fail(x); }
   }
@@ -29,12 +31,12 @@
      Liên kết thiết lập #nap=... mang khóa và tài khoản thi thử, dùng một lần; phần sau dấu # không gửi tới máy chủ. */
   const bytes = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
   const unzip = (b) => new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
-  if (location.hash.startsWith("#nap=")) { sessionStorage.setItem("kpdl-nap", location.hash.slice(5)); window.history.replaceState(null, "", location.pathname); }
+  if (location.hash.startsWith("#nap=")) { sessionStorage.setItem(KT.ses + "-nap", location.hash.slice(5)); window.history.replaceState(null, "", location.pathname); }
   async function sync(have) {
-    const seed = sessionStorage.getItem("kpdl-nap"); let k = null, made = 0, out = "";
+    const seed = sessionStorage.getItem(KT.ses + "-nap"); let k = null, made = 0, out = "";
     if (seed) {
       const S = await unzip(bytes(seed)); k = S.k; await F.commit([{ set: "bank/khoa", data: { k, at: NOW } }]);
-      for (const [lop, L] of S.r) made += await enroll(L.map(([id, name, pass]) => ({ id, name, ...(pass ? { pass, thu: true } : {}) })), lop);
+      for (const [lop, L] of S.r) made += await enroll(L.map(([id, name, pass]) => ({ id: KT.pre + id, name, ...(pass ? { pass, thu: true } : {}) })), lop);
       out = `Đã thiết lập xong, thêm ${made} tài khoản thi thử. `;
     }
     try {
@@ -45,7 +47,7 @@
         const L = await unzip(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b.slice(0, 12) }, key, b.slice(12))); await saveBanks(L, v); out += `Đã cập nhật ${L.length} bộ đề.`;
       }
     } catch (x) { if (x.status) throw x; return out + "Chưa tải được bản mới của bộ đề, hãy tải lại trang."; }
-    sessionStorage.removeItem("kpdl-nap"); return out;
+    sessionStorage.removeItem(KT.ses + "-nap"); return out;
   }
   function fail(x) { if (x.status === 401) return signOut(Fire.explain(x)); say(Fire.explain(x)); }
   /* Chạy một việc, khóa nút trong lúc chờ và báo lỗi nếu có */
@@ -98,7 +100,7 @@
   }
   /* Ghép lần rời với lần quay lại theo thời điểm rời */
   const trail = (sid) => { const E = [...evs.values()].filter((e) => !sid || e.sid === sid), B = E.filter((e) => e.kind === "quay-lai"); return E.filter((e) => e.kind !== "quay-lai").map((e) => ({ ...e, back: B.find((b) => b.sid === e.sid && +b.left === +e.left) })).sort((a, b) => b.left - a.left); };
-  const line = (e, who) => el("li", { class: HOT.includes(e.kind) ? "hot" : "" }, el("time", {}, who ? hms(e.left) : full(e.left)), `${who ? `${e.name} (${e.sid}) ` : ""}${KIND[e.kind] || e.kind}${e.back ? `, quay lại sau ${e.back.secs} giây` : ""}${e.kind === "mo-lai" && e.secs ? `, cộng ${e.secs} phút` : ""}`);
+  const line = (e, who) => el("li", { class: HOT.includes(e.kind) ? "hot" : "" }, el("time", {}, who ? hms(e.left) : full(e.left)), `${who ? `${e.name} (${hien(e.sid)}) ` : ""}${KIND[e.kind] || e.kind}${e.back ? `, quay lại sau ${e.back.secs} giây` : ""}${e.kind === "mo-lai" && e.secs ? `, cộng ${e.secs} phút` : ""}`);
   function watch(v) {
     const L = klass(), all = [...L, ...[...att.values()].filter((a) => !L.some((s) => s.id === a.id)).map((a) => ({ id: a.id, name: a.name }))];
     const rows = all.map((s) => ({ s, a: att.get(s.id), st: status(att.get(s.id)), T: trail(s.id).filter((e) => HOT.includes(e.kind)) })).sort((x, y) => x.st[2] - y.st[2] || byName(x.s, y.s));
@@ -110,11 +112,11 @@
     v.replaceChildren(el("div", { class: "lab head" }, el("div", {}, clock, el("small", {}, { cho: "chưa bắt đầu", mo: "còn lại", dong: "đã thu bài" }[ex.status])), code ? el("div", {}, el("span", { class: "c" }, code), el("small", {}, "mã phòng thi, đọc cho cả lớp")) : null, R),
       el("div", { class: "sum" }, [[L.filter((s) => !s.thu).length, "sinh viên"], [n((r) => r.a), "đã vào"], [n((r) => r.st[0] === "nop"), "đã nộp"], [n((r) => r.T.length), "từng rời trang"], [n((r) => r.st[0] === "khoa"), "đang bị khóa"]].map(([b, t]) => el("div", {}, el("b", {}, vn(b)), el("span", {}, t)))),
       el("div", { class: "lab" }, el("h2", {}, "Cảnh báo"), evs.size ? el("ul", { class: "feed" }, trail().slice(0, 200).map((e) => line(e, 1))) : el("p", {}, "Chưa có ai rời trang thi.")),
-      table([["Mã SV"], ["Họ tên"], ["Trạng thái"], ["Đã làm", 1], ["Lần rời", 1], ["Rời gần nhất"], ["Lưu gần nhất"], [""]], rows.map(({ s, a, st, T }) => el("tr", { class: st[0] === "khoa" ? "khoa" : "" }, el("td", {}, s.id), el("td", {}, el("button", { type: "button", class: "link", onclick: () => history(s) }, s.name)), el("td", {}, el("span", { class: "st " + st[0] }, st[1])), el("td", { class: "n" }, a ? `${a.n}/${ex.q || 28}` : "–"), el("td", { class: "n" }, String(T.length)), el("td", {}, T[0] ? full(T[0].left) : "–"), el("td", {}, a ? hms(a.at) : "–"),
+      table([["Mã SV"], ["Họ tên"], ["Trạng thái"], ["Đã làm", 1], ["Lần rời", 1], ["Rời gần nhất"], ["Lưu gần nhất"], [""]], rows.map(({ s, a, st, T }) => el("tr", { class: st[0] === "khoa" ? "khoa" : "" }, el("td", {}, hien(s.id)), el("td", {}, el("button", { type: "button", class: "link", onclick: () => history(s) }, s.name)), el("td", {}, el("span", { class: "st " + st[0] }, st[1])), el("td", { class: "n" }, a ? `${a.n}/${ex.q || 28}` : "–"), el("td", { class: "n" }, String(T.length)), el("td", {}, T[0] ? full(T[0].left) : "–"), el("td", {}, a ? hms(a.at) : "–"),
         el("td", {}, a && ex.status === "mo" ? el("div", { class: "acts" }, el("button", { type: "button", class: "link", onclick: () => unlock(a) }, "Cho làm tiếp"), a.status === "lam" ? el("button", { type: "button", class: "link del", onclick: sure("Chắc chắn khóa?", () => lockOne(a)) }, "Khóa") : null) : "")))));
     if (old) $(".feed").scrollTop = old; tick(); if (ex.status === "mo") tk = setInterval(tick, 1000);
   }
-  function history(s) { const T = trail(s.id); $("#dbody").replaceChildren(el("h2", {}, `${s.name}, ${s.id}`), T.length ? el("ul", { class: "feed", style: "max-height:none" }, T.map((e) => line(e))) : el("p", {}, "Không có lần rời trang nào.")); $("#dlg").showModal(); }
+  function history(s) { const T = trail(s.id); $("#dbody").replaceChildren(el("h2", {}, `${s.name}, ${hien(s.id)}`), T.length ? el("ul", { class: "feed", style: "max-height:none" }, T.map((e) => line(e))) : el("p", {}, "Không có lần rời trang nào.")); $("#dlg").showModal(); }
   $("#dclose").onclick = () => $("#dlg").close(); $("#dlg").onclick = (e) => { if (e.target === $("#dlg")) $("#dlg").close(); };
   const log = (a, kind, secs) => ({ set: `exams/${ex.id}/events/${Fire.uid()}`, exists: false, data: { sid: a.id, name: a.name, kind, left: new Date(F.now()), secs: secs || 0, at: NOW } });
   const lockOne = async (a) => { await F.commit([{ set: `exams/${ex.id}/attempts/${a.id}`, merge: true, exists: true, data: { status: "khoa", v: Math.max(2, a.v), at: NOW } }, log(a, "gv-khoa")]); await pull(); paint(); };
@@ -137,7 +139,7 @@
     v.replaceChildren(el("p", {}, "Đang chấm…"));
     load().then(() => {
       if (tab !== "diem") return; const all = graded(), G = all.filter((g) => !g.s.thu), X = all.filter((g) => g.s.thu && g.r), D = G.filter((g) => g.r), C = [1, 2, 3, 4, 5, 6], P = names(), avg = D.length ? D.reduce((t, g) => t + g.r.total, 0) / D.length : 0;
-      const row = ({ s, a, r, T }) => el("tr", {}, el("td", {}, s.id), el("td", {}, r ? el("button", { type: "button", class: "link", onclick: () => detail(s, r) }, s.name) : s.name), el("td", { class: "n" }, el("b", {}, r ? vn(r.total, 2) : "–")), C.map((c) => el("td", { class: "n" }, r && r.max[c] ? vn(r.ch[c], 2) : "–")), P.map((_, i) => el("td", { class: "n" }, r ? vn(r.part[i], 2) : "–")), el("td", { class: "n" }, String(T)), el("td", {}, el("span", { class: "st " + status(a)[0] }, a ? status(a)[1] : "Không làm bài")));
+      const row = ({ s, a, r, T }) => el("tr", {}, el("td", {}, hien(s.id)), el("td", {}, r ? el("button", { type: "button", class: "link", onclick: () => detail(s, r) }, s.name) : s.name), el("td", { class: "n" }, el("b", {}, r ? vn(r.total, 2) : "–")), C.map((c) => el("td", { class: "n" }, r && r.max[c] ? vn(r.ch[c], 2) : "–")), P.map((_, i) => el("td", { class: "n" }, r ? vn(r.part[i], 2) : "–")), el("td", { class: "n" }, String(T)), el("td", {}, el("span", { class: "st " + status(a)[0] }, a ? status(a)[1] : "Không làm bài")));
       const head = [["Mã SV"], ["Họ tên"], ["Điểm", 1], ...C.map((c) => ["Ch. " + c, 1]), ...P.map((n) => [n, 1]), ["Lần rời", 1], ["Trạng thái"]];
       v.replaceChildren(el("div", { class: "sum" }, [[vn(D.length), "bài có điểm"], [vn(avg, 2), "điểm trung bình"], [vn(D.filter((g) => g.r.total >= 5).length), "bài từ 5 điểm"]].map(([b, t]) => el("div", {}, el("b", {}, b), el("span", {}, t)))),
         el("p", { class: "tip" }, "Chỉ giảng viên xem được điểm và đáp án. Sinh viên nộp bài xong chỉ thấy thông báo đã nộp." + (ex.status === "mo" ? " Đang trong giờ thi, điểm tạm tính theo lần lưu gần nhất." : "")),
@@ -148,19 +150,19 @@
   const names = () => { const p = [...papers.values()][0]; return p ? p.parts.map((x) => x.n) : []; };
   function detail(s, r) {
     const p = papers.get(s.id), k = keys.get(s.id), a = JSON.parse(att.get(s.id).ans);
-    $("#dbody").replaceChildren(el("h2", {}, `${s.name}, ${s.id}: ${vn(r.total, 2)}/10`), ...p.items.map((it, i) => el("div", { class: "pv" }, el("b", {}, `Câu ${i + 1}, chương ${it.ch}: ${vn(r.items[it.id] * p.parts[it.part].pts, 2)}/${vn(p.parts[it.part].pts, 2)}`), De.explain(it, k[it.id].k, a[it.id]).map(([q, x, y, ok]) => el("p", { class: "tip" }, q, el("br"), el("span", { class: ok ? "ok-t" : "bad-t" }, x), ok ? null : `. Đáp án: ${y}`)))));
+    $("#dbody").replaceChildren(el("h2", {}, `${s.name}, ${hien(s.id)}: ${vn(r.total, 2)}/10`), ...p.items.map((it, i) => el("div", { class: "pv" }, el("b", {}, `Câu ${i + 1}, chương ${it.ch}: ${vn(r.items[it.id] * p.parts[it.part].pts, 2)}/${vn(p.parts[it.part].pts, 2)}`), De.explain(it, k[it.id].k, a[it.id]).map(([q, x, y, ok]) => el("p", { class: "tip" }, q, el("br"), el("span", { class: ok ? "ok-t" : "bad-t" }, x), ok ? null : `. Đáp án: ${y}`)))));
     $("#dlg").showModal();
   }
   function excel(G) {
-    const rows = [["Mã SV", "Họ tên", "Lớp", "Điểm", ...[1, 2, 3, 4, 5, 6].map((c) => `Chương ${c}: ${De.CH[c]}`), ...names(), "Số lần rời trang", "Thời điểm rời trang", "Bắt đầu", "Nộp bài", "Trạng thái"], ...G.map(({ s, a, r, T }) => [s.id, s.name, s.lop || "", r ? r.total : "", ...[1, 2, 3, 4, 5, 6].map((c) => (r && r.max[c] ? r.ch[c] : "")), ...names().map((_, i) => (r ? r.part[i] : "")), T, trail(s.id).filter((e) => HOT.includes(e.kind)).reverse().map((e) => full(e.left) + (e.back ? ` (${e.back.secs} giây)` : "")).join("; "), a ? full(a.started) : "", a && a.done ? full(a.done) : "", a ? status(a)[1] : "Không làm bài"])];
+    const rows = [["Mã SV", "Họ tên", "Lớp", "Điểm", ...[1, 2, 3, 4, 5, 6].map((c) => `Chương ${c}: ${De.CH[c]}`), ...names(), "Số lần rời trang", "Thời điểm rời trang", "Bắt đầu", "Nộp bài", "Trạng thái"], ...G.map(({ s, a, r, T }) => [hien(s.id), s.name, s.lop || "", r ? r.total : "", ...[1, 2, 3, 4, 5, 6].map((c) => (r && r.max[c] ? r.ch[c] : "")), ...names().map((_, i) => (r ? r.part[i] : "")), T, trail(s.id).filter((e) => HOT.includes(e.kind)).reverse().map((e) => full(e.left) + (e.back ? ` (${e.back.secs} giây)` : "")).join("; "), a ? full(a.started) : "", a && a.done ? full(a.done) : "", a ? status(a)[1] : "Không làm bài"])];
     const url = URL.createObjectURL(window.toXlsx(rows, "Điểm kiểm tra")); el("a", { href: url, download: `diem-kiem-tra-${ex.lop || "tat-ca"}-${new Date().toLocaleDateString("sv")}.xlsx` }).click(); setTimeout(() => URL.revokeObjectURL(url), 5000);
   }
 
   /* ---------- Đợt kiểm tra và bộ đề ---------- */
   const setOf = (id) => menu.find((x) => x.id === id);
-  const getBank = async (id) => { if (!banks[id]) { const b = await F.get("bank/" + id); if (!b) throw new Error("Chưa nạp bộ đề này."); banks[id] = JSON.parse(b.json); } return banks[id]; };
+  const getBank = async (id) => { if (!banks[id]) { const b = await F.get(BK + id); if (!b) throw new Error("Chưa nạp bộ đề này."); banks[id] = JSON.parse(b.json); } return banks[id]; };
   const total = (b) => b.parts.reduce((s, p) => s + p.slots.length, 0);
-  const info = (b) => b.parts.map((p) => `${p.slots.length} ${{ "Trắc nghiệm": "câu trắc nghiệm", "Điền chỗ trống": "câu điền chỗ trống", "Bài tương tác": "bài tương tác", "Trò chơi": "trò chơi" }[p.n] || p.n}`).join(", ");
+  const info = (b) => b.parts.map((p) => `${p.slots.length} ${{ "Trắc nghiệm": "câu trắc nghiệm", "Điền chỗ trống": "câu điền chỗ trống", "Bài tương tác": "bài tương tác", "Trò chơi": "trò chơi", "Ghép nối": "câu ghép nối", "Phân loại": "câu phân loại" }[p.n] || p.n}`).join(", ");
   /* Soạn đề cho những ai trong lớp chưa có */
   async function fill() {
     const have = new Set((await F.list(`exams/${ex.id}/keys`)).map((x) => x.id)), todo = De.mix(klass().filter((s) => !have.has(s.id))); if (!todo.length) return 0;
@@ -173,13 +175,13 @@
   /* Tạo một đợt cho một lớp rồi soạn đề, trả về số đề đã soạn */
   async function room(title, lop, minutes, pass, set, thu) {
     const id = Fire.uid(), B = await getBank(set), m = Math.min(180, Math.max(5, Math.round(+minutes || B.phut)));
-    await F.commit([{ set: "exams/" + id, data: { title: title || "Kiểm tra", lop, minutes: m, status: "cho", hasCode: !!pass, show: false, thu: !!thu, q: total(B), info: info(B), made: NOW } }, { set: `exams/${id}/private/code`, data: { code: pass, bo: set } }]);
+    await F.commit([{ set: "exams/" + id, data: { title: title || "Kiểm tra", lop, minutes: m, status: "cho", hasCode: !!pass, show: false, thu: !!thu, q: total(B), info: info(B), made: NOW, ...owner } }, { set: `exams/${id}/private/code`, data: { code: pass, bo: set } }]);
     exams.unshift(await F.get("exams/" + id)); await choose(id); return fill();
   }
   async function saveBanks(L, v) {
     const left = menu.filter((x) => !L.some((b) => b.id === x.id)), M = [...left, ...L.map((b) => ({ id: b.id, ten: b.ten, muc: b.muc, mota: b.mota, phut: b.phut, info: info(b) }))].sort((a, b) => (a.id === "mau") - (b.id === "mau") || a.id.localeCompare(b.id));
-    for (const b of L) { say(`Đang nạp ${b.ten}…`); await F.commit([{ set: "bank/" + b.id, data: { json: JSON.stringify(b), at: NOW } }]); banks[b.id] = b; }
-    await F.commit([{ set: "bank/muc-luc", data: { json: JSON.stringify(M), v: v || "", at: NOW } }]); menu = M;
+    for (const b of L) { say(`Đang nạp ${b.ten}…`); await F.commit([{ set: BK + b.id, data: { json: JSON.stringify(b), at: NOW } }]); banks[b.id] = b; }
+    await F.commit([{ set: BK + "muc-luc", data: { json: JSON.stringify(M), v: v || "", at: NOW } }]); menu = M;
   }
   /* Thẻ tạo bài kiểm tra: chọn lớp, chọn đề. Mọi thứ khác có sẵn giá trị, chỉ mở ra khi cần */
   function setup(v) {
@@ -187,7 +189,8 @@
     const count = (l) => roster.filter((s) => s.lop === l && !s.thu).length;
     const K = el("select", { id: "n-k" }, lops().map((l) => el("option", { value: l }, `${l} (${count(l)} SV)`))), S = el("select", { id: "n-b" }, menu.map((b) => el("option", { value: b.id }, `${b.ten} (${b.phut} phút)`)));
     const T = el("input", { type: "text", id: "n-t", maxlength: "80" }), M = el("input", { type: "number", id: "n-m", min: "5", max: "180" }), C = el("input", { type: "text", id: "n-c", maxlength: "12" }), H = el("input", { type: "checkbox", id: "n-h" }), list = el("div"), note = el("p", { class: "tip" });
-    const auto = () => { const b = setOf(S.value), n = exams.filter((x) => x.lop === K.value && x.q && !x.thu && !/^Làm thử/.test(x.title)).length + 1; M.value = b.phut; T.value = b.id === "mau" ? `Làm thử ${b.phut} phút` : `Kiểm tra lần ${n}`; note.textContent = `${b.muc}. ${b.mota} Gồm ${b.info}, tổng 10 điểm.`; draw(); };
+    const only = el("p", {}, el("label", { for: "n-h" }, H, " Chỉ để tôi làm thử, sinh viên không nhìn thấy"));
+    const auto = () => { only.hidden = !roster.some((s) => s.lop === K.value && s.thu); if (only.hidden) H.checked = false; const b = setOf(S.value), n = exams.filter((x) => x.lop === K.value && x.q && !x.thu && !/^Làm thử/.test(x.title)).length + 1; M.value = b.phut; T.value = b.id === "mau" ? `Làm thử ${b.phut} phút` : `Kiểm tra lần ${n}`; note.textContent = `${b.muc}. ${b.mota} Gồm ${b.info}, tổng 10 điểm.`; draw(); };
     const draw = () => { const L = exams.filter((x) => x.lop === K.value); list.replaceChildren(el("h2", {}, `Các lần kiểm tra của lớp này (${L.length})`), L.length ? table([["Tên"], ["Tạo lúc"], ["Phút", 1], ["Trạng thái"], [""]], L.map((x) => el("tr", {}, el("td", {}, x.title + (x.thu ? " (chỉ tài khoản thi thử)" : "")), el("td", {}, full(x.made)), el("td", { class: "n" }, String(x.minutes)), el("td", {}, { cho: "Chưa phát đề", mo: "Đang thi", dong: "Đã thu bài" }[x.status]),
       el("td", {}, el("div", { class: "acts" }, el("button", { type: "button", class: "link", onclick: act(async () => { tab = x.status === "dong" ? "diem" : "gs"; await choose(x.id); }) }, x.status === "dong" ? "Xem điểm" : "Mở"), x.status === "mo" ? null : el("button", { type: "button", class: "link del", onclick: sure("Xóa cả bài làm và điểm?", async () => { await choose(x.id); await wipe(); }) }, "Xóa")))))) : el("p", {}, "Chưa có lần nào.")); };
     if (ex && lops().includes(ex.lop)) K.value = ex.lop; K.onchange = S.onchange = auto; C.value = pin(); auto();
@@ -195,7 +198,7 @@
         if (!roster.some((s) => s.lop === K.value && (!H.checked || s.thu))) return say(H.checked ? "Lớp này chưa có tài khoản thi thử." : "Lớp này chưa có sinh viên.");
         const n = await room(T.value.trim(), K.value, M.value, C.value.trim(), S.value, H.checked); tab = "gs"; paint(); say(`Đã soạn ${n} đề. Đọc mã phòng cho lớp rồi bấm Bắt đầu làm bài khi sẵn sàng.`);
       }), "btn main")), note,
-      el("p", {}, el("label", { for: "n-h" }, H, " Chỉ để tôi làm thử, sinh viên không nhìn thấy")),
+      only,
       el("details", {}, el("summary", {}, "Đổi tên, số phút, mã phòng"), el("div", { class: "form" }, el("label", {}, "Tên bài", T), el("label", {}, "Số phút", M), el("label", {}, "Mã phòng (bỏ trống nếu không dùng)", C)))), list);
   }
   /* Thẻ bộ đề: xem từng bộ, đáp án, và lớp nào đã dùng */
@@ -206,11 +209,11 @@
     Promise.all(exams.map((x) => F.get(`exams/${x.id}/private/code`).then((c) => [x, (c && c.bo) || ""]))).then((U) => {
       if (tab !== "de") return;
       body.replaceChildren(table([["Bộ đề"], ["Mức"], ["Phút", 1], ["Gồm"], ["Đã dùng cho"], [""]], menu.map((b) => { const used = U.filter(([x, i]) => i === b.id && !x.thu).map(([x]) => `${x.lop}: ${x.title}`); return el("tr", {}, el("td", {}, el("b", {}, b.ten), el("br"), b.mota || ""), el("td", {}, b.muc || ""), el("td", { class: "n" }, String(b.phut)), el("td", {}, b.info), el("td", {}, used.length ? used.join("; ") : "Chưa dùng"), el("td", {}, el("button", { type: "button", class: "link", onclick: act(async () => { sample(prev, await getBank(b.id)); prev.scrollIntoView({ behavior: "smooth" }); }) }, "Xem đề và đáp án"))); })),
-        el("p", { class: "tip" }, "Cả lớp làm chung một bộ đề. Mỗi sinh viên có thứ tự câu, thứ tự đáp án và số liệu khác nhau, còn dạng câu, độ khó và thang điểm giống nhau."));
+        el("p", { class: "tip" }, KT.ghiDe || "Cả lớp làm chung một bộ đề. Mỗi sinh viên có thứ tự câu, thứ tự đáp án và số liệu khác nhau, còn dạng câu, độ khó và thang điểm giống nhau."));
     }).catch(fail);
   }
   function sample(box, B) {
-    const m = De.make(B); box.replaceChildren(el("h2", {}, B.ten), el("p", { class: "tip" }, "Một đề lấy ngẫu nhiên từ bộ này, kèm đáp án. Mỗi sinh viên nhận một đề như vậy, khác nhau ở thứ tự câu, thứ tự đáp án và số liệu."), ...m.paper.items.map((it, i) => { const b = el("div"); De.render(b, it, null); return el("div", { class: "pv" }, el("p", { class: "tip" }, `Câu ${i + 1}, chương ${it.ch}, ${vn(m.paper.parts[it.part].pts, 2)} điểm`), b, el("div", { class: "a" }, "Đáp án: " + De.explain(it, m.key[it.id].k, null).map((x, j) => (it.type === "mc" ? x[2] : `${it.type === "dien" ? `(${j + 1})` : x[0].length > 60 ? x[0].slice(0, 57) + "…" : x[0]}: ${x[2]}`)).join("; "))); }));
+    const m = De.make(B); box.replaceChildren(el("h2", {}, B.ten), el("p", { class: "tip" }, "Một đề lấy ngẫu nhiên từ bộ này, kèm đáp án. Mỗi sinh viên nhận một đề như vậy, khác nhau ở thứ tự câu" + (KT.mon ? " và thứ tự đáp án." : ", thứ tự đáp án và số liệu.")), ...m.paper.items.map((it, i) => { const b = el("div"); De.render(b, it, null); return el("div", { class: "pv" }, el("p", { class: "tip" }, `Câu ${i + 1}, chương ${it.ch}, ${vn(m.paper.parts[it.part].pts, 2)} điểm`), b, el("div", { class: "a" }, "Đáp án: " + De.explain(it, m.key[it.id].k, null).map((x, j) => (it.type === "mc" ? x[2] : `${it.type === "dien" ? `(${j + 1})` : x[0].length > 60 ? x[0].slice(0, 57) + "…" : x[0]}: ${x[2]}`)).join("; "))); }));
   }
   async function wipe() {
     for (const c of ["papers", "keys", "attempts", "events", "results", "private"]) { const L = await F.list(`exams/${ex.id}/${c}`); for (let i = 0; i < L.length; i += 300) await F.commit(L.slice(i, i + 300).map((x) => ({ del: `exams/${ex.id}/${c}/${x.id}` }))); }
@@ -227,44 +230,51 @@
       const word = (x) => /^[\p{L}\p{M}' ]+$/u.test(x), i = c.findIndex(isId); if (i < 0) { if (/\d/.test(ln)) bad.push(ln.trim()); return; }
       let n = []; for (let j = i + 1; j < c.length && word(c[j]); j++) n.push(c[j]); if (!n.length) for (let j = i - 1; j >= 0 && word(c[j]); j--) n.unshift(c[j]);
       while (n.length > 1 && /^(nam|nữ)$/i.test(n[n.length - 1]) && n.slice(0, -1).join(" ").includes(" ")) n.pop();
-      const name = n.join(" ").slice(0, 60); name.length >= 2 ? out.push({ id: Fire.cleanSid(c[i]), name }) : bad.push(ln.trim());
+      const name = n.join(" ").slice(0, 60); name.length >= 2 ? out.push({ id: KT.pre + Fire.cleanSid(c[i]), name }) : bad.push(ln.trim());
     });
     return { out: [...new Map(out.map((s) => [s.id, s])).values()], bad };
   }
   /* Tạo tài khoản; nếu địa chỉ đã có người chiếm trước thì dùng số thứ tự kế tiếp */
   async function account(sid, from, pass) {
-    for (let n = from; n < from + 20; n++) { try { await F.signUp(Fire.email(sid, n), pass || sid); return n; } catch (e) { if (!/EMAIL_EXISTS/.test(e.message)) throw e; } }
+    for (let n = from; n < from + 20; n++) { try { await F.signUp(Fire.email(sid, n), pass || hien(sid)); return n; } catch (e) { if (!/EMAIL_EXISTS/.test(e.message)) throw e; } }
     throw new Error("Không tạo được tài khoản cho " + sid);
   }
   /* Tạo tài khoản cho cả lớp, trả về số tài khoản mới. Chạy lại được: ai có rồi thì chỉ cập nhật tên và lớp */
   async function enroll(list, lop) {
     let done = 0, made = 0;
     try {
+      /* Lớp đông: chỉ ghi danh sách, tài khoản tự tạo khi sinh viên đăng nhập lần đầu */
+      if (KT.tuTao) {
+        const plain = list.filter((s) => !s.pass), W = [];
+        for (const s of plain) { const r = roster.find((x) => x.id === s.id); if (!r) { W.push({ set: "roster/" + s.id, data: { name: s.name, lop, email: Fire.email(s.id, 0), n: 0, ...owner } }, { set: "logins/" + s.id, data: { n: 0 } }); made++; } else if (r.name !== s.name || r.lop !== lop) W.push({ set: "roster/" + s.id, merge: true, exists: true, data: { name: s.name, lop } }); }
+        for (let i = 0; i < W.length; i += 300) { say(`${lop}: đang ghi danh sách…`); await F.commit(W.slice(i, i + 300)); }
+        list = list.filter((s) => s.pass);
+      }
       for (const s of list) {
         const r = roster.find((x) => x.id === s.id); say(`${lop}: đang tạo tài khoản ${done + 1}/${list.length}…`);
-        if (!r) { const n = await account(s.id, 0, s.pass); await F.commit([{ set: "roster/" + s.id, data: { name: s.name, lop, email: Fire.email(s.id, n), n, ...(s.thu ? { thu: true } : {}) } }, { set: "logins/" + s.id, data: { n } }]); made++; }
+        if (!r) { const n = await account(s.id, 0, s.pass); await F.commit([{ set: "roster/" + s.id, data: { name: s.name, lop, email: Fire.email(s.id, n), n, ...owner, ...(s.thu ? { thu: true } : {}) } }, { set: "logins/" + s.id, data: { n } }]); made++; }
         else if (r.name !== s.name || r.lop !== lop) await F.commit([{ set: "roster/" + s.id, merge: true, exists: true, data: { name: s.name, lop } }]);
         done++;
       }
     } catch (e) {
       if (!/TOO_MANY/.test(e.message)) throw e;
       throw new Error(`${lop}: đã xong ${done}/${list.length}. Firebase chỉ cho tạo 100 tài khoản mỗi giờ từ một mạng. Bấm lại sau khoảng một giờ, hoặc đổi sang mạng điện thoại.`);
-    } finally { roster = (await F.list("roster")).sort(byName); }
+    } finally { roster = (await load1("roster")).sort(byName); }
     return made;
   }
   function people(v) {
     const L = el("input", { type: "text", id: "lop", maxlength: "40", list: "lops" }), T = el("textarea", { id: "ds", spellcheck: "false" }), P = el("div");
     const check = () => {
       const { out, bad } = read(T.value), lop = L.value.replace(/\s+/g, " ").trim(); if (!out.length) return P.replaceChildren(T.value.trim() ? el("p", { class: "bad-t" }, "Chưa nhận ra mã sinh viên nào.") : "");
-      P.replaceChildren(el("p", {}, `Nhận ra ${out.length} sinh viên, ${out.filter((s) => !roster.some((r) => r.id === s.id)).length} người chưa có tài khoản. Kiểm tra lại họ tên rồi bấm tạo.`), bad.length ? el("p", { class: "bad-t" }, `Bỏ qua ${bad.length} dòng: ${bad.slice(0, 3).join(" | ")}`) : null || "", table([["Mã SV"], ["Họ tên"]], out.map((s) => el("tr", {}, el("td", {}, s.id), el("td", {}, s.name)))), btn(`Tạo tài khoản cho ${out.length} sinh viên`, act(async () => {
+      P.replaceChildren(el("p", {}, `Nhận ra ${out.length} sinh viên, ${out.filter((s) => !roster.some((r) => r.id === s.id)).length} người chưa có tài khoản. Kiểm tra lại họ tên rồi bấm tạo.`), bad.length ? el("p", { class: "bad-t" }, `Bỏ qua ${bad.length} dòng: ${bad.slice(0, 3).join(" | ")}`) : null || "", table([["Mã SV"], ["Họ tên"]], out.map((s) => el("tr", {}, el("td", {}, hien(s.id)), el("td", {}, s.name)))), btn(`Tạo tài khoản cho ${out.length} sinh viên`, act(async () => {
         if (!lop) return say("Hãy nhập tên lớp."); const made = await enroll(out, lop), done = out.length;
         T.value = ""; paint(); say(`Xong: ${made} tài khoản mới, ${done - made} người cập nhật thông tin. Tên đăng nhập và mật khẩu ban đầu là mã sinh viên.`);
       }), "btn main"));
     };
     T.oninput = L.oninput = check;
     v.replaceChildren(el("div", { class: "lab" }, el("h2", {}, "Thêm sinh viên"), el("div", { class: "form" }, el("label", {}, "Tên lớp", L)), el("datalist", { id: "lops" }, lops().map((l) => el("option", { value: l }))), el("label", { class: "f", for: "ds" }, "Chép các cột mã sinh viên và họ tên trong Excel rồi dán vào đây"), T, P),
-      roster.length ? table([["Mã SV"], ["Họ tên"], ["Lớp"], [""]], roster.map((s) => el("tr", {}, el("td", {}, s.id), el("td", {}, s.name), el("td", {}, (s.lop || "") + (s.thu ? " (tài khoản thi thử)" : "")), el("td", {}, el("div", { class: "acts" },
-        el("button", { type: "button", class: "link", onclick: sure("Bấm lần nữa để đặt lại", async () => { const n = await account(s.id, s.n + 1), email = Fire.email(s.id, n); await F.commit([{ set: "roster/" + s.id, merge: true, exists: true, data: { email, n } }, { set: "logins/" + s.id, data: { n } }]); Object.assign(s, { email, n }); for (const x of exams.filter((x) => x.status === "mo")) await F.commit([{ set: `exams/${x.id}/attempts/${s.id}`, merge: true, exists: true, data: { email } }]).catch((e) => { if (e.status !== 404) throw e; }); say(`Mật khẩu của ${s.name} đã về mã sinh viên.`); }) }, "Đặt lại mật khẩu"),
+      roster.length ? table([["Mã SV"], ["Họ tên"], ["Lớp"], [""]], roster.map((s) => el("tr", {}, el("td", {}, hien(s.id)), el("td", {}, s.name), el("td", {}, (s.lop || "") + (s.thu ? " (tài khoản thi thử)" : "")), el("td", {}, el("div", { class: "acts" },
+        el("button", { type: "button", class: "link", onclick: sure("Bấm lần nữa để đặt lại", async () => { const n = KT.tuTao && !s.thu ? s.n + 1 : await account(s.id, s.n + 1), email = Fire.email(s.id, n); await F.commit([{ set: "roster/" + s.id, merge: true, exists: true, data: { email, n } }, { set: "logins/" + s.id, data: { n } }]); Object.assign(s, { email, n }); for (const x of exams.filter((x) => x.status === "mo")) await F.commit([{ set: `exams/${x.id}/attempts/${s.id}`, merge: true, exists: true, data: { email } }]).catch((e) => { if (e.status !== 404) throw e; }); say(`Mật khẩu của ${s.name} đã về mã sinh viên.`); }) }, "Đặt lại mật khẩu"),
         el("button", { type: "button", class: "link del", onclick: sure("Chắc chắn xóa?", async () => { await F.commit([{ del: "roster/" + s.id }, { del: "logins/" + s.id }]); roster = roster.filter((x) => x !== s); paint(); }) }, "Xóa")))))) : el("p", {}, "Chưa có sinh viên nào."));
   }
 

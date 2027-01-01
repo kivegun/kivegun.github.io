@@ -3,9 +3,9 @@
    mã ở đây chỉ phát hiện, ghi lại và hiển thị. */
 (function () {
   "use strict";
-  const F = Fire("kpdl-sv"), NOW = Fire.NOW, el = De.el, $ = (s) => document.querySelector(s);
+  const F = Fire(KT.ses + "-sv"), NOW = Fire.NOW, el = De.el, $ = (s) => document.querySelector(s);
   const views = ["login", "lobby", "exam"];
-  const show = (v) => { views.forEach((x) => ($("#v-" + x).hidden = x !== v)); const inn = v !== "login"; $("#out").hidden = $("#pw").hidden = !inn; $("#me").textContent = inn && me ? `${me.name}, ${me.id}` : ""; document.body.classList.toggle("doing", v === "exam"); };
+  const show = (v) => { views.forEach((x) => ($("#v-" + x).hidden = x !== v)); const inn = v !== "login"; $("#out").hidden = $("#pw").hidden = !inn; $("#me").textContent = inn && me ? `${me.name}, ${KT.hien(me.id)}` : ""; document.body.classList.toggle("doing", v === "exam"); };
   const box = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; };
   const dev = box("kpdl-dev") || Fire.uid(); box("kpdl-dev", dev);
   const hm = (t) => new Date(t).toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -22,8 +22,13 @@
     if (Fire.cleanSid(p) === sid) p = sid;
     er.textContent = "Đang đăng nhập…"; b.disabled = true;
     try {
-      const l = await F.get("logins/" + sid, true);
-      await F.signIn(Fire.email(sid, l ? l.n : 0), p, { sid }); $("#pass").value = ""; er.textContent = ""; await enter();
+      const id = KT.pre + sid, l = await F.get("logins/" + id, true), mail = Fire.email(id, l ? l.n : 0);
+      try { await F.signIn(mail, p, { sid: id }); }
+      catch (x) {
+        /* Lần đầu vào: có tên trong danh sách nhưng chưa có tài khoản thì tạo ngay với mật khẩu là mã SV */
+        if (!KT.tuTao || !l || p !== sid || !/INVALID_LOGIN|EMAIL_NOT_FOUND/.test(x.message)) throw x;
+        await F.signUp(mail, p).catch((y) => { throw /EMAIL_EXISTS/.test(y.message) ? x : y; }); await F.signIn(mail, p, { sid: id });
+      } $("#pass").value = ""; er.textContent = ""; await enter();
     } catch (x) { er.textContent = Fire.explain(x); }
     b.disabled = false;
   };
@@ -33,7 +38,7 @@
     e.preventDefault(); const er = pwb.querySelector(".err"), a = $("#p1").value;
     if (a.length < 6) return (er.textContent = "Mật khẩu phải có ít nhất 6 ký tự.");
     if (a !== $("#p2").value) return (er.textContent = "Hai lần nhập chưa giống nhau.");
-    if (Fire.cleanSid(a) === me.id) return (er.textContent = "Hãy chọn mật khẩu khác mã sinh viên.");
+    if (Fire.cleanSid(a) === KT.hien(me.id)) return (er.textContent = "Hãy chọn mật khẩu khác mã sinh viên.");
     er.textContent = "Đang lưu…";
     try { await F.setPass(a); pwb.close(); note("Đã đổi mật khẩu."); } catch (x) { er.textContent = Fire.explain(x); }
   };
@@ -49,7 +54,8 @@
   async function lobby() {
     clearTimeout(poll); let wait = 10000;
     try {
-      const all = (await F.list("exams")).filter((x) => (!x.lop || x.lop === me.lop) && (!x.thu || me.thu));
+      /* Chỉ lấy đợt của lớp mình, để không tốn lượt đọc cho lớp khác, môn khác */
+      const all = KT.cua(await F.list("exams", { where: [["lop", "EQUAL", me.lop || ""]] })).filter((x) => (!x.lop || x.lop === me.lop) && (!x.thu || me.thu));
       /* Một lớp có thể có nhiều đợt: ưu tiên đợt đang mở mà mình còn làm được, rồi đợt vừa nộp, rồi đợt sắp phát */
       const open = [];
       for (const x of all.filter((x) => x.status === "mo").sort((a, b) => b.startedAt - a.startedAt)) {
@@ -124,7 +130,7 @@
 
   /* Hình chìm mang mã sinh viên, để ảnh chụp màn hình lộ người chụp */
   function mark() {
-    const s = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="150"><text x="20" y="100" transform="rotate(-24 130 75)" font-family="sans-serif" font-size="19" fill="#16233f" fill-opacity=".07">${me.id}</text></svg>`;
+    const s = `<svg xmlns="http://www.w3.org/2000/svg" width="260" height="150"><text x="20" y="100" transform="rotate(-24 130 75)" font-family="sans-serif" font-size="19" fill="#16233f" fill-opacity=".07">${KT.hien(me.id)}</text></svg>`;
     $("#q").style.setProperty("--mark", `url("data:image/svg+xml,${encodeURIComponent(s)}")`);
   }
   function draw() {
@@ -149,8 +155,8 @@
     if (ending) return;
     if (!left) return finish("Hết giờ. Bài của bạn đã được nộp.");
     const t = Date.now();
-    if (at.status === "lam" && !saving && ((dirty || queue.length) && t - last > 20000 || t - last > 60000)) save();
-    if (t - checked > (at.status === "khoa" ? 8000 : 40000)) { checked = t; look(); }
+    if (at.status === "lam" && !saving && ((dirty || queue.length) && t - last > KT.luu || t - last > 60000)) save();
+    if (t - checked > (at.status === "khoa" ? 8000 : KT.xem)) { checked = t; look(); }
   }
   /* Xem giảng viên có thu bài, cộng giờ, khóa hay mở lại không */
   async function look() {

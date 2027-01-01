@@ -41,3 +41,8 @@ svg.strip{cursor:default}
 .legend i{flex:none;width:.95rem;height:.95rem;margin-top:.3rem}
 .legend .sq{background:#d9701a}.legend .ci{background:#2563c9;border-radius:50%}.legend .ln{width:.22rem;margin:.3rem .36rem 0;background:var(--ink)}
 @media(max-width:560px){.card-q table{font-size:.86rem}.card-q th,.card-q td{padding:.4rem .3rem}}
+.cotb{list-style:none;padding:0;margin:.8rem 0;display:grid;gap:.45rem}
+.cotb li{display:flex;gap:.7rem;margin:0;padding:.5rem .7rem;background:var(--tint);border-radius:8px}
+.cotb i,.pill.chu{font:500 .95rem/1.6 var(--mono)}
+.pill.chu{min-width:2.8rem}.pill.roi{color:var(--ink-2);border-style:dashed}
+.sort .da{margin:.2rem 0 0}
