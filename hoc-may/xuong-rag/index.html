@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xưởng RAG, học phần Học máy</title>
+<meta name="description" content="Tự dựng hệ thống hỏi đáp trên tài liệu của mình: cắt đoạn, truy hồi, ghép câu lệnh, đo Hit@k, xuất code Python.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/hm.css?v=1b964d54">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Học máy</a>
+  <nav aria-label="Các bước"><a href="#b1">1 Tài liệu</a><a href="#b2">2 Cắt đoạn</a><a href="#b3">3 Truy hồi</a><a href="#b4">4 Câu lệnh</a><a href="#b5">5 Trả lời</a><a href="#b6">6 Bộ thử</a><a href="#b7">7 Mã Python</a><a href="../chuong-6/">Chương 6</a></nav>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<main class="wrap" style="padding-block:1.6rem 3rem">
+  <h1 style="font-size:clamp(1.6rem,3.4vw,2.2rem)">Xưởng RAG</h1>
+  <p>Đưa tài liệu của bạn vào và đi qua từng bước của một hệ thống RAG. Các bước 1, 2, 3, 4, 6, 7 chạy hết trên trình duyệt, tài liệu không rời khỏi máy. Chưa rõ các khái niệm thì đọc <a href="../chuong-6/#buoc">mục 6.6</a> trước.</p>
+  <section class="part" id="b1"><header><h2>1. Tài liệu</h2></header>
+    <label class="f" for="tep">Chọn tệp .pdf, .docx, .txt, .md</label><input type="file" id="tep" accept=".pdf,.docx,.txt,.md,.csv">
+    <label class="f" for="vb">Hoặc dán văn bản vào đây</label><textarea id="vb" rows="10" spellcheck="false"></textarea>
+    <div class="row"><button class="btn" type="button" id="mau">Dùng quy chế mẫu</button></div><div class="say" id="vb-s" aria-live="polite"></div></section>
+  <section class="part" id="b2"><header><h2>2. Cắt đoạn</h2></header>
+    <div id="kieu"></div><div class="doi" id="tu"><div><label class="f" for="co">Cỡ đoạn <output></output></label><input type="range" id="co" min="30" max="400" step="10" value="120"></div><div><label class="f" for="ch">Chồng lấn <output></output></label><input type="range" id="ch" min="0" max="200" step="10" value="30"></div></div>
+    <div class="say" id="cat-s" aria-live="polite"></div>
+    <details class="goi"><summary>Xem các đoạn</summary><div class="ban" id="cat-d" style="max-height:26rem;padding:.3rem .7rem"></div></details></section>
+  <section class="part" id="b3"><header><h2>3. Truy hồi</h2></header>
+    <label class="f" for="hoi">Câu hỏi</label><input type="text" id="hoi" autocomplete="off" maxlength="300">
+    <p class="f">Cách tìm</p><div id="cach"></div><div><label class="f" for="k">Lấy k đoạn <output></output></label><input type="range" id="k" min="1" max="10" step="1" value="4"></div>
+    <div class="say" id="tim-s" aria-live="polite"></div><div id="tim-d"></div>
+    <p class="note">Tìm theo nghĩa và tìm lai cần vector, lập ở mục 5.</p></section>
+  <section class="part" id="b4"><header><h2>4. Câu lệnh</h2></header>
+    <label class="f" for="ld">Lời dặn mô hình</label><textarea id="ld" rows="5"></textarea>
+    <p class="f">Câu lệnh ghép lại</p><pre class="xem" id="lenh"></pre>
+    <div class="row"><button class="btn main" type="button" id="chep">Chép câu lệnh</button><span class="note" id="lenh-s"></span></div>
+    <p>Dán vào <a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a>, <a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a> hoặc <a href="https://claude.ai/" target="_blank" rel="noopener">Claude</a> là có câu trả lời, không cần khóa API. Làm thử vài câu trước khi sang mục 5.</p></section>
+  <section class="part" id="b5"><header><h2>5. Trả lời ngay tại đây bằng Gemini</h2></header>
+    <p>Cần khóa API miễn phí lấy ở <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>. Khóa chỉ nằm trong ô này, tải lại trang là mất. Khi bấm hai nút dưới đây, các đoạn văn và câu hỏi được gửi sang Google; với bản miễn phí, Google có thể dùng nội dung đó để cải thiện sản phẩm. Đừng đưa bảng điểm, hồ sơ cá nhân hay tài liệu mật vào.</p>
+    <label class="f" for="khoa">Khóa API</label><input type="password" id="khoa" autocomplete="off" spellcheck="false">
+    <div class="doi"><div><label class="f" for="mh-t">Mô hình trả lời</label><input type="text" id="mh-t" value="gemini-flash-latest" autocomplete="off" spellcheck="false"></div><div><label class="f" for="mh-v">Mô hình nhúng</label><input type="text" id="mh-v" value="gemini-embedding-2" autocomplete="off" spellcheck="false"></div></div>
+    <div class="row"><button class="btn main" type="button" id="goi">Hỏi Gemini</button><button class="btn" type="button" id="lap">Lập vector cho tài liệu</button></div>
+    <div class="say" id="gem-s" aria-live="polite"></div><div class="ra" id="dap" hidden></div></section>
+  <section class="part" id="b6"><header><h2>6. Bộ câu hỏi thử</h2></header>
+    <p>Với mỗi câu hỏi, ghi một cụm chữ chắc chắn nằm trong đoạn có đáp án, chép nguyên văn từ tài liệu. Câu mà tài liệu không có đáp án thì để trống cụm chữ. Quay lại mục 2 đổi cách cắt, bảng này tính lại ngay.</p>
+    <div class="doi"><div><label class="f" for="t-q">Câu hỏi</label><input type="text" id="t-q" autocomplete="off" maxlength="300"></div><div><label class="f" for="t-d">Cụm chữ trong đáp án</label><input type="text" id="t-d" autocomplete="off" maxlength="200"></div></div>
+    <div class="row"><button class="btn main" type="button" id="them">Thêm câu</button></div>
+    <div id="thu-k"></div><div class="scroll" id="thu-b"></div><div class="say" id="thu-s" aria-live="polite"></div></section>
+  <section class="part" id="b7"><header><h2>7. Mang về máy</h2></header>
+    <p>Tải một tệp Python có đúng cách cắt, số k, lời dặn và bộ câu hỏi thử bạn vừa chọn. Tệp này dùng mô hình chạy trên máy bằng Ollama, tìm lai cả chữ lẫn nghĩa. Cách cài ghi ở đầu tệp và ở <a href="../chuong-6/#viet">mục 6.7</a>.</p>
+    <div class="row"><button class="btn main" type="button" id="xuat">Tải rag_cua_toi.py</button></div><div class="say" id="xuat-s" aria-live="polite"></div></section>
+</main>
+<footer class="end"><div class="wrap"><p>Học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.</p></div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/chung.js?v=c5fc5de2"></script><script src="../assets/rag.js?v=870869af"></script><script src="../assets/xuong-rag.js?v=af88f608"></script>
+</body>
+</html>

@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 4: Mạng hồi quy RNN và LSTM</title>
+<meta name="description" content="Cửa sổ trượt, trạng thái ẩn, tiêu biến gradient, ba cổng của LSTM, huấn luyện dự báo chuỗi thời gian và code PyTorch. Học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/hm.css?v=1b964d54">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Học máy</a>
+  <nav aria-label="Các mục trong chương"><a href="#rnn">4.1 RNN</a><a href="#ung-dung">4.2 Ứng dụng</a><a href="#py-rnn">4.3 RNN Python</a><a href="#lstm">4.4 LSTM</a><a href="#dung-lstm">4.5 Dùng LSTM</a><a href="#py-lstm">4.6 LSTM Python</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 4"><p class="num">kivegun.github.io/hoc-may/chuong-4</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Mạng có trí nhớ, và trí nhớ ấy phai đi</h1>
+    <p>Khung bên là một nơ-ron hồi quy. Nó chỉ nhận tín hiệu ở bước đầu, sau đó không nhận gì thêm. Kéo trọng số nối với chính nó để xem dấu vết của tín hiệu đầu còn lại bao lâu.</p>
+    <p class="who">Chương 4, học phần Học máy. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="h-ve"></div><label class="f" for="h-w">Trọng số hồi quy w<sub>h</sub> <output></output></label><input type="range" id="h-w" min="0" max="16" value="7"><p class="note" id="h-s" aria-live="polite"></p></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="rnn">
+  <header><div class="sec">4.1</div><h2>Mạng hồi quy (RNN)</h2></header>
+  <p>Giá cổ phiếu, câu văn, nhịp tim có một điểm chung: thứ tự mang thông tin. Đảo các phiên giao dịch thì dữ liệu mất nghĩa. Mạng nơ-ron thường nhận cả hàng số cùng lúc và không biết số nào đến trước. Mạng hồi quy đọc từng bước, mỗi bước giữ lại một trạng thái ẩn h rồi chuyển cho bước sau.</p>
+  <p class="math">h<sub>t</sub> = tanh(w<sub>x</sub> · x<sub>t</sub> + w<sub>h</sub> · h<sub>t−1</sub> + b)&nbsp;&nbsp;&nbsp; ŷ = w<sub>y</sub> · h<sub>t</sub> + c</p>
+  <p>Cùng một bộ trọng số dùng lại ở mọi bước, nên chuỗi dài 10 hay 1.000 thì số tham số vẫn vậy.</p>
+  <h3>Từ chuỗi thành bảng: cửa sổ trượt</h3>
+  <p>Để huấn luyện, ta cắt chuỗi thành nhiều cặp: L số liền nhau làm đầu vào, số đứng ngay sau làm đáp án. Chuỗi n số cho n − L cặp.</p>
+<div class="lab" id="cs"><header><h3>Phòng thí nghiệm: trượt cửa sổ</h3></header><div class="in">
+    <div class="two"><div><div id="cs-d" class="scroll"></div><div id="cs-b"></div></div><div>
+      <label class="f" for="cs-l">Độ dài cửa sổ L <output></output></label><input type="range" id="cs-l" min="2" max="8" value="3">
+      <label class="f" for="cs-i">Mẫu thứ <output></output></label><input type="range" id="cs-i" min="1" max="9" value="1">
+      <div class="say" id="cs-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="cuaso"><header><h3>Bài tập 1. Đếm mẫu và hình dạng dữ liệu</h3><span class="pts"></span></header><div class="in"><div id="g-cuaso"></div></div></div>
+  <h3>Một nơ-ron, từng bước</h3>
+<div class="lab" id="mr"><header><h3>Phòng thí nghiệm: trạng thái ẩn đi qua chuỗi</h3></header><div class="in">
+    <div class="two"><div><div id="mr-b" class="scroll"></div><div id="mr-ve"></div></div><div>
+      <label class="f" for="mr-x">w<sub>x</sub> <output></output></label><input type="range" id="mr-x" min="-20" max="20" value="8">
+      <label class="f" for="mr-h">w<sub>h</sub> <output></output></label><input type="range" id="mr-h" min="-20" max="20" value="5">
+      <label class="f" for="mr-c">b <output></output></label><input type="range" id="mr-c" min="-10" max="10" value="0">
+      <div class="row"><button class="btn main" type="button" id="mr-1">Bước tiếp</button><button class="btn" type="button" id="mr-0">Chuỗi khác</button></div>
+      <div class="say" id="mr-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="rnntay"><header><h3>Bài tập 2. Tính tay hai bước RNN</h3><span class="pts"></span></header><div class="in"><div id="g-rnntay"></div></div></div>
+  <h3>Tiêu biến và bùng nổ gradient</h3>
+  <p>Khi học, sai số ở cuối chuỗi phải truyền ngược về từng bước trước để chỉnh trọng số. Cách tính này gọi là lan truyền ngược qua thời gian (BPTT). Mỗi lần lùi một bước, gradient bị nhân với w<sub>h</sub> và với độ dốc của hàm tanh. Nhân nhiều lần với số nhỏ hơn 1 thì gần như về 0: bước đầu không được học gì. Nhân với số lớn hơn 1 thì phình ra rất nhanh.</p>
+<div class="lab" id="tb"><header><h3>Phòng thí nghiệm: gradient về tới bước đầu còn bao nhiêu</h3></header><div class="in">
+    <div class="two"><div><div id="tb-ve"></div></div><div>
+      <label class="f" for="tb-k">Hệ số nhân mỗi bước lùi <output></output></label><input type="range" id="tb-k" min="50" max="115" value="80">
+      <label class="f" for="tb-n">Độ dài chuỗi <output></output></label><input type="range" id="tb-n" min="5" max="60" value="30">
+      <div class="say" id="tb-s" aria-live="polite"></div></div></div>
+</div></div>
+</section>
+
+<section class="part" id="ung-dung">
+  <header><div class="sec">4.2</div><h2>Ứng dụng của mạng hồi quy</h2></header>
+  <p>Điểm chung của các ứng dụng là đầu vào hoặc đầu ra là chuỗi. Xếp theo hình dạng vào và ra thì dễ nhớ hơn xếp theo ngành.</p>
+  <div class="scroll"><table>
+    <tr><th>Dạng</th><th>Ví dụ</th></tr>
+    <tr><td>Nhiều vào, một ra</td><td>Chấm cảm xúc một câu, dự báo doanh số tháng tới, phát hiện giao dịch bất thường</td></tr>
+    <tr><td>Một vào, nhiều ra</td><td>Nhìn một ảnh rồi viết câu mô tả (ghép với <a href="../chuong-5/">CNN</a>)</td></tr>
+    <tr><td>Nhiều vào, nhiều ra, cùng nhịp</td><td>Gán nhãn tên người, địa danh cho từng từ; theo dõi nhịp tim từng giây</td></tr>
+    <tr><td>Nhiều vào, nhiều ra, khác nhịp</td><td>Dịch máy, chuyển giọng nói thành chữ</td></tr>
+  </table></div>
+  <p>Với văn bản, từ sau 2018 phần lớn hệ thống đã chuyển sang Transformer, xem <a href="../chuong-6/#chu-y">chương 6</a>. RNN và LSTM còn hay dùng cho chuỗi số ngắn, dữ liệu cảm biến và thiết bị ít bộ nhớ.</p>
+<div class="lab" data-act="chon"><header><h3>Trò chơi 3. Vào mấy, ra mấy?</h3><span class="pts"></span></header><div class="in"><div id="g-chon"></div></div></div>
+</section>
+
+<section class="part" id="py-rnn">
+  <header><div class="sec">4.3</div><h2>RNN bằng Python</h2></header>
+  <p>PyTorch không chạy trong trình duyệt, nên phần này chép sang Anaconda hoặc mở thẳng trên Google Colab. Sổ thực hành gồm cả RNN, LSTM và bài dự báo lượng khách.</p>
+  <p><a class="btn main" href="https://colab.research.google.com/github/kivegun/kivegun.github.io/blob/master/hoc-may/chuong-4/rnn_lstm.ipynb">Mở trên Colab</a> <a class="btn" href="rnn_lstm.ipynb" download>Tải tệp .ipynb</a></p>
+  <p>Chuẩn bị dữ liệu: chuỗi 10, 20, ..., 300, cửa sổ 5 số.</p>
+<div class="code"><pre>import numpy as np
+import torch
+import torch.nn as nn
+
+def create_dataset(data, seq_length):
+    X, y = [], []
+    for i in range(len(data) - seq_length):
+        X.append(data[i:i + seq_length])
+        y.append(data[i + seq_length])
+    return np.array(X), np.array(y)
+
+data = np.array([i * 10 for i in range(1, 31)], dtype=np.float32)
+data_min, data_max = data.min(), data.max()
+data_normalized = (data - data_min) / (data_max - data_min)
+
+seq_length = 5
+X, y = create_dataset(data_normalized, seq_length)
+X = torch.from_numpy(X).unsqueeze(-1)      # (25, 5, 1)
+y = torch.from_numpy(y).unsqueeze(-1)      # (25, 1)</pre></div>
+  <p>Mô hình và vòng huấn luyện:</p>
+<div class="code"><pre>class SimpleRNN(nn.Module):
+    def __init__(self, hidden_size=32):
+        super().__init__()
+        self.rnn = nn.RNN(1, hidden_size, batch_first=True)
+        self.fc = nn.Linear(hidden_size, 1)
+
+    def forward(self, x):
+        out, _ = self.rnn(x)
+        return self.fc(out[:, -1, :])          # lấy trạng thái ẩn ở bước cuối
+
+torch.manual_seed(0)
+model = SimpleRNN()
+criterion = nn.MSELoss()
+optimizer = torch.optim.Adam(model.parameters(), lr=0.01)   # tạo một lần, ngoài vòng lặp
+
+for epoch in range(500):
+    optimizer.zero_grad()
+    loss = criterion(model(X), y)
+    loss.backward()
+    optimizer.step()
+
+moi = torch.tensor(data_normalized[-seq_length:]).reshape(1, seq_length, 1)
+with torch.no_grad():
+    du_bao = model(moi).item() * (data_max - data_min) + data_min
+print(f"Số tiếp theo: {du_bao:.1f}")          # đúng ra là 310</pre></div>
+  <p>Khi chạy thử, kết quả là khoảng 307 đến 308. Mạng chưa từng thấy giá trị nào trên 300 nên đoán hơi thấp. Dự báo ra ngoài khoảng đã học là chỗ yếu của mạng nơ-ron. Để ý dòng tạo <code>optimizer</code>: đặt nó trong vòng lặp thì Adam quên hết quán tính sau mỗi bước và học kém hơn.</p>
+  <p>Hai phần không cần PyTorch thì chạy được ngay tại đây:</p>
+<div class="py">import numpy as np
+
+def create_dataset(data, seq_length):
+    X, y = [], []
+    for i in range(len(data) - seq_length):
+        X.append(data[i:i + seq_length])
+        y.append(data[i + seq_length])
+    return np.array(X), np.array(y)
+
+X, y = create_dataset(np.arange(10, 110, 10), 3)
+for a, b in zip(X, y):
+    print(a, "-&gt;", b)
+
+# Một nơ-ron hồi quy đọc mẫu đầu tiên
+wx, wh, b, h = 0.01, 0.5, 0.0, 0.0
+for x in X[0]:
+    h = np.tanh(wx * x + wh * h + b)
+    print(f"đọc {x}, trạng thái ẩn {h:.3f}")</div>
+<div class="lab" data-act="pyrnn"><header><h3>Bài tập 4. Viết code chuẩn bị chuỗi</h3><span class="pts"></span></header><div class="in"><div id="g-pyrnn"></div></div></div>
+</section>
+
+<section class="part" id="lstm">
+  <header><div class="sec">4.4</div><h2>LSTM: thêm một băng chuyền và ba cái cổng</h2></header>
+  <p>Hochreiter và Schmidhuber (1997) thêm vào mạng hồi quy một trạng thái ô C chạy dọc theo chuỗi như băng chuyền. Thông tin nằm trên băng chuyền chỉ bị đổi khi có cổng cho phép. Mỗi cổng là một số từ 0 (đóng) đến 1 (mở), do chính mạng tính ra từ x<sub>t</sub> và h<sub>t−1</sub>.</p>
+  <div class="scroll"><table>
+    <tr><th>Cổng</th><th>Công thức</th><th>Quyết định</th></tr>
+    <tr><td>Quên (forget)</td><td class="num">f = σ(W<sub>f</sub>·[h, x] + b<sub>f</sub>)</td><td>Giữ bao nhiêu phần của C cũ</td></tr>
+    <tr><td>Vào (input)</td><td class="num">i = σ(W<sub>i</sub>·[h, x] + b<sub>i</sub>)</td><td>Ghi bao nhiêu phần của ứng viên mới</td></tr>
+    <tr><td>Ứng viên</td><td class="num">C̃ = tanh(W<sub>C</sub>·[h, x] + b<sub>C</sub>)</td><td>Nội dung mới định ghi</td></tr>
+    <tr><td>Ra (output)</td><td class="num">o = σ(W<sub>o</sub>·[h, x] + b<sub>o</sub>)</td><td>Cho thấy bao nhiêu phần của C ở bước này</td></tr>
+  </table></div>
+  <p class="math">C<sub>t</sub> = f · C<sub>t−1</sub> + i · C̃&nbsp;&nbsp;&nbsp; h<sub>t</sub> = o · tanh(C<sub>t</sub>)</p>
+<div class="lab" id="cg"><header><h3>Phòng thí nghiệm: tự tay đóng mở cổng</h3></header><div class="in">
+    <p>Mỗi ngày có một con số đi qua. Nhiệm vụ: giữ con số của ngày 1 đến hết ngày 7, rồi chỉ cho thấy nó ở ngày 7. Bấm vào ô để đổi cổng giữa 0 và 1.</p>
+    <div class="scroll" id="cg-b"></div>
+    <div class="say" id="cg-s" aria-live="polite"></div>
+    <div class="row"><button class="btn" type="button" id="cg-0">Đặt lại</button><button class="btn" type="button" id="cg-x">Xem một cách làm</button></div>
+</div></div>
+  <p>Khi cổng quên gần 1, gradient đi dọc băng chuyền gần như không bị nhân nhỏ đi. Nhờ vậy LSTM học được quan hệ xa hơn RNN. GRU (2014) gộp còn hai cổng, ít tham số hơn và thường cho kết quả gần bằng.</p>
+<div class="lab" data-act="cong"><header><h3>Trò chơi 5. Cổng nào lo việc này?</h3><span class="pts"></span></header><div class="in"><div id="g-cong"></div></div></div>
+<div class="lab" data-act="lstmtay"><header><h3>Bài tập 6. Tính tay một bước LSTM</h3><span class="pts"></span></header><div class="in"><div id="g-lstmtay"></div></div></div>
+</section>
+
+<section class="part" id="dung-lstm">
+  <header><div class="sec">4.5</div><h2>Dùng LSTM khi nào</h2></header>
+  <p>LSTM có gấp bốn lần số tham số của RNN cùng kích thước, học chậm hơn và cần nhiều dữ liệu hơn. Nó đáng giá khi kết quả phụ thuộc vào điều xảy ra từ lâu. Thử ngay bằng bài toán nhân tạo sau: mạng đọc một dãy số ngẫu nhiên rồi phải nói lại con số đầu tiên.</p>
+<div class="lab" id="nh"><header><h3>Phòng thí nghiệm: nhớ con số đầu tiên</h3></header><div class="in">
+    <div id="nh-t"></div>
+    <div class="row"><button class="btn main" type="button" id="nh-c">Huấn luyện cả hai mạng</button></div>
+    <div id="nh-ve"></div><div class="say" id="nh-s" aria-live="polite"></div>
+    <p class="note">Mạng 8 nơ-ron, học 600 lượt, mỗi lượt 24 dãy mới. Huấn luyện thật trên máy bạn, mỗi lần bấm là một lần khởi tạo khác.</p>
+</div></div>
+  <h3>Dự báo chuỗi thật thì sao</h3>
+  <p>Lượng khách theo tháng có xu hướng và mùa vụ. Cửa sổ 12 tháng đã chứa đủ một vòng mùa, nên trí nhớ dài không còn là lợi thế.</p>
+<div class="lab" id="db"><header><h3>Phòng thí nghiệm: RNN, LSTM và đường cơ sở</h3></header><div class="in">
+    <p>144 tháng số liệu mô phỏng, đơn vị nghìn lượt khách. 108 tháng đầu để học, 36 tháng sau để chấm.</p>
+    <div class="two"><div><div id="db-ve"></div></div><div>
+      <div id="db-m"></div>
+      <label class="f" for="db-l">Cửa sổ L <output></output></label><input type="range" id="db-l" min="1" max="15" value="12">
+      <label class="f" for="db-h">Số nơ-ron ẩn <output></output></label><input type="range" id="db-h" min="2" max="16" value="8">
+      <div class="row"><button class="btn main" type="button" id="db-c">Huấn luyện</button></div>
+      <div id="db-k"></div><div class="say" id="db-s" aria-live="polite"></div></div></div>
+</div></div>
+</section>
+
+<section class="part" id="py-lstm">
+  <header><div class="sec">4.6</div><h2>LSTM bằng Python</h2></header>
+  <p>Đổi từ RNN sang LSTM chỉ cần thay một lớp. Phần chuẩn bị dữ liệu và vòng huấn luyện giữ nguyên như mục 4.3.</p>
+<div class="code"><pre>class SimpleLSTM(nn.Module):
+    def __init__(self, hidden_size=32, num_layers=1):
+        super().__init__()
+        self.lstm = nn.LSTM(1, hidden_size, num_layers, batch_first=True)
+        self.fc = nn.Linear(hidden_size, 1)
+
+    def forward(self, x):
+        out, (h, c) = self.lstm(x)             # c là trạng thái ô ở bước cuối
+        return self.fc(out[:, -1, :])</pre></div>
+  <p>Với chuỗi thật, giữ ba quy tắc. Chia theo thứ tự thời gian, không trộn. Lấy min, max từ phần huấn luyện. Đổi dự báo về đơn vị thật rồi mới tính sai số và so với đường cơ sở.</p>
+<div class="code"><pre>hoc, L = 108, 12                                # 108 tháng đầu để học
+mn, mx = khach[:hoc].min(), khach[:hoc].max()   # chỉ nhìn phần huấn luyện
+chuan = (khach - mn) / (mx - mn)
+X, y = create_dataset(chuan, L)
+Xtr, ytr, Xte = X[:hoc - L], y[:hoc - L], X[hoc - L:]
+that = khach[hoc:]
+
+# ... huấn luyện model trên Xtr, ytr ...
+
+du_bao = model(Xte).detach().numpy().ravel() * (mx - mn) + mn     # về nghìn lượt khách
+rmse = np.sqrt(np.mean((du_bao - that) ** 2))
+co_so = np.sqrt(np.mean((khach[hoc - 12:-12] - that) ** 2))       # bằng cùng tháng năm trước
+print(f"Mô hình {rmse:.1f}, cơ sở {co_so:.1f} nghìn lượt")</pre></div>
+  <p>Kết quả chạy thử trong sổ thực hành với 16 nơ-ron ẩn: bằng tháng trước 22,6; bằng cùng tháng năm trước 16,0; RNN 9,9; LSTM 16,9 nghìn lượt. Ở bài này LSTM không thắng. Đổi hạt giống ngẫu nhiên thì LSTM nằm trong khoảng 10 đến 17, nên báo cáo một lần chạy là chưa đủ.</p>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng học phần Học máy, Trường Đại học Kinh tế, Đại học Huế (chương V trong bộ slide).</li>
+<li>Hochreiter, S., Schmidhuber, J. (1997). Long Short-Term Memory. Neural Computation, 9(8), 1735-1780.</li>
+    <li>Cho, K. và cộng sự (2014). Learning Phrase Representations using RNN Encoder-Decoder for Statistical Machine Translation. EMNLP.</li>
+    <li>Géron, A. (2022). Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow, ấn bản 3. O'Reilly, chương 15.</li>
+    <li><a href="https://pytorch.org/docs/stable/generated/torch.nn.LSTM.html">Tài liệu PyTorch, lớp nn.LSTM</a>.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=4682d796"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=c5fc5de2"></script><script src="../assets/python.js?v=a919d909"></script><script src="../assets/hoi-quy.js?v=dda7f2de"></script><script src="nganhang.js?v=2163b8e1"></script><script src="chuong4.js?v=8e81d26d"></script>
+</body>
+</html>

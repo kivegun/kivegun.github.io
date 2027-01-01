@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Quản trị kết quả Học máy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/admin/admin.css?v=55f86310">
+<link rel="stylesheet" href="../assets/hm.css?v=1b964d54">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Học máy</a>
+  <nav><a href="./" class="on">Luyện tập</a><a href="../../khai-pha-du-lieu/admin/">Khai phá dữ liệu</a><a href="../../truc-quan-hoa/admin/">Trực quan hóa</a><a href="../../cong-nghe-so/admin/">Công nghệ số</a><a href="../../quan-tri-csdl/admin/">Quản trị CSDL</a></nav>
+  <span id="me"></span>
+  <button type="button" id="out" hidden>Đăng xuất</button>
+</div></div>
+
+<main class="wrap" id="login" hidden>
+  <form class="lab in signin" novalidate>
+    <h1>Đăng nhập quản trị</h1>
+    <label class="f" for="email">Email</label><input type="email" id="email" autocomplete="username">
+    <label class="f" for="pass">Mật khẩu</label><input type="password" id="pass" autocomplete="current-password">
+    <p class="err" role="alert" id="lerr"></p>
+    <div class="row"><button class="btn main" type="submit">Đăng nhập</button><button class="btn" type="button" id="forgot">Quên mật khẩu</button></div>
+  </form>
+</main>
+
+<main class="wrap" id="app" hidden>
+  <h1>Kết quả của sinh viên</h1>
+  <div class="tools">
+    <label>Thời gian<select id="range"><option value="1">Hôm nay</option><option value="7" selected>7 ngày qua</option><option value="30">30 ngày qua</option><option value="0">Tất cả</option></select></label>
+    <label>Chương<select id="ch"></select></label>
+    <label>Tìm họ tên hoặc mã SV<input type="search" id="find"></label>
+    <button class="btn" id="reload" type="button">Tải kết quả mới</button>
+    <button class="btn" id="xls" type="button">Xuất Excel</button>
+  </div>
+  <p id="state" role="status"></p>
+  <div class="sum" id="sum"></div>
+  <div class="tabs" role="tablist">
+    <button role="tab" type="button" data-tab="sv" aria-selected="true">Theo sinh viên</button><button role="tab" type="button" data-tab="log" aria-selected="false">Từng lượt chơi</button><button role="tab" type="button" data-tab="sai" aria-selected="false">Câu hay sai</button>
+  </div>
+  <div class="lab scroll" id="view"></div>
+</main>
+<dialog id="dlg" class="wide"><div id="dbody"></div><button class="btn" type="button" id="dclose">Đóng</button></dialog>
+<script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../chuong-1/nganhang.js?v=8ff36e3a"></script><script src="../chuong-2/nganhang.js?v=98cdb4e8"></script><script src="../chuong-3/nganhang.js?v=3623e9e7"></script><script src="../chuong-4/nganhang.js?v=2163b8e1"></script><script src="../chuong-5/nganhang.js?v=a1d41221"></script><script src="../chuong-6/nganhang.js?v=968fec8e"></script><script src="../../khai-pha-du-lieu/admin/xlsx.js?v=0cca5446"></script><script src="../assets/quan-tri.js?v=64d68e3f"></script><script src="../../khai-pha-du-lieu/admin/admin.js?v=bd0346dd"></script>
+</body>
+</html>

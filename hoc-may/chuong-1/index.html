@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 1: Nhập môn học máy</title>
+<meta name="description" content="Định nghĩa học máy, bộ ba T, P, E, khác gì lập trình truyền thống, khi nào nên dùng, rủi ro từ dữ liệu. Học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/hm.css?v=1b964d54">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Học máy</a>
+  <nav aria-label="Các mục trong chương"><a href="#ai">1.1 AI</a><a href="#hoc-may">1.2 Học máy</a><a href="#cach-cu">1.3 So với viết luật</a><a href="#nganh">1.4 Ngành liên quan</a><a href="#ung-dung">1.5 Ứng dụng</a><a href="#du-lieu">1.6 Dữ liệu</a><a href="#rui-ro">1.7 Rủi ro</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 1"><p class="num">kivegun.github.io/hoc-may/chuong-1</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Máy học bằng cách sai ít dần</h1>
+    <p>Khung bên có 12 phòng trọ, biết diện tích và giá thuê (số liệu mô phỏng). Đường thẳng ban đầu đoán bừa. Mỗi lần bấm, máy nhìn sai số rồi tự chỉnh hai con số của đường thẳng. Không ai viết cho nó công thức tính giá.</p>
+    <p class="who">Chương 1, học phần Học máy. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="h-ve"></div><div class="row"><button class="btn main" type="button" id="h-1">Học một bước</button><button class="btn" type="button" id="h-50">Học 50 bước</button><button class="btn" type="button" id="h-0">Quên hết</button></div><p class="note" id="h-s" aria-live="polite"></p></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="ai">
+  <header><div class="sec">1.1</div><h2>Trí tuệ nhân tạo: bốn cách định nghĩa</h2></header>
+  <p>Russell và Norvig xếp các định nghĩa về AI theo hai câu hỏi. Ta quan tâm đến suy nghĩ hay hành động của máy? Ta lấy con người làm chuẩn, hay lấy sự hợp lý làm chuẩn? Hai câu hỏi cho bốn ô.</p>
+  <div class="scroll"><table>
+    <tr><th></th><th>Giống con người</th><th>Hợp lý</th></tr>
+    <tr><th>Suy nghĩ</th><td>Mô phỏng cách bộ óc người giải bài toán, đối chiếu với tâm lý học nhận thức</td><td>Suy luận đúng theo logic, từ tiền đề ra kết luận</td></tr>
+    <tr><th>Hành động</th><td>Cư xử sao cho người ta không phân biệt được với người. Phép thử Turing (1950) thuộc ô này</td><td>Chọn hành động cho kết quả kỳ vọng tốt nhất. Phần lớn hệ thống hiện nay theo hướng này</td></tr>
+  </table></div>
+  <p>Trong phép thử Turing, một người hỏi đáp bằng chữ với hai bên giấu mặt, một bên là máy. Nếu người hỏi không chỉ ra được bên nào là máy thì máy qua. Phép thử đo khả năng cư xử giống người. Nó không đo máy có hiểu hay không.</p>
+<div class="lab" data-act="tugiac"><header><h3>Trò chơi 1. Định nghĩa này nằm ở ô nào?</h3><span class="pts"></span></header><div class="in"><div id="g-tugiac"></div></div></div>
+</section>
+
+<section class="part" id="hoc-may">
+  <header><div class="sec">1.2</div><h2>Học máy là gì</h2></header>
+  <p>Mitchell (1997) định nghĩa bằng ba chữ cái. Một chương trình học từ kinh nghiệm E đối với nhiệm vụ T và thước đo P, nếu kết quả ở T, đo bằng P, tốt lên khi có thêm E. Định nghĩa này dùng được để kiểm tra một đề tài: không chỉ ra được P thì chưa biết máy có học hay không.</p>
+  <p>Huyen Chip (2022) nói cụ thể hơn: học máy là cách tiếp cận để học những quy luật phức tạp từ dữ liệu đã có, rồi dùng chúng để dự đoán trên dữ liệu chưa thấy. Mỗi cụm là một điều kiện. Không có quy luật thì không học được gì. Quy luật đơn giản thì khỏi cần học. Không có dữ liệu thì không có chỗ bắt đầu. Dữ liệu mới khác hẳn dữ liệu cũ thì điều đã học hết dùng được.</p>
+<div class="lab" id="ep"><header><h3>Phòng thí nghiệm: thêm E thì P có tốt lên không</h3></header><div class="in">
+    <p>T là đoán giá thuê phòng từ diện tích, P là sai số trung bình trên 300 phòng máy chưa thấy, E là số phòng đã xem. Kéo thanh trượt.</p>
+    <div class="two"><div><div id="ep-ve"></div></div><div>
+      <label class="f" for="ep-n">Số phòng đã xem (E) <output></output></label><input type="range" id="ep-n" min="0" max="8" value="0">
+      <label class="f" for="ep-e">Mức nhiễu của giá thuê <output></output></label><input type="range" id="ep-e" min="0" max="8" value="4">
+      <div class="say" id="ep-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="tpe"><header><h3>Trò chơi 2. Tìm T, P, E</h3><span class="pts"></span></header><div class="in"><div id="g-tpe"></div></div></div>
+  <h3>Máy chỉnh tham số ra sao</h3>
+  <p>Gọi sai số là J(w), với w là tham số. Hạ gradient (gradient descent) nhìn độ dốc của J tại chỗ đang đứng rồi bước ngược chiều dốc:</p>
+  <p class="math">w mới = w − η · J′(w)</p>
+  <p>η là tốc độ học (learning rate). Nhỏ quá thì đi mãi chưa tới. Lớn quá thì nhảy qua đáy, có khi càng nhảy càng xa. Mạng nơ-ron ở chương 4 và 5 cũng học theo đúng công thức này, chỉ khác là có hàng nghìn w.</p>
+<div class="lab" id="gd"><header><h3>Phòng thí nghiệm: chọn tốc độ học</h3></header><div class="in">
+    <div class="two"><div><div id="gd-ve"></div></div><div>
+      <label class="f" for="gd-l">Tốc độ học η <output></output></label><input type="range" id="gd-l" min="1" max="44" value="4">
+      <div class="row"><button class="btn main" type="button" id="gd-1">Bước một bước</button><button class="btn" type="button" id="gd-20">Bước 20 bước</button><button class="btn" type="button" id="gd-0">Về đầu</button></div>
+      <div class="stats" id="gd-k"></div><div class="say" id="gd-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="gd1"><header><h3>Bài tập 3. Tính tay một bước hạ gradient</h3><span class="pts"></span></header><div class="in"><div id="g-gd1"></div></div></div>
+</section>
+
+<section class="part" id="cach-cu">
+  <header><div class="sec">1.3</div><h2>Viết luật hay để máy tìm luật</h2></header>
+  <p>Lập trình truyền thống đưa vào dữ liệu và luật, nhận về câu trả lời. Học máy đưa vào dữ liệu và câu trả lời, nhận về luật. Với bộ lọc thư rác, người viết luật phải ngồi nghĩ ra "có chữ trúng thưởng thì chặn". Kẻ gửi đổi sang "tr.úng th.ưởng" là luật hỏng, lại phải viết tiếp.</p>
+<div class="lab" id="luat"><header><h3>Phòng thí nghiệm: bạn viết luật, máy học luật</h3></header><div class="in">
+    <p>Mỗi chấm là một thư: trục ngang là số từ quảng bá, trục dọc là số đường dẫn. Màu cam là thư rác. Bạn đặt hai ngưỡng, thư nằm trong vùng tô thì bị chặn. Máy thử mọi cặp ngưỡng trên 200 thư đã dán nhãn và giữ cặp tốt nhất. Hai bên được chấm trên 400 thư mới.</p>
+    <div class="two"><div><div id="lu-ve"></div></div><div>
+      <label class="f" for="lu-a">Chặn khi số từ quảng bá từ <output></output></label><input type="range" id="lu-a" min="0" max="16" value="12">
+      <label class="f" for="lu-b">và số đường dẫn từ <output></output></label><input type="range" id="lu-b" min="0" max="10" value="5">
+      <div class="row"><button class="btn" type="button" id="lu-d">Sáu tháng sau, kẻ gửi đổi cách viết</button><button class="btn" type="button" id="lu-h" disabled>Cho máy học lại</button></div>
+      <div id="lu-k"></div><div class="say" id="lu-s" aria-live="polite"></div></div></div>
+</div></div>
+  <h3>Khi nào nên dùng học máy</h3>
+  <p>Nên dùng khi luật quá nhiều hoặc đổi liên tục, việc lặp lại nhiều lần, có dữ liệu, và sai một ít vẫn chịu được. Không nên dùng khi luật đã viết sẵn trong văn bản, chẳng hạn cách tính thuế. Cũng chưa nên khi chưa có dữ liệu, khi một lần sai là không sửa được, hoặc khi bắt buộc phải giải thích từng quyết định mà mô hình không giải thích nổi.</p>
+<div class="lab" data-act="comay"><header><h3>Trò chơi 4. Dùng học máy, viết luật, hay khoan đã?</h3><span class="pts"></span></header><div class="in"><div id="g-comay"></div></div></div>
+</section>
+
+<section class="part" id="nganh">
+  <header><div class="sec">1.4</div><h2>Học máy đứng cạnh những ngành nào</h2></header>
+  <p>Thống kê hỏi: kết luận này đáng tin đến đâu. Học máy hỏi: dự đoán lần tới đúng đến đâu. Khai phá dữ liệu hỏi: trong đống dữ liệu này có gì đáng chú ý. Ba ngành dùng chung nhiều công cụ, hồi quy tuyến tính có mặt ở cả ba, nhưng mục đích khác nhau nên cách kiểm tra kết quả cũng khác.</p>
+  <p>Học sâu là một nhánh của học máy dùng mạng nơ-ron nhiều lớp. Nó tự tìm đặc trưng từ ảnh, âm thanh, chữ viết, đổi lại cần nhiều dữ liệu và máy tính mạnh. Với bảng số liệu vài nghìn dòng, các mô hình cây như Random Forest hay XGBoost thường vẫn là lựa chọn đầu tiên.</p>
+<div class="lab" data-act="nganhgi"><header><h3>Trò chơi 5. Câu hỏi này thuộc ngành nào?</h3><span class="pts"></span></header><div class="in"><div id="g-nganhgi"></div></div></div>
+</section>
+
+<section class="part" id="ung-dung">
+  <header><div class="sec">1.5</div><h2>Ứng dụng quanh ta</h2></header>
+  <div class="scroll"><table>
+    <tr><th>Đưa vào</th><th>Nhận về</th><th>Ở đâu</th></tr>
+    <tr><td>Lịch sử trả nợ, thu nhập</td><td>Khả năng vỡ nợ</td><td>Ngân hàng, công ty tài chính</td></tr>
+    <tr><td>Giao dịch thẻ vừa phát sinh</td><td>Có gian lận không</td><td>Tổ chức thẻ, ví điện tử</td></tr>
+    <tr><td>Những món đã xem, đã mua</td><td>Món có thể mua tiếp</td><td>Sàn thương mại điện tử</td></tr>
+    <tr><td>Ảnh chụp X-quang</td><td>Vùng nghi có tổn thương</td><td>Bệnh viện</td></tr>
+    <tr><td>Đoạn chữ đang có</td><td>Mẩu chữ tiếp theo</td><td>Trợ lý AI, xem <a href="../chuong-6/">chương 6</a></td></tr>
+  </table></div>
+  <p>Ứng dụng trong kinh tế và tài chính có riêng <a href="../chuong-2/">chương 2</a>.</p>
+</section>
+
+<section class="part" id="du-lieu">
+  <header><div class="sec">1.6</div><h2>Dữ liệu lấy từ đâu</h2></header>
+  <p>Dữ liệu người dùng gõ vào hay sai và thiếu, phải kiểm tra ngay lúc nhập. Dữ liệu hệ thống tự sinh như nhật ký truy cập thì sạch hơn nhưng rất lớn. Dữ liệu nội bộ của doanh nghiệp nằm trong cơ sở dữ liệu, dùng được ngay nếu có quyền. Dữ liệu mua hoặc tải từ bên thứ ba phải xem giấy phép và cách thu thập.</p>
+  <p>Trước khi dùng một bộ dữ liệu, hãy hỏi ai có mặt trong đó và ai vắng mặt. Khảo sát qua ứng dụng sẽ không có người không dùng điện thoại thông minh. Mô hình học từ bộ đó sẽ đoán kém đúng ở nhóm vắng mặt.</p>
+</section>
+
+<section class="part" id="rui-ro">
+  <header><div class="sec">1.7</div><h2>Rủi ro</h2></header>
+  <dl class="defs">
+    <dt>Thiên lệch</dt><dd>Mô hình chép lại sự bất công có sẵn trong dữ liệu, kể cả khi đã xóa cột giới tính hay dân tộc.</dd>
+    <dt>Dữ liệu trôi</dt><dd>Thói quen của khách đổi, mô hình cũ đoán sai dần mà không báo gì.</dd>
+    <dt>Riêng tư</dt><dd>Dữ liệu cá nhân bị dùng ngoài mục đích đã xin phép.</dd>
+    <dt>Khó giải thích</dt><dd>Khách bị từ chối vay có quyền hỏi vì sao, mà mô hình chỉ đưa ra một con số.</dd>
+  </dl>
+<div class="lab" id="lech"><header><h3>Phòng thí nghiệm: xóa cột giới tính có hết thiên lệch không</h3></header><div class="in">
+    <p>Một quỹ tín dụng có 3.000 hồ sơ cũ (số liệu mô phỏng). Nam và nữ có thu nhập như nhau, nhưng cán bộ ngày trước duyệt nam dễ hơn. Mô hình hồi quy logistic học theo hồ sơ cũ. Bỏ chọn từng cột rồi xem tỉ lệ duyệt của hai nhóm.</p>
+    <div class="two"><div>
+      <label class="ck"><input type="checkbox" id="le-0" checked disabled><span>Thu nhập</span></label>
+      <label class="ck"><input type="checkbox" id="le-1" checked><span>Giới tính</span></label>
+      <label class="ck"><input type="checkbox" id="le-2" checked><span>Nghề nghiệp đã khai (có nghề phần lớn là nữ, có nghề phần lớn là nam)</span></label>
+      <div class="say" id="le-s" aria-live="polite"></div></div><div id="le-k"></div></div>
+</div></div>
+<div class="lab" data-act="ruiro"><header><h3>Trò chơi 6. Gọi tên rủi ro</h3><span class="pts"></span></header><div class="in"><div id="g-ruiro"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>Russell, S., Norvig, P. Artificial Intelligence: A Modern Approach. Pearson.</li>
+    <li>Turing, A. M. (1950). Computing Machinery and Intelligence. Mind, 59(236), 433-460.</li>
+    <li>Mitchell, T. M. (1997). Machine Learning. McGraw-Hill.</li>
+    <li>Huyen, C. (2022). Designing Machine Learning Systems. O'Reilly.</li>
+    <li>Vũ Hữu Tiệp (2018). Machine learning cơ bản. NXB Khoa học và Kỹ thuật.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=4682d796"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=c5fc5de2"></script><script src="../assets/python.js?v=a919d909"></script><script src="nganhang.js?v=8ff36e3a"></script><script src="chuong1.js?v=6662ae52"></script>
+</body>
+</html>

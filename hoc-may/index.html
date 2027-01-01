@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Học máy, TS. Hoàng Hữu Trung, Trường Đại học Kinh tế, Đại học Huế</title>
+<meta name="description" content="Trang học tương tác của học phần Học máy: ứng dụng trong kinh tế và tài chính, thu thập dữ liệu, RNN, LSTM, CNN, mô hình ngôn ngữ lớn và RAG.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="assets/hm.css?v=1b964d54">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Hoàng Hữu Trung</a>
+  <nav aria-label="Các mục trong trang"><a href="#cac-chuong">Các chương</a><a href="xuong-rag/">Xưởng RAG</a><a href="#thuc-hanh">Thực hành</a><a href="#lich">Lịch học</a><a href="#hoc-phan">Học phần</a><a href="admin/">Quản trị</a></nav>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Học máy</h1>
+    <p>Kéo thử từng con số để hiểu mô hình học thế nào, huấn luyện mạng nơ-ron ngay trên trình duyệt, rồi tự dựng hệ thống hỏi đáp trên tài liệu của mình.</p>
+    <p class="who">Giảng viên: TS. Hoàng Hữu Trung, Khoa Hệ thống thông tin Kinh tế, Trường Đại học Kinh tế, Đại học Huế</p>
+    <div class="row"><a class="btn main" href="chuong-1/">Vào chương 1</a><a class="btn" href="xuong-rag/">Mở xưởng RAG</a></div>
+  </div>
+  <div id="ds"></div>
+</div></header>
+<main class="wrap">
+<section class="part" id="cac-chuong">
+  <header><h2>Các chương</h2></header>
+  <div class="chap open"><div class="no">1</div><div><h2><a href="chuong-1/">Giới thiệu về học máy</a></h2><p>Từ AI tới học máy, tự dạy máy bằng ví dụ, so với viết luật bằng tay, và ba kiểu dữ liệu làm mô hình học sai. Có 7 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-1/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">2</div><div><h2><a href="chuong-2/">Học máy trong kinh tế và tài chính</a></h2><p>Dự báo xu hướng, VaR, giao dịch tự động, gian lận thẻ, chấm điểm tín dụng, danh mục đầu tư, phân tích tin tức. Có 6 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-2/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">3</div><div><h2><a href="chuong-3/">Thu thập dữ liệu tài chính</a></h2><p>Sổ lệnh, nến Nhật, OTC, API và cào dữ liệu, thư viện Python. Thư viện nào còn chạy, thư viện nào đã hỏng. Có 6 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-3/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">4</div><div><h2><a href="chuong-4/">Mạng hồi quy RNN và LSTM</a></h2><p>Trạng thái ẩn, gradient tiêu biến, ba cổng của LSTM. Huấn luyện thật trên trang và so với đường cơ sở. Có 7 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-4/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">5</div><div><h2><a href="chuong-5/">Mạng nơ-ron tích chập CNN</a></h2><p>Trượt bộ lọc, gộp, ráp mạng rồi lấy code PyTorch. Viết chữ số cho mạng đọc và xem bên trong từng lớp. Có 7 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-5/">Mở chương</a></div></div>
+  <div class="chap open"><div class="no">6</div><div><h2><a href="chuong-6/">Mô hình ngôn ngữ lớn và RAG</a></h2><p>Token, vector nhúng, cơ chế chú ý, nhiệt độ. Tự viết hệ thống hỏi đáp trên tài liệu, từ trang web tới máy của bạn. Có 12 hoạt động tính điểm.</p></div><div class="st"><a class="btn" href="chuong-6/">Mở chương</a></div></div>
+</section>
+<section class="part" id="thuc-hanh">
+  <header><h2>Thực hành với Python</h2></header>
+  <p>Ô code trên trang chạy ngay, không cài gì. Phần dùng PyTorch và mô hình ngôn ngữ thì mở bằng Google Colab hoặc tải về chạy trên Anaconda.</p>
+  <div class="scroll"><table class="buoi"><tr><th>Bài</th><th>Nội dung</th><th>Mở</th></tr>
+  <tr><td>RNN, LSTM</td><td>Đoán số tiếp theo, dự báo lượng khách 36 tháng, so với hai đường cơ sở</td><td><a href="https://colab.research.google.com/github/kivegun/kivegun.github.io/blob/master/hoc-may/chuong-4/rnn_lstm.ipynb">Colab</a>, <a href="chuong-4/rnn_lstm.ipynb" download>tải về</a></td></tr>
+  <tr><td>CNN</td><td>Nhận chữ số viết tay, xem bản đồ đặc trưng và ảnh đoán sai</td><td><a href="https://colab.research.google.com/github/kivegun/kivegun.github.io/blob/master/hoc-may/chuong-5/cnn_mnist.ipynb">Colab</a>, <a href="chuong-5/cnn_mnist.ipynb" download>tải về</a></td></tr>
+  <tr><td>RAG</td><td>Trợ lý hỏi đáp quy chế, đo Hit@k, thay bằng tài liệu của nhóm</td><td><a href="https://colab.research.google.com/github/kivegun/kivegun.github.io/blob/master/hoc-may/chuong-6/rag.ipynb">Colab</a>, <a href="chuong-6/rag.ipynb" download>tải về</a></td></tr>
+  <tr><td>RAG trên máy cá nhân</td><td>Chạy bằng Ollama, không cần khóa API, có bản giao diện Streamlit</td><td><a href="chuong-6/rag_day_du.py" download>rag_day_du.py</a>, <a href="chuong-6/rag_app.py" download>rag_app.py</a></td></tr></table></div>
+</section>
+<section class="part" id="cach-hoc">
+  <header><h2>Cách học với trang này</h2></header>
+  <p>Đọc và thử mô phỏng không cần đăng nhập. Khi chơi hoặc làm bài tính điểm, bạn điền họ tên và mã sinh viên; điểm chỉ giảng viên xem được. Câu hỏi và số liệu đổi theo từng lượt, bảng điểm giữ lượt cao nhất.</p>
+  <p>Phần đánh giá mô hình (ma trận nhầm lẫn, precision, recall, RMSE) đã học ở <a href="../khai-pha-du-lieu/chuong-4/#danh-gia-phan-loai">Khai phá dữ liệu, mục 4.8 và 4.9</a>. Trang này dùng lại các chỉ số đó mà không dạy lại.</p>
+</section>
+<section class="part" id="lich">
+  <header><h2>Lịch học và phần tương ứng trên web</h2></header>
+  <div class="scroll"><table class="buoi"><tr><th>Tuần</th><th>Nội dung theo đề cương</th><th>Trên web</th></tr><tr><td>1</td><td>Giới thiệu về học máy. Ứng dụng trong kinh tế và tài chính, từ 2.1 đến 2.6</td><td><a href="chuong-1/">Chương 1</a>, <a href="chuong-2/">2.1 đến 2.6</a></td></tr><tr><td>2</td><td>Danh mục đầu tư, tin tức, dữ liệu kinh doanh. Thu thập dữ liệu tài chính</td><td><a href="chuong-2/#danh-muc">2.7 đến 2.9</a>, <a href="chuong-3/">Chương 3</a></td></tr><tr><td>3</td><td>Đánh giá kết quả học máy</td><td>Học ở Khai phá dữ liệu, mục <a href="../khai-pha-du-lieu/chuong-4/#danh-gia-phan-loai">4.8</a> và <a href="../khai-pha-du-lieu/chuong-4/#danh-gia-hoi-quy">4.9</a></td></tr><tr><td>4</td><td>Đánh giá bằng Python. Mạng hồi quy</td><td><a href="chuong-4/">4.1 và 4.2</a></td></tr><tr><td>5</td><td>Ứng dụng RNN, LSTM</td><td><a href="chuong-4/#py-rnn">4.3 đến 4.5</a></td></tr><tr><td>6</td><td>Ứng dụng LSTM. Giới thiệu CNN, lớp tích chập, lớp gộp</td><td><a href="chuong-4/#py-lstm">4.6</a>, <a href="chuong-5/">5.1 đến 5.4</a></td></tr><tr><td>7</td><td>Hàm phi tuyến, lớp kết nối đầy đủ, AlexNet</td><td><a href="chuong-5/#gop">5.4 đến 5.6</a></td></tr><tr><td>8</td><td>Ứng dụng CNN</td><td><a href="chuong-5/#py">5.7</a></td></tr><tr><td>Bổ sung</td><td>Mô hình ngôn ngữ lớn và RAG, khoảng 4 tiết</td><td><a href="chuong-6/">Chương 6</a>, <a href="xuong-rag/">xưởng RAG</a></td></tr></table></div>
+  <p class="note">Theo đề cương chi tiết của học phần. Lịch thực tế từng lớp do giảng viên thông báo.</p>
+</section>
+<section class="part" id="hoc-phan">
+  <header><h2>Về học phần</h2></header>
+  <div class="two"><div><h3 style="margin-top:0">Tài liệu</h3><ul>
+    <li>Vũ Văn Hiệu, Lê Khắc Định, Nguyễn Quỳnh Nga, Vũ Thị Anh Trâm, Phạm Quang Huy (2024). Giáo trình Trí tuệ nhân tạo, học máy và học sâu. NXB Thanh niên.</li>
+    <li>Géron, A. (2022). Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow. O'Reilly.</li></ul></div>
+  <div class="lab facts"><div class="in"><table>
+      <tr><th>Mã học phần</th><td class="num">ECO2409</td></tr><tr><th>Thời lượng</th><td>3 tín chỉ</td></tr><tr><th>Học trước</th><td>Cơ sở lập trình, Khai phá dữ liệu</td></tr><tr><th>Công cụ</th><td>Python, Anaconda hoặc Google Colab, PyTorch, Ollama</td></tr><tr><th>Đánh giá</th><td>Chuyên cần 10%, bài tập lớn theo nhóm 10%, thực hành Lab 20%, thi vấn đáp 60%</td></tr>
+  </table></div></div></div>
+</section>
+</main>
+<footer class="end"><div class="wrap"><p>Học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.</p><p><a href="../">Trang của giảng viên</a>, <a href="../khai-pha-du-lieu/">Khai phá dữ liệu</a>, <a href="../truc-quan-hoa/">Trực quan hóa dữ liệu</a>, <a href="../cong-nghe-so/">Công nghệ số và AI</a>, <a href="../quan-tri-csdl/">Quản trị CSDL</a>, <a href="admin/">Quản trị</a></p></div></footer>
+<script src="../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="assets/chung.js?v=c5fc5de2"></script><script src="assets/trang-chu.js?v=0c9c1e19"></script>
+</body>
+</html>

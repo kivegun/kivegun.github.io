@@ -1,0 +1,38 @@
+QUY CHẾ HỌC TẬP (VĂN BẢN GIẢ ĐỊNH, SOẠN ĐỂ THỰC HÀNH RAG)
+Trường Đại học Sông Hương
+
+Điều 1. Đăng ký học phần
+Sinh viên đăng ký học phần trên cổng đào tạo trong 10 ngày trước khi học kỳ bắt đầu. Mỗi học kỳ chính đăng ký tối thiểu 14 tín chỉ và tối đa 24 tín chỉ. Học kỳ hè không bắt buộc và đăng ký tối đa 8 tín chỉ.
+
+Điều 2. Hủy học phần
+Sinh viên được rút bớt học phần đã đăng ký trong 2 tuần đầu của học kỳ và được hoàn 100% học phí của học phần đó. Từ tuần thứ 3 đến hết tuần thứ 6, sinh viên vẫn được rút nhưng không được hoàn học phí.
+
+Điều 3. Chuyên cần
+Sinh viên phải tham dự ít nhất 80% số tiết của học phần. Sinh viên vắng quá 20% số tiết không được dự thi kết thúc học phần và nhận điểm F.
+
+Điều 4. Hoãn thi
+Sinh viên có lý do sức khỏe hoặc việc gia đình đột xuất được nộp đơn hoãn thi kèm minh chứng cho Phòng Đào tạo, chậm nhất 3 ngày làm việc sau buổi thi. Nếu đơn được duyệt, sinh viên nhận điểm I và dự thi bổ sung trong học kỳ kế tiếp.
+
+Điều 5. Cách tính điểm học phần
+Điểm học phần gồm điểm chuyên cần 10%, điểm kiểm tra giữa kỳ 30% và điểm thi kết thúc học phần 60%. Sinh viên đạt học phần khi điểm tổng kết từ 4,0 trở lên theo thang điểm 10.
+
+Điều 6. Phúc khảo
+Sinh viên nộp đơn phúc khảo trong 7 ngày kể từ ngày công bố điểm. Lệ phí là 50.000 đồng cho mỗi học phần và được trả lại nếu điểm sau phúc khảo thay đổi.
+
+Điều 7. Học bổng khuyến khích học tập
+Sinh viên được xét học bổng khi có điểm trung bình học kỳ từ 3,2 trở lên theo thang điểm 4, tích lũy ít nhất 15 tín chỉ trong học kỳ và điểm rèn luyện từ loại Tốt. Mức học bổng loại Giỏi bằng 110% học phí, loại Xuất sắc bằng 130% học phí.
+
+Điều 8. Cảnh báo học tập
+Sinh viên bị cảnh báo học tập khi điểm trung bình học kỳ dưới 1,0 hoặc điểm trung bình tích lũy dưới 1,6 theo thang điểm 4. Sinh viên bị cảnh báo 3 học kỳ liên tiếp sẽ bị buộc thôi học.
+
+Điều 9. Thư viện
+Sinh viên được mượn tối đa 5 cuốn sách mỗi lần trong 14 ngày và gia hạn một lần thêm 7 ngày. Trả sách trễ bị phạt 2.000 đồng mỗi cuốn mỗi ngày.
+
+Điều 10. Chuẩn đầu ra ngoại ngữ
+Sinh viên phải có chứng chỉ tiếng Anh bậc 3 theo khung năng lực ngoại ngữ 6 bậc hoặc tương đương trước khi xét tốt nghiệp. Chứng chỉ còn hiệu lực trong 2 năm tính đến ngày nộp.
+
+Điều 11. Khóa luận tốt nghiệp
+Sinh viên được làm khóa luận khi đã tích lũy ít nhất 110 tín chỉ và có điểm trung bình tích lũy từ 2,8 trở lên. Khóa luận tương đương 8 tín chỉ. Sinh viên không làm khóa luận học thay bằng 3 học phần chuyên ngành.
+
+Điều 12. Xét tốt nghiệp
+Sinh viên được xét tốt nghiệp khi tích lũy đủ 130 tín chỉ, có điểm trung bình tích lũy từ 2,0 trở lên, đạt chuẩn đầu ra ngoại ngữ và không bị kỷ luật từ mức đình chỉ học tập. Trường xét tốt nghiệp 4 đợt mỗi năm vào tháng 3, 6, 9 và 12.

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 3: Thu thập dữ liệu tài chính</title>
+<meta name="description" content="Các loại lệnh, sổ lệnh, thị trường tập trung và OTC, nguồn dữ liệu, tải giá cổ phiếu bằng yfinance, giá điều chỉnh. Học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/hm.css?v=1b964d54">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Học máy</a>
+  <nav aria-label="Các mục trong chương"><a href="#thi-truong">3.1 Dữ liệu thị trường</a><a href="#tap-trung">3.1 Tập trung, OTC</a><a href="#nguon">3.2 Nguồn dữ liệu</a><a href="#thu-vien">3.3 Thư viện Python</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 3"><p class="num">kivegun.github.io/hoc-may/chuong-3</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Một phiên giao dịch nén thành bốn con số</h1>
+    <p>Đường bên trên là giá khớp từng phút của một cổ phiếu mô phỏng trong một phiên. Bên dưới là cùng dữ liệu ấy sau khi gom thành nến. Kéo thanh trượt để thấy mỗi lần gom thì mất đi những gì.</p>
+    <p class="who">Chương 3, học phần Học máy. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="h-a"></div><div id="h-b"></div><label class="f" for="h-k">Mỗi nến gom <output></output></label><input type="range" id="h-k" min="0" max="5" value="2"><p class="note" id="h-s" aria-live="polite"></p></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="thi-truong">
+  <header><div class="sec">3.1</div><h2>Dữ liệu sinh ra từ lệnh mua và lệnh bán</h2></header>
+  <p>Mỗi mức giá trong bảng dữ liệu là kết quả của một lần hai bên gặp nhau. Muốn hiểu dữ liệu thì phải hiểu lệnh. Lệnh thị trường khớp ngay với giá tốt nhất đang có. Lệnh giới hạn đặt ra mức giá mình chấp nhận: mua không cao hơn, bán không thấp hơn. Lệnh dừng nằm chờ, chỉ được kích hoạt khi giá chạm một mức cho trước.</p>
+  <div class="scroll"><table>
+    <tr><th>Lệnh</th><th>Kích hoạt khi</th><th>Hay dùng để</th></tr>
+    <tr><td>Giới hạn mua</td><td>Giá xuống tới mức đặt hoặc thấp hơn</td><td>Mua rẻ hơn giá hiện tại</td></tr>
+    <tr><td>Giới hạn bán</td><td>Giá lên tới mức đặt hoặc cao hơn</td><td>Chốt lời</td></tr>
+    <tr><td>Dừng mua</td><td>Giá lên tới mức đặt</td><td>Mua theo đà tăng, hoặc chặn lỗ cho vị thế bán khống</td></tr>
+    <tr><td>Dừng bán</td><td>Giá xuống tới mức đặt</td><td>Cắt lỗ</td></tr>
+  </table></div>
+<div class="lab" id="lo"><header><h3>Phòng thí nghiệm: lệnh của bạn khớp lúc nào</h3></header><div class="in">
+    <p>Giá hiện tại 50.000 đồng. Chọn loại lệnh, đặt mức giá rồi cho thị trường chạy.</p>
+    <div id="lo-l"></div>
+    <div class="two"><div><div id="lo-ve"></div></div><div>
+      <label class="f" for="lo-g">Mức giá đặt <output></output></label><input type="range" id="lo-g" min="460" max="540" value="485">
+      <div class="row"><button class="btn main" type="button" id="lo-c">Cho thị trường chạy</button></div>
+      <div class="say" id="lo-s" aria-live="polite"></div></div></div>
+</div></div>
+  <h3>Sổ lệnh và trượt giá</h3>
+  <p>Các lệnh giới hạn chưa khớp nằm trong sổ lệnh. Lệnh mua lớn ăn hết mức giá rẻ nhất rồi phải lên mức kế tiếp, nên giá trung bình trả thực tế cao hơn giá nhìn thấy trên bảng. Phần chênh gọi là trượt giá (slippage). Dữ liệu giá theo ngày không ghi lại điều này.</p>
+<div class="lab" id="so"><header><h3>Phòng thí nghiệm: mua bao nhiêu thì giá chạy</h3></header><div class="in">
+    <div class="two"><div id="so-b"></div><div>
+      <label class="f" for="so-n">Mua ngay theo giá thị trường <output></output></label><input type="range" id="so-n" min="1" max="100" value="10">
+      <div class="stats" id="so-k"></div><div class="say" id="so-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="lenh"><header><h3>Trò chơi 1. Đặt lệnh nào?</h3><span class="pts"></span></header><div class="in"><div id="g-lenh"></div></div></div>
+  <h3>Nến giá: mở, cao, thấp, đóng</h3>
+  <p>Dữ liệu tải về thường đã gom theo ngày. Mỗi dòng có giá mở cửa (Open), cao nhất (High), thấp nhất (Low), đóng cửa (Close) và khối lượng (Volume). Thứ tự diễn ra giữa giá cao nhất và thấp nhất đã mất: nhìn một cây nến ngày không biết giá lên trước hay xuống trước.</p>
+<div class="lab" data-act="nen"><header><h3>Bài tập 2. Gom giá thành nến</h3><span class="pts"></span></header><div class="in"><div id="g-nen"></div></div></div>
+</section>
+
+<section class="part" id="tap-trung">
+  <header><div class="sec">3.1 (tiếp)</div><h2>Thị trường tập trung và phi tập trung</h2></header>
+  <div class="scroll"><table>
+    <tr><th></th><th>Tập trung (sở giao dịch)</th><th>Phi tập trung (OTC)</th></tr>
+    <tr><th>Nơi giao dịch</th><td>Có trung tâm giao dịch</td><td>Không có một nơi cố định</td></tr>
+    <tr><th>Hình thành giá</th><td>Khớp lệnh tập trung</td><td>Hai bên thương lượng, thỏa thuận</td></tr>
+    <tr><th>Số mức giá cùng lúc</th><td>Một mức cho mỗi mã</td><td>Nhiều mức cho cùng một mã</td></tr>
+    <tr><th>Hàng hóa</th><td>Chứng khoán đã niêm yết</td><td>Cả niêm yết và chưa niêm yết</td></tr>
+    <tr><th>Thanh khoản</th><td>Thường cao</td><td>Thường thấp</td></tr>
+  </table></div>
+  <p>Khác biệt này quyết định chất lượng dữ liệu. Giá trên sở được ghi đầy đủ, công khai và có mốc thời gian. Giá OTC rời rạc, nhiều giao dịch không công bố, nên chuỗi giá có lỗ hổng và hai nguồn có thể báo hai con số khác nhau cho cùng một ngày.</p>
+<div class="lab" data-act="truongtap"><header><h3>Trò chơi 3. Tập trung hay phi tập trung?</h3><span class="pts"></span></header><div class="in"><div id="g-truongtap"></div></div></div>
+</section>
+
+<section class="part" id="nguon">
+  <header><div class="sec">3.2</div><h2>Nguồn thu thập dữ liệu</h2></header>
+  <div class="scroll"><table>
+    <tr><th>Nguồn</th><th>Có gì</th><th>Cần để ý</th></tr>
+    <tr><td><a href="https://finance.yahoo.com/">Yahoo Finance</a></td><td>Giá theo ngày, theo phút của cổ phiếu, chỉ số, tiền tệ nhiều nước. Mã sàn TP.HCM thêm đuôi .VN</td><td>Không phải API chính thức, có khi đổi hoặc chặn</td></tr>
+    <tr><td><a href="https://fred.stlouisfed.org/">FRED</a></td><td>Lãi suất, lạm phát, việc làm của Mỹ và nhiều nước</td><td>Tải CSV được ngay trên trang</td></tr>
+    <tr><td><a href="https://data.worldbank.org/">World Bank Open Data</a></td><td>GDP, dân số, thương mại theo năm</td><td>Số liệu thường chậm một đến hai năm</td></tr>
+    <tr><td><a href="https://www.nso.gov.vn/">Cục Thống kê</a></td><td>Số liệu kinh tế, xã hội của Việt Nam</td><td>Nhiều bảng phải chép từ tệp Excel, PDF</td></tr>
+    <tr><td><a href="https://www.kaggle.com/datasets">Kaggle</a>, <a href="https://archive.ics.uci.edu/">UCI</a></td><td>Bộ dữ liệu đã đóng gói để luyện tập</td><td>Xem ai đăng, lấy từ đâu, giấy phép gì</td></tr>
+    <tr><td><a href="https://data.nasdaq.com/">Nasdaq Data Link</a> (trước là Quandl)</td><td>Nhiều bộ trả phí, một số miễn phí</td><td>Cần khóa API. Bộ WIKI về giá cổ phiếu Mỹ đã ngừng cập nhật từ 2018</td></tr>
+    <tr><td><a href="https://datasetsearch.research.google.com/">Google Dataset Search</a></td><td>Công cụ tìm bộ dữ liệu</td><td>Chỉ dẫn đường, phải đánh giá từng nguồn</td></tr>
+  </table></div>
+  <p>Với mỗi bộ dữ liệu, ghi lại bốn điều ngay lúc tải: nguồn, ngày tải, giấy phép, đơn vị của từng cột. Ba tháng sau viết báo cáo sẽ cần cả bốn.</p>
+</section>
+
+<section class="part" id="thu-vien">
+  <header><div class="sec">3.3</div><h2>Thư viện Python</h2></header>
+  <p>Cài trên máy bằng Anaconda Prompt: <code>pip install yfinance</code>. Trên trang này, lệnh <code>import yfinance</code> nạp một bản tập có cùng tên hàm nhưng trả về số liệu mô phỏng, để cả lớp chạy được mà không cần gọi ra mạng. Chép nguyên code sang máy của bạn thì nó tải giá thật.</p>
+<div class="py">import yfinance as yf
+
+fpt = yf.Ticker("FPT.VN")
+gia = fpt.history(start="2026-01-01", end="2026-02-01")
+
+print(gia[["Open", "High", "Low", "Close", "Volume"]].head())
+print("Số phiên:", len(gia))
+gia.to_csv("fpt.csv")          # lưu lại để lần sau khỏi tải</div>
+  <p>Tham số hay dùng: <code>period</code> ("5d", "1mo", "1y", "max") hoặc cặp <code>start</code>, <code>end</code>; <code>interval</code> ("1d", "1wk", "1h"). Ngày <code>end</code> không được tính. Tải nhiều mã cùng lúc thì dùng <code>download</code>, cột trả về có hai tầng: tên trường và tên mã.</p>
+<div class="py">import yfinance as yf
+import matplotlib.pyplot as plt
+
+bang = yf.download(["FPT.VN", "VCB.VN", "HPG.VN"], start="2025-01-01", end="2026-01-01")
+dong = bang["Close"]                       # bảng giá đóng cửa, mỗi mã một cột
+tich_luy = dong / dong.iloc[0] * 100       # quy về 100 để so sánh
+
+tich_luy.plot(figsize=(8, 4))
+plt.title("Giá đóng cửa, phiên đầu = 100 (số mô phỏng)")
+plt.ylabel("Chỉ số")
+plt.show()</div>
+  <h3>Giá điều chỉnh</h3>
+  <p>Công ty chia một cổ phiếu thành hai thì giá giảm một nửa qua một đêm, mà không ai mất tiền. Để nguyên giá thô, mô hình sẽ học được một cú sập không có thật. Giá điều chỉnh tính lùi các phiên trước theo tỉ lệ chia và cổ tức. Từ 2025, <code>yfinance</code> mặc định trả giá đã điều chỉnh (<code>auto_adjust=True</code>).</p>
+<div class="lab" id="dc"><header><h3>Phòng thí nghiệm: cú sập không có thật</h3></header><div class="in">
+    <p>Cổ phiếu mô phỏng, chia tách ở phiên 60.</p>
+    <div class="two"><div><div id="dc-ve"></div></div><div>
+      <label class="f" for="dc-t">Một cổ phiếu cũ thành <output></output></label><input type="range" id="dc-t" min="2" max="10" value="2">
+      <div id="dc-k"></div><div class="stats" id="dc-o"></div><div class="say" id="dc-s" aria-live="polite"></div></div></div>
+</div></div>
+  <h3>Các thư viện khác và tình trạng hiện nay</h3>
+  <p>Thư viện tài chính hỏng nhanh vì trang nguồn đổi. Bảng dưới kiểm ngày 1/1/2027. Trước khi dùng, hãy xem lại trang PyPI của từng gói.</p>
+  <div class="scroll"><table>
+    <tr><th>Gói</th><th>Dùng được gì</th><th>Ghi chú</th></tr>
+    <tr><td>yfinance 1.9.0</td><td>Giá, cổ tức, báo cáo tài chính từ Yahoo</td><td>Hàm <code>pdr_override()</code> trong sách cũ đã bị bỏ</td></tr>
+    <tr><td>pandas-datareader 0.11.1</td><td>FRED, Fama-French, Eurostat, World Bank</td><td>Bản này không còn <code>get_data_yahoo</code> và Quandl. Lấy giá cổ phiếu thì dùng thẳng yfinance</td></tr>
+    <tr><td>quandl 3.7.0, nasdaq-data-link 1.0.4</td><td>Dữ liệu Nasdaq Data Link</td><td>Cần khóa API, bản mới nhất từ 2021 và 2022</td></tr>
+    <tr><td>vnstock</td><td>Cổ phiếu Việt Nam</td><td>Ngày kiểm tra, gói này không tải được từ PyPI. Đừng cài bản cùng tên từ nơi lạ. Tạm dùng mã .VN trên yfinance</td></tr>
+  </table></div>
+  <p>Lấy GDP bình quân đầu người từ World Bank bằng pandas-datareader (chạy trên máy của bạn, cần mạng):</p>
+<div class="code"><pre>from pandas_datareader import wb
+
+# NY.GDP.PCAP.CD: GDP bình quân đầu người, đô la Mỹ hiện hành
+gdp = wb.download(indicator="NY.GDP.PCAP.CD", country=["VN", "TH", "ID"],
+                  start=2015, end=2024)
+print(gdp.unstack(level=0))</pre></div>
+<div class="lab" data-act="thuvien"><header><h3>Trò chơi 4. Dòng code này làm gì?</h3><span class="pts"></span></header><div class="in"><div id="g-thuvien"></div></div></div>
+  <h3>Tự viết code</h3>
+  <p>Ba đề luân phiên. Mỗi đề tải số liệu mô phỏng rồi xử lý theo yêu cầu, máy chấm từng ý.</p>
+<div class="lab" data-act="python"><header><h3>Bài tập 5. Tải và xử lý giá cổ phiếu</h3><span class="pts"></span></header><div class="in"><div id="g-python"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>Jansen, S. (2020). Machine Learning for Algorithmic Trading, ấn bản 2. Packt, chương 2 và 3.</li>
+    <li><a href="https://ranaroussi.github.io/yfinance/">Tài liệu yfinance</a>, <a href="https://pandas-datareader.readthedocs.io/">tài liệu pandas-datareader</a>.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=4682d796"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=c5fc5de2"></script><script src="../assets/python.js?v=a919d909"></script><script src="nganhang.js?v=3623e9e7"></script><script src="chuong3.js?v=048de37f"></script>
+</body>
+</html>

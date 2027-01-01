@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 2: Ứng dụng của học máy trong kinh tế, tài chính</title>
+<meta name="description" content="Dự báo giá, rủi ro VaR, giao dịch tự động, phát hiện gian lận, chấm điểm tín dụng, danh mục đầu tư, phân tích tin tức. Học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/hm.css?v=1b964d54">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Học máy</a>
+  <nav aria-label="Các mục trong chương"><a href="#xu-huong">2.1 Xu hướng</a><a href="#rui-ro">2.2 Rủi ro</a><a href="#tu-dong">2.3 Giao dịch</a><a href="#gian-lan">2.4 Gian lận</a><a href="#tu-van">2.5 Tư vấn</a><a href="#tin-dung">2.6 Tín dụng</a><a href="#danh-muc">2.7 Danh mục</a><a href="#tin-tuc">2.8 Tin tức</a><a href="#kinh-doanh">2.9 Kinh doanh</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 2"><p class="num">kivegun.github.io/hoc-may/chuong-2</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Ngày mai giá lên hay xuống</h1>
+    <p>Biểu đồ bên vẽ 60 phiên của một cổ phiếu mô phỏng. Đoán phiên kế tiếp, mười lượt liền. Ghi lại tỉ lệ đúng của bạn rồi so với người ngồi bên cạnh. Chương này nói về chỗ học máy làm được việc trong tài chính, và những chỗ nó chỉ có vẻ làm được.</p>
+    <p class="who">Chương 2, học phần Học máy. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div id="h-ve"></div><div class="row"><button class="btn main" type="button" id="h-l">Lên</button><button class="btn main" type="button" id="h-x">Xuống</button><button class="btn" type="button" id="h-m">Cổ phiếu khác</button></div><p class="note" id="h-s" aria-live="polite"></p></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="xu-huong">
+  <header><div class="sec">2.1</div><h2>Dự đoán xu hướng thị trường</h2></header>
+  <p>Mô hình nhận chuỗi giá, khối lượng, tin tức rồi trả về giá hoặc chiều tăng giảm của phiên sau. Bài toán khó vì giá đã chứa phần lớn điều mọi người biết. Phần còn lại gần với ngẫu nhiên, và ai tìm được quy luật rõ ràng thì sẽ giao dịch theo cho đến khi quy luật đó mất.</p>
+  <p>Vì vậy mọi mô hình dự báo giá phải thắng được một đối thủ rất tầm thường: đoán giá ngày mai bằng đúng giá hôm nay. Đối thủ này gọi là đường cơ sở (baseline).</p>
+<div class="lab" id="gia"><header><h3>Phòng thí nghiệm: mô hình 98% và câu "ngày mai bằng hôm nay"</h3></header><div class="in">
+    <p>Chuỗi giá mô phỏng 400 phiên, chấm trên 120 phiên cuối. Chọn mô hình, rồi đổi cách chấm từ giá sang lợi suất.</p>
+    <div id="gi-m"></div><div id="gi-c"></div>
+    <div id="gi-ve"></div><div class="stats" id="gi-k"></div><div class="say" id="gi-s" aria-live="polite"></div>
+</div></div>
+  <p>R² theo giá cao vì giá hôm nay và hôm qua gần như bằng nhau. Chuyển sang lợi suất (phần trăm thay đổi so với hôm trước) thì phần dễ ấy biến mất, chỉ còn lại điều nhà đầu tư cần. Khi đọc bài báo khoe R² bằng 0,98, hãy tìm xem họ chấm trên giá hay lợi suất, và có so với đường cơ sở không.</p>
+</section>
+
+<section class="part" id="rui-ro">
+  <header><div class="sec">2.2</div><h2>Quản lý rủi ro tài chính</h2></header>
+  <p>Giá trị chịu rủi ro (Value at Risk, VaR) trả lời một câu: trong 95% số ngày, tôi không lỗ quá bao nhiêu? Cách lịch sử xếp các lợi suất đã qua từ xấu đến tốt rồi lấy mức ở vị trí 5%. VaR không nói gì về 5% số ngày còn lại. Trung bình lỗ của những ngày đó gọi là Expected Shortfall.</p>
+<div class="lab" id="var"><header><h3>Phòng thí nghiệm: VaR lịch sử</h3></header><div class="in">
+    <div class="two"><div><div id="va-ve"></div></div><div>
+      <label class="f" for="va-t">Độ tin cậy <output></output></label><input type="range" id="va-t" min="90" max="99" value="95">
+      <label class="f" for="va-v">Vốn đầu tư <output></output></label><input type="range" id="va-v" min="1" max="20" value="5">
+      <div class="row"><button class="btn" type="button" id="va-k" aria-pressed="false">Thêm một tháng khủng hoảng</button></div>
+      <div class="stats" id="va-o"></div><div class="say" id="va-s" aria-live="polite"></div></div></div>
+</div></div>
+  <p>Cùng phép tính bằng Python:</p>
+<div class="py">import numpy as np
+
+rng = np.random.default_rng(1)
+loi_suat = rng.normal(0.0005, 0.015, 500)      # lợi suất 500 ngày, số mô phỏng
+von = 500_000_000                              # 500 triệu đồng
+
+nguong = np.percentile(loi_suat, 5)            # mức xấu thứ 5%
+VaR95 = -nguong * von
+ES95 = -loi_suat[loi_suat &lt;= nguong].mean() * von
+
+print(f"VaR 95% một ngày: {VaR95/1e6:.1f} triệu đồng")
+print(f"Lỗ trung bình trong 5% ngày xấu nhất: {ES95/1e6:.1f} triệu đồng")</div>
+</section>
+
+<section class="part" id="tu-dong">
+  <header><div class="sec">2.3</div><h2>Giao dịch tự động</h2></header>
+  <p>Hệ thống giao dịch theo luật định sẵn hoặc theo mô hình, đặt lệnh trong vài phần nghìn giây và không hoảng sợ. Nó cũng không biết dừng khi luật đã sai. Năm 2012, phần mềm lỗi của Knight Capital gửi hàng triệu lệnh ngoài ý muốn trong khoảng 45 phút và làm công ty lỗ hơn 460 triệu USD.</p>
+  <p>Luật đơn giản nhất là giao cắt trung bình động: mua khi trung bình ngắn ngày nằm trên trung bình dài ngày, bán khi nằm dưới.</p>
+<div class="lab" id="ma"><header><h3>Phòng thí nghiệm: chiến lược thắng trên giấy</h3></header><div class="in">
+    <p>Giá ở đây là bước ngẫu nhiên, không có quy luật nào để khai thác. 250 phiên đầu dùng để chọn tham số, 250 phiên sau để kiểm tra.</p>
+    <div class="two"><div><div id="ma-ve"></div></div><div>
+      <label class="f" for="ma-a">Trung bình ngắn <output></output></label><input type="range" id="ma-a" min="2" max="20" value="5">
+      <label class="f" for="ma-b">Trung bình dài <output></output></label><input type="range" id="ma-b" min="21" max="60" value="30">
+      <label class="f" for="ma-p">Phí mỗi lần mua hoặc bán <output></output></label><input type="range" id="ma-p" min="0" max="10" value="0">
+      <div class="row"><button class="btn main" type="button" id="ma-t">Thử hết 760 cặp, giữ cặp lãi nhất</button><button class="btn" type="button" id="ma-m">Chuỗi giá khác</button></div>
+      <div class="say" id="ma-s" aria-live="polite"></div></div></div>
+</div></div>
+  <p>Thử đủ nhiều chiến lược thì luôn có một cái lãi trên dữ liệu cũ, kể cả khi dữ liệu là ngẫu nhiên. Đây là quá khớp dưới hình thức khác. Muốn tin một chiến lược, phải giữ riêng một đoạn dữ liệu chưa từng đụng tới và trừ đủ phí giao dịch.</p>
+</section>
+
+<section class="part" id="gian-lan">
+  <header><div class="sec">2.4</div><h2>Phát hiện gian lận</h2></header>
+  <p>Giao dịch gian lận rất hiếm, thường dưới 1%. Mô hình chấm điểm nghi ngờ cho từng giao dịch, còn ngưỡng chặn do người chọn. Hạ ngưỡng thì bắt được nhiều hơn nhưng làm phiền nhiều khách thật. Ngưỡng đúng phụ thuộc vào cái giá của mỗi loại sai.</p>
+<div class="lab" id="gl"><header><h3>Phòng thí nghiệm: đặt ngưỡng chặn</h3></header><div class="in">
+    <p>10.000 giao dịch mô phỏng, trong đó 100 giao dịch gian lận. Kéo ngưỡng để tổng chi phí thấp nhất, rồi đổi chi phí và làm lại.</p>
+    <div class="two"><div><div id="gl-ve"></div><div id="gl-b"></div></div><div>
+      <label class="f" for="gl-n">Chặn khi điểm từ <output></output></label><input type="range" id="gl-n" min="0" max="100" value="30">
+      <label class="f" for="gl-l">Lọt một vụ gian lận mất <output></output></label><input type="range" id="gl-l" min="1" max="20" value="5">
+      <label class="f" for="gl-c">Chặn nhầm một khách mất <output></output></label><input type="range" id="gl-c" min="1" max="20" value="4">
+      <div class="say" id="gl-s" aria-live="polite"></div></div></div>
+</div></div>
+<div class="lab" data-act="chiphi"><header><h3>Bài tập 1. Ngưỡng nào rẻ hơn?</h3><span class="pts"></span></header><div class="in"><div id="g-chiphi"></div></div></div>
+</section>
+
+<section class="part" id="tu-van">
+  <header><div class="sec">2.5</div><h2>Tư vấn tài chính tự động</h2></header>
+  <p>Robo-advisor hỏi tuổi, thu nhập, mục tiêu, mức lỗ chịu được, rồi đề xuất tỉ lệ cổ phiếu, trái phiếu, tiền gửi và tự cân lại danh mục theo kỳ. Phí thấp hơn chuyên viên. Lời khuyên chỉ tốt bằng câu trả lời của khách: ai khai mình chịu được lỗ 30% trong lúc thị trường đang lên thì hãy hỏi lại khi thị trường giảm.</p>
+<div class="lab" data-act="ungdung"><header><h3>Trò chơi 2. Việc này thuộc ứng dụng nào?</h3><span class="pts"></span></header><div class="in"><div id="g-ungdung"></div></div></div>
+</section>
+
+<section class="part" id="tin-dung">
+  <header><div class="sec">2.6</div><h2>Phân tích tín dụng</h2></header>
+  <p>Mô hình chấm điểm ước tính xác suất khách không trả được nợ. Hồi quy logistic vẫn được dùng nhiều vì từng hệ số đọc được: thêm một lần trả chậm thì điểm z tăng bao nhiêu.</p>
+  <p class="math">z = b0 + b1·x1 + b2·x2 + ...&nbsp;&nbsp;&nbsp; P(vỡ nợ) = 1 / (1 + e^(−z))</p>
+  <p>Có xác suất rồi thì tính được tổn thất kỳ vọng: xác suất vỡ nợ (PD), nhân tỉ lệ mất khi vỡ nợ (LGD), nhân dư nợ lúc đó (EAD).</p>
+<div class="lab" data-act="tindung"><header><h3>Bài tập 3. Chấm một hồ sơ vay</h3><span class="pts"></span></header><div class="in"><div id="g-tindung"></div></div></div>
+</section>
+
+<section class="part" id="danh-muc">
+  <header><div class="sec">2.7</div><h2>Quản lý danh mục đầu tư</h2></header>
+  <p>Markowitz (1952) chỉ ra rằng rủi ro của danh mục phụ thuộc vào việc các tài sản có cùng lên cùng xuống hay không, chứ không bằng trung bình rủi ro từng món. Hai tài sản tương quan thấp ghép lại có thể ít rủi ro hơn cả món an toàn nhất trong hai món.</p>
+<div class="lab" id="dm"><header><h3>Phòng thí nghiệm: trộn hai tài sản</h3></header><div class="in">
+    <p>Cổ phiếu: lợi suất kỳ vọng 12% một năm, độ lệch chuẩn 20%. Trái phiếu: 6% và 8%.</p>
+    <div class="two"><div><div id="dm-ve"></div></div><div>
+      <label class="f" for="dm-w">Tỉ trọng cổ phiếu <output></output></label><input type="range" id="dm-w" min="0" max="100" value="50">
+      <label class="f" for="dm-r">Tương quan giữa hai tài sản <output></output></label><input type="range" id="dm-r" min="-10" max="10" value="0">
+      <div class="stats" id="dm-k"></div><div class="say" id="dm-s" aria-live="polite"></div></div></div>
+</div></div>
+  <p>Học máy tham gia ở khâu ước lượng: dự báo lợi suất, dự báo tương quan, gom các cổ phiếu giống nhau. Sai số ước lượng đi thẳng vào tỉ trọng, nên danh mục "tối ưu" trên giấy thường thua danh mục chia đều khi lợi suất dự báo kém.</p>
+<div class="lab" data-act="danhmuc"><header><h3>Bài tập 4. Lợi suất và rủi ro của danh mục</h3><span class="pts"></span></header><div class="in"><div id="g-danhmuc"></div></div></div>
+</section>
+
+<section class="part" id="tin-tuc">
+  <header><div class="sec">2.8</div><h2>Phân tích tin tức và sự kiện</h2></header>
+  <p>Tin về kết quả kinh doanh, lãi suất, chính sách đến dưới dạng chữ. Cách cũ là đếm từ tích cực, tiêu cực theo từ điển. Cách mới dùng mô hình ngôn ngữ đọc cả câu. Từ điển rẻ và dễ giải thích, nhưng thua ở câu phủ định và ở những từ đổi nghĩa theo ngữ cảnh.</p>
+<div class="lab" id="tt"><header><h3>Phòng thí nghiệm: chấm cảm xúc bằng từ điển</h3></header><div class="in">
+    <label class="f" for="tt-i">Tiêu đề tin</label><input type="text" id="tt-i" autocomplete="off" value="Lợi nhuận quý 3 tăng mạnh, nợ xấu giảm">
+    <div class="row cmds" id="tt-m"></div>
+    <label class="ck"><input type="checkbox" id="tt-p"><span>Đảo dấu khi có từ phủ định ngay phía trước (không, chưa, hết)</span></label>
+    <div class="dang" id="tt-k"></div><div class="say" id="tt-s" aria-live="polite"></div>
+</div></div>
+</section>
+
+<section class="part" id="kinh-doanh">
+  <header><div class="sec">2.9</div><h2>Phân tích dữ liệu kinh doanh</h2></header>
+  <div class="scroll"><table>
+    <tr><th>Câu hỏi của doanh nghiệp</th><th>Bài toán</th><th>Mô hình hay dùng</th></tr>
+    <tr><td>Tháng sau bán được bao nhiêu?</td><td>Hồi quy, chuỗi thời gian</td><td>Hồi quy tuyến tính, XGBoost, <a href="../chuong-4/">LSTM</a></td></tr>
+    <tr><td>Khách nào sắp bỏ đi?</td><td>Phân loại</td><td>Logistic, Random Forest</td></tr>
+    <tr><td>Khách chia thành mấy nhóm?</td><td>Phân cụm</td><td><a href="../../khai-pha-du-lieu/chuong-5/">K-means, DBSCAN</a></td></tr>
+    <tr><td>Món nào hay mua cùng nhau?</td><td>Luật kết hợp</td><td>Apriori</td></tr>
+    <tr><td>Khách phàn nàn chuyện gì nhiều nhất?</td><td>Xử lý văn bản</td><td><a href="../chuong-6/">Mô hình ngôn ngữ</a></td></tr>
+  </table></div>
+  <p>Cách đo các mô hình này (ma trận nhầm lẫn, F1, RMSE, R²) đã học ở <a href="../../khai-pha-du-lieu/chuong-4/">chương 4 của học phần Khai phá dữ liệu</a>, mục 4.8 và 4.9.</p>
+<div class="lab" data-act="bay"><header><h3>Trò chơi 5. Kết quả này đáng ngờ ở đâu?</h3><span class="pts"></span></header><div class="in"><div id="g-bay"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.</li>
+<li>Jansen, S. (2020). Machine Learning for Algorithmic Trading, ấn bản 2. Packt.</li>
+    <li>Markowitz, H. (1952). Portfolio Selection. The Journal of Finance, 7(1), 77-91.</li>
+    <li>U.S. Securities and Exchange Commission (2013). In the Matter of Knight Capital Americas LLC, Release No. 34-70694.</li>
+    <li>DeMiguel, V., Garlappi, L., Uppal, R. (2009). Optimal Versus Naive Diversification: How Inefficient is the 1/N Portfolio Strategy? The Review of Financial Studies, 22(5), 1915-1953.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=4682d796"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=c5fc5de2"></script><script src="../assets/python.js?v=a919d909"></script><script src="nganhang.js?v=98cdb4e8"></script><script src="chuong2.js?v=9a0e35c1"></script>
+</body>
+</html>

@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chương 5: Mạng nơ-ron tích chập (CNN)</title>
+<meta name="description" content="Ảnh là ma trận số, bộ lọc, stride, padding, gộp, mạng nhận chữ số viết tay chạy ngay trên trang và code PyTorch. Học phần Học máy, Trường Đại học Kinh tế, Đại học Huế.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="icon" type="image/png" href="../../khai-pha-du-lieu/assets/bieu-tuong.png">
+<link rel="stylesheet" href="../../khai-pha-du-lieu/assets/style.css?v=d3cdd29f"><link rel="stylesheet" href="../assets/hm.css?v=1b964d54">
+</head>
+<body>
+<div class="bar"><div class="wrap">
+  <a class="home" href="../">Học máy</a>
+  <nav aria-label="Các mục trong chương"><a href="#anh">5.1 Ảnh và CNN</a><a href="#chap">5.2 Tích chập</a><a href="#co">5.3 Stride, padding</a><a href="#gop">5.4 ReLU, gộp</a><a href="#mang">5.5 Mạng đủ lớp</a><a href="#alexnet">5.6 AlexNet</a><a href="#py">5.7 Python</a><a href="#on-tap">Ôn tập</a></nav>
+  <button type="button" id="who">Nhập tên</button>
+  <button type="button" id="qr">Mã QR</button>
+  <button type="button" id="big" aria-pressed="false">Chữ to</button>
+</div></div>
+<dialog id="qrbox"><img src="qr.svg" alt="Mã QR mở trang chương 5"><p class="num">kivegun.github.io/hoc-may/chuong-5</p><button class="btn" type="button">Đóng</button></dialog>
+
+<header class="hero"><div class="wrap">
+  <div>
+    <h1>Viết một chữ số, mạng đọc thử</h1>
+    <p>Mạng bên cạnh có 44.426 tham số, học từ 60.000 chữ số viết tay và đọc đúng 99,3% của 10.000 ảnh chưa từng thấy. Nó chạy ngay trên máy bạn, không gửi ảnh đi đâu.</p>
+    <p class="who">Chương 5, học phần Học máy. TS. Hoàng Hữu Trung</p>
+  </div>
+  <div id="hero"><div class="hang"><canvas id="h-c" class="px" width="224" height="224" style="touch-action:none;cursor:crosshair;width:224px;max-width:100%" aria-label="Khung viết chữ số"></canvas><div><p class="note" id="h-g">Viết một chữ số từ 0 đến 9 bằng chuột hoặc ngón tay.</p><p class="lon" id="h-k" aria-live="polite"></p><button class="btn" type="button" id="h-x">Xóa</button></div></div></div>
+</div></header>
+
+<main class="wrap">
+
+<section class="part" id="anh">
+  <header><div class="sec">5.1</div><h2>Ảnh là ma trận số, và vì sao cần CNN</h2></header>
+  <p>Ảnh xám 28 × 28 là bảng 784 số, mỗi số cho biết một điểm sáng hay tối. Ảnh màu có ba bảng như vậy chồng lên nhau, gọi là ba kênh đỏ, lục, lam.</p>
+<div class="lab" id="px"><header><h3>Phòng thí nghiệm: nhìn vào con số</h3></header><div class="in">
+    <div class="hang"><div><canvas id="px-c" class="px" width="28" height="28" style="width:252px;cursor:crosshair" aria-label="Ảnh chữ số phóng to"></canvas><div class="row"><button class="btn" type="button" id="px-k">Ảnh khác</button></div></div><div><div id="px-b"></div><p class="note" id="px-s" aria-live="polite"></p></div></div>
+</div></div>
+  <p>Có thể trải 784 số thành một hàng rồi đưa vào mạng nơ-ron thường. Làm vậy có hai cái dở. Hai điểm cạnh nhau bị coi như hai cột không liên quan, nên chữ số lệch đi vài điểm là mạng thấy như ảnh lạ. Số tham số cũng tăng rất nhanh: ảnh màu 224 × 224 nối với 1.000 nơ-ron cần hơn 150 triệu trọng số.</p>
+  <p>CNN lấy ý từ vỏ não thị giác: mỗi nơ-ron chỉ nhìn một vùng nhỏ, gọi là vùng tiếp nhận (receptive field). Cùng một bộ trọng số nhỏ trượt khắp ảnh để tìm cùng một kiểu nét. Các lớp sau ghép nét thành góc, rồi thành hình.</p>
+  <p>Ứng dụng quen thuộc: điểm danh khuôn mặt, đọc biển số xe, kiểm hàng lỗi trên dây chuyền, xem phim X-quang, nhận chữ trên hóa đơn.</p>
+</section>
+
+<section class="part" id="chap">
+  <header><div class="sec">5.2</div><h2>Lớp tích chập</h2></header>
+  <p>Bộ lọc (filter, kernel) là một bảng trọng số nhỏ, thường 3 × 3 hoặc 5 × 5. Đặt nó lên một vùng của ảnh, nhân từng cặp số rồi cộng lại, được một số. Trượt sang vùng kế tiếp và làm lại. Bảng kết quả gọi là bản đồ đặc trưng (feature map).</p>
+<div class="lab" id="tr"><header><h3>Phòng thí nghiệm: trượt bộ lọc trên ảnh 6 × 6</h3></header><div class="in">
+    <p>Bấm vào ô của ảnh để đổi giữa 0 và 1. Bấm vào ô kết quả để xem nó được tính từ đâu.</p>
+    <div id="tr-k"></div>
+    <div class="hang"><div><h4>Ảnh vào</h4><div id="tr-a"></div></div><div><h4>Bộ lọc</h4><div id="tr-f"></div></div><div><h4>Bản đồ đặc trưng</h4><div id="tr-o"></div></div></div>
+    <div class="doi"><div><label class="f" for="tr-s">Bước trượt (stride) <output></output></label><input type="range" id="tr-s" min="1" max="3" value="1"></div><div><label class="f" for="tr-p">Đệm viền (padding) <output></output></label><input type="range" id="tr-p" min="0" max="2" value="0"></div></div>
+    <div class="row"><button class="btn main" type="button" id="tr-c">Chạy từng ô</button></div>
+    <div class="say" id="tr-t" aria-live="polite"></div>
+</div></div>
+  <p>Trong CNN, các con số của bộ lọc không do người đặt ra. Mạng tự học chúng bằng lan truyền ngược. Nhưng thử vài bộ lọc đặt sẵn thì dễ thấy chúng làm gì.</p>
+<div class="lab" id="bl"><header><h3>Phòng thí nghiệm: một ảnh, nhiều bộ lọc</h3></header><div class="in">
+    <div id="bl-a"></div><div id="bl-k"></div>
+    <div class="hang"><div><h4>Ảnh vào</h4><canvas id="bl-v" class="px" width="96" height="96" style="width:240px"></canvas></div><div><h4>Bộ lọc</h4><div id="bl-f"></div><p class="note">Sửa thẳng các số để tạo bộ lọc riêng.</p></div><div><h4>Kết quả</h4><canvas id="bl-r" class="px" width="96" height="96" style="width:240px"></canvas></div></div>
+    <label class="ck" for="bl-relu"><input type="checkbox" id="bl-relu"> Cho qua ReLU (giá trị âm thành 0)</label>
+    <div class="say" id="bl-s" aria-live="polite"></div>
+    <label class="f" for="bl-u">Thử với ảnh của bạn (ảnh chỉ nằm trên máy này)</label><input type="file" id="bl-u" accept="image/*">
+</div></div>
+<div class="lab" data-act="chaptay"><header><h3>Bài tập 1. Tính tay một bản đồ đặc trưng</h3><span class="pts"></span></header><div class="in"><div id="g-chaptay"></div></div></div>
+<div class="lab" data-act="boloc"><header><h3>Trò chơi 2. Bộ lọc nào đã được dùng?</h3><span class="pts"></span></header><div class="in"><div id="g-boloc"></div></div></div>
+</section>
+
+<section class="part" id="co">
+  <header><div class="sec">5.3</div><h2>Stride, padding và kích thước đầu ra</h2></header>
+  <p>Bước trượt (stride) là số ô bộ lọc nhảy mỗi lần. Đệm viền (padding) là số vòng số 0 thêm quanh ảnh. Với ảnh cạnh n, bộ lọc k, đệm p, bước s:</p>
+  <p class="math">cạnh đầu ra = ⌊(n + 2p − k) / s⌋ + 1&nbsp;&nbsp;&nbsp; số tham số = (k · k · kênh vào + 1) · số bộ lọc</p>
+  <p>Đệm kiểu <code>valid</code> là không đệm, ảnh co lại. Đệm kiểu <code>same</code> là đệm vừa đủ để giữ nguyên cỡ khi stride bằng 1, tức p = (k − 1)/2. Số tham số không phụ thuộc cỡ ảnh.</p>
+  <p>Lỗi hay gặp nhất khi viết CNN là sai kích thước ở lớp <code>Linear</code> đầu tiên. Ráp mạng ở đây trước rồi chép code.</p>
+<div class="lab" id="xm"><header><h3>Phòng thí nghiệm: ráp mạng, xem kích thước, lấy code</h3></header><div class="in">
+    <div id="xm-m"></div>
+    <div class="scroll" id="xm-b"></div>
+    <div class="doi"><div>
+      <label class="f" for="xm-k">Lớp muốn thêm</label><select id="xm-k"><option value="c">Tích chập (Conv2d) và ReLU</option><option value="p">Gộp lớn nhất (MaxPool2d)</option><option value="f">Trải phẳng (Flatten)</option><option value="d">Kết nối đầy đủ (Linear)</option></select>
+      <div class="row"><button class="btn main" type="button" id="xm-t">Thêm lớp</button><button class="btn" type="button" id="xm-x">Bỏ lớp cuối</button></div></div>
+      <div id="xm-o"></div></div>
+    <div class="say" id="xm-say" aria-live="polite"></div>
+    <details class="goi"><summary>Code PyTorch của mạng này</summary><pre class="lenh" id="xm-c"></pre><div class="row"><button class="btn" type="button" id="xm-cp">Chép code</button></div></details>
+</div></div>
+<div class="lab" data-act="kichthuoc"><header><h3>Bài tập 3. Kích thước và số tham số</h3><span class="pts"></span></header><div class="in"><div id="g-kichthuoc"></div></div></div>
+</section>
+
+<section class="part" id="gop">
+  <header><div class="sec">5.4</div><h2>Hàm phi tuyến và lớp gộp</h2></header>
+  <p>Sau tích chập là một hàm phi tuyến, thường là ReLU: f(x) = max(0, x). Không có nó, xếp bao nhiêu lớp tích chập cũng chỉ bằng một phép tuyến tính. Tanh và sigmoid bị bão hòa ở hai đầu nên ít dùng trong lớp ẩn của CNN.</p>
+  <p>Lớp gộp (pooling) chia bản đồ thành ô vuông nhỏ, mỗi ô giữ lại một số: lớn nhất (max pooling) hoặc trung bình (average pooling). Bản đồ nhỏ đi, tính nhanh hơn và kết quả ít đổi khi nét bị lệch một hai điểm. Lớp gộp không có tham số nào để học.</p>
+<div class="lab" id="gp"><header><h3>Phòng thí nghiệm: ReLU rồi gộp</h3></header><div class="in">
+    <div id="gp-m"></div>
+    <div class="hang"><div><h4>Sau tích chập</h4><div id="gp-a"></div></div><div><h4>Sau ReLU</h4><div id="gp-r"></div></div><div><h4>Sau gộp 2 × 2</h4><div id="gp-o"></div></div></div>
+    <div class="row"><button class="btn" type="button" id="gp-k">Số khác</button></div>
+    <div class="say" id="gp-s" aria-live="polite"></div>
+</div></div>
+<div class="lab" data-act="pooltay"><header><h3>Bài tập 4. Tính tay ReLU và gộp</h3><span class="pts"></span></header><div class="in"><div id="g-pooltay"></div></div></div>
+</section>
+
+<section class="part" id="mang">
+  <header><div class="sec">5.5</div><h2>Lớp kết nối đầy đủ và mạng hoàn chỉnh</h2></header>
+  <p>Sau vài lượt tích chập và gộp, các bản đồ nhỏ được trải phẳng (flatten) thành một hàng số, rồi đi qua lớp kết nối đầy đủ. Lớp cuối có số nơ-ron bằng số lớp cần phân loại. Hàm softmax đổi điểm thành các số dương có tổng bằng 1.</p>
+  <p class="math">P(lớp i) = e<sup>z<sub>i</sub></sup> / Σ<sub>j</sub> e<sup>z<sub>j</sub></sup></p>
+<div class="lab" id="cm"><header><h3>Phòng thí nghiệm: bên trong mạng đọc chữ số</h3></header><div class="in">
+    <div class="hang"><div><h4>Viết ở đây</h4><canvas id="cm-c" class="px" width="224" height="224" style="touch-action:none;cursor:crosshair;width:224px;max-width:100%" aria-label="Khung viết chữ số"></canvas><div class="row"><button class="btn" type="button" id="cm-x">Xóa</button><button class="btn" type="button" id="cm-m">Lấy ảnh mẫu</button></div></div>
+      <div><h4>Mạng nhận được (28 × 28)</h4><canvas id="cm-v" class="px" width="28" height="28" style="width:140px"></canvas></div>
+      <div style="flex:1;min-width:15rem"><h4>Sau softmax</h4><div id="cm-p"></div></div></div>
+    <div id="cm-l"></div>
+    <div class="say" id="cm-s" aria-live="polite"></div>
+</div></div>
+  <p>Thử viết số 1 thật nghiêng, số 7 có gạch ngang, hoặc vẽ một hình không phải chữ số. Mạng luôn phải chọn một trong mười lớp, nên softmax cao chưa chắc là đúng.</p>
+<div class="lab" data-act="lop"><header><h3>Trò chơi 5. Lớp nào làm việc này?</h3><span class="pts"></span></header><div class="in"><div id="g-lop"></div></div></div>
+</section>
+
+<section class="part" id="alexnet">
+  <header><div class="sec">5.6</div><h2>AlexNet, 2012</h2></header>
+  <p>Krizhevsky, Sutskever và Hinton đưa CNN vào cuộc thi ILSVRC 2012, phân loại ảnh thành 1.000 lớp. Tỉ lệ sai top-5 là 15,3%, trong khi đội đứng thứ hai sai 26,2%. Top-5 nghĩa là tính đúng nếu đáp án nằm trong năm lớp mạng đoán cao nhất. Ba yếu tố giúp mạng này học được là ReLU, huấn luyện trên GPU, và dropout cùng tăng cường dữ liệu để giảm quá khớp.</p>
+  <div class="scroll" id="al-b"></div>
+  <p class="note">Tính theo bản một GPU, không chia nhóm bộ lọc. Bản gốc chia hai GPU nên có khoảng 60 triệu tham số.</p>
+  <p>Khoảng 94% tham số nằm ở ba lớp kết nối đầy đủ. Các mạng sau như GoogLeNet và ResNet bỏ gần hết phần này mà vẫn chính xác hơn. Khi làm đề tài, ít ai huấn luyện từ đầu: lấy mạng đã học trên ImageNet, thay lớp cuối và học tiếp trên ảnh của mình. Cách này gọi là học chuyển tiếp (transfer learning).</p>
+</section>
+
+<section class="part" id="py">
+  <header><div class="sec">5.7</div><h2>CNN bằng Python</h2></header>
+  <p>Sổ thực hành dưới đây huấn luyện mạng 1-6-16-120-84-10 trên MNIST, xem bản đồ đặc trưng và các ảnh bị đoán sai. Chạy thử trên máy không có GPU mất khoảng 15 giây cho 3 epoch và đạt 98,35% trên tập kiểm tra.</p>
+  <p><a class="btn main" href="https://colab.research.google.com/github/kivegun/kivegun.github.io/blob/master/hoc-may/chuong-5/cnn_mnist.ipynb">Mở trên Colab</a> <a class="btn" href="cnn_mnist.ipynb" download>Tải tệp .ipynb</a></p>
+<div class="code"><pre>class ConvolutionalNN(nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.conv1 = nn.Conv2d(1, 6, 5)        # 28 → 24
+        self.conv2 = nn.Conv2d(6, 16, 5)       # 12 → 8
+        self.pool = nn.MaxPool2d(2)            # giảm một nửa
+        self.relu = nn.ReLU()
+        self.fc1 = nn.Linear(16 * 4 * 4, 120)
+        self.fc2 = nn.Linear(120, 84)
+        self.fc3 = nn.Linear(84, 10)
+
+    def forward(self, x):
+        x = self.pool(self.relu(self.conv1(x)))   # (6, 12, 12)
+        x = self.pool(self.relu(self.conv2(x)))   # (16, 4, 4)
+        x = torch.flatten(x, 1)                   # 256 số
+        x = self.relu(self.fc1(x))
+        x = self.relu(self.fc2(x))
+        return self.fc3(x)                        # chưa qua softmax</pre></div>
+<div class="code"><pre>loss_fn = nn.CrossEntropyLoss()                   # đã gồm softmax
+optimizer = torch.optim.SGD(model.parameters(), lr=0.01, momentum=0.9)
+
+loss_list = []
+for epoch in range(3):
+    running_loss = 0.0
+    for X, y in train_loader:
+        optimizer.zero_grad()
+        loss = loss_fn(model(X), y)
+        loss.backward()
+        optimizer.step()
+        running_loss += loss.item()
+    loss_list.append(running_loss / len(train_loader))    # ghi lại trước khi đặt về 0</pre></div>
+  <p>Phần tích chập không cần PyTorch để hiểu. Ô dưới đây chạy ngay trên trang:</p>
+<div class="py">import numpy as np
+
+anh = np.zeros((6, 6))
+anh[:, 3:] = 1                     # nửa phải sáng, nửa trái tối
+loc = np.array([[-1, 0, 1],
+                [-1, 0, 1],
+                [-1, 0, 1]])       # tìm cạnh dọc, từ tối sang sáng
+
+ket_qua = np.zeros((4, 4))
+for i in range(4):
+    for j in range(4):
+        vung = anh[i:i + 3, j:j + 3]
+        ket_qua[i, j] = (vung * loc).sum()
+print(anh)
+print(ket_qua)                     # chỉ khác 0 ở quanh cạnh</div>
+<div class="lab" data-act="pycnn"><header><h3>Bài tập 6. Viết tích chập và gộp bằng numpy</h3><span class="pts"></span></header><div class="in"><div id="g-pycnn"></div></div></div>
+</section>
+
+<section class="part" id="on-tap">
+  <header><h2>Ôn tập cuối chương</h2></header>
+  <div class="lab" data-act="ontap"><header><h3>Câu hỏi ôn tập</h3><span class="pts"></span></header><div class="in" id="g-ontap"></div></div>
+  <div class="lab"><header><h3>Bảng điểm của bạn</h3></header><div class="in">
+    <p class="num" id="board-who"></p>
+    <div class="scroll"><table id="board"></table></div>
+    <p id="sync"></p>
+    <div class="row"><button class="btn" id="again" type="button">Chơi lại từ đầu</button><button class="btn" id="swap" type="button">Đổi người chơi</button></div>
+  </div></div>
+</section>
+</main>
+
+<footer class="end"><div class="wrap">
+  <p>Tài liệu tham khảo</p>
+  <ul>
+    <li>Bài giảng học phần Học máy, Trường Đại học Kinh tế, Đại học Huế (chương VI trong bộ slide).</li>
+<li>Krizhevsky, A., Sutskever, I., Hinton, G. E. (2012). ImageNet Classification with Deep Convolutional Neural Networks. NeurIPS 25.</li>
+    <li>LeCun, Y., Bottou, L., Bengio, Y., Haffner, P. (1998). Gradient-Based Learning Applied to Document Recognition. Proceedings of the IEEE, 86(11), 2278-2324.</li>
+    <li>Géron, A. (2022). Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow, ấn bản 3. O'Reilly, chương 14.</li>
+    <li><a href="https://pytorch.org/docs/stable/generated/torch.nn.Conv2d.html">Tài liệu PyTorch, lớp nn.Conv2d</a>.</li>
+  </ul>
+</div></footer>
+<script src="../../khai-pha-du-lieu/assets/cluster.js?v=42cadef6"></script><script src="../../khai-pha-du-lieu/assets/config.js?v=52d06e21"></script><script src="../../khai-pha-du-lieu/assets/store.js?v=e2310424"></script><script src="../assets/gui.js?v=4682d796"></script><script src="../../khai-pha-du-lieu/assets/ui.js?v=df631c3e"></script><script src="../assets/bank.js?v=7df34f74"></script><script src="../assets/chung.js?v=c5fc5de2"></script><script src="../assets/python.js?v=a919d909"></script><script src="../assets/cnn.js?v=61649176"></script><script src="mang.js?v=b10ee79c"></script><script src="nganhang.js?v=a1d41221"></script><script src="chuong5.js?v=5693a285"></script>
+</body>
+</html>

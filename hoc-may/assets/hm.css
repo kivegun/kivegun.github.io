@@ -1,0 +1,106 @@
+/* Phần riêng của web Học máy, nạp sau style.css dùng chung. */
+:root{--c0:#5b4bc4;--nhat:#ebe8fa}
+.btn.main:hover{background:#43359f}
+.bar nav a:hover,.bar nav a.on{background:#3a3568}
+.note{font-size:.9rem;color:var(--ink-2)}
+p.f,label.f{display:block;font-size:.92rem;font-weight:500;margin:.7rem 0 .2rem}
+.ck{display:flex;gap:.55rem;align-items:flex-start;font-size:.95rem;margin:.45rem 0;cursor:pointer}
+.ck input{width:1.2rem;height:1.2rem;margin:.2rem 0 0;flex:none;accent-color:var(--c0)}
+textarea{font:400 1rem/1.5 var(--body);width:100%;padding:.55rem .65rem;border:1.5px solid #a9b6cc;border-radius:8px;background:#fff;color:var(--ink);resize:vertical;min-height:4.4rem}
+input[type=date]{font:400 1rem var(--body);width:100%;padding:.45rem .6rem;border:1.5px solid #a9b6cc;border-radius:8px;min-height:2.6rem;background:#fff;color:var(--ink)}
+.two label.f output{float:none;margin-left:.3rem}
+.doi{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2rem}
+.doi>*{min-width:0}
+@media (max-width:640px){.doi{grid-template-columns:minmax(0,1fr)}html{overflow-x:hidden}}
+.buoi td:first-child{white-space:nowrap}
+.ra{background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem;margin:.7rem 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.95rem}
+.kt{list-style:none;padding:0;margin:.6rem 0}
+.kt li{padding-left:3.9rem;position:relative;margin:.3rem 0}
+.kt li::before{content:"chưa";position:absolute;left:0;font:500 .82rem/1.9 var(--mono);color:var(--no)}
+.kt li.dat::before{content:"đạt";color:var(--ok)}
+
+/* Soi lỗi: bấm vào cụm chữ */
+.soi{background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:.9rem 1rem;line-height:2.05;max-width:72ch}
+.soi p{max-width:none;margin:.35rem 0}
+.soi button{font:inherit;color:inherit;text-align:left;background:none;border:0;border-bottom:1.5px dashed #a9b6cc;padding:.08rem .12rem;cursor:pointer;border-radius:3px;display:inline;line-height:1.5}
+.soi button:hover{background:#fff}
+.soi button[aria-pressed=true]{background:var(--nhat);border-bottom:2px solid var(--c0)}
+.soi button:disabled{cursor:default}
+.soi .r{background:var(--ok-bg)!important;border-bottom:2px solid var(--ok)!important}
+.soi .m{background:#fdebd9!important;border-bottom:2px dashed var(--c1)!important}
+.soi .w{background:var(--no-bg)!important;border-bottom:2px solid var(--no)!important;text-decoration:line-through}
+.nguon{border-left:3px solid var(--line);padding-left:.9rem;margin:.6rem 0 1rem}
+.nguon table{width:auto;margin:.3rem 0}
+
+/* Xếp thứ tự */
+.xep{list-style:none;padding:0;display:grid;gap:.45rem;max-width:46rem;counter-reset:x}
+.xep li{margin:0;display:flex;gap:.6rem;align-items:center;background:#fff;border:1.5px solid #a9b6cc;border-radius:8px;padding:.45rem .5rem .45rem .8rem;counter-increment:x}
+.xep li::before{content:counter(x);font:500 1rem var(--mono);color:var(--c0);flex:none;width:1.2rem}
+.xep span{flex:1}
+.xep button{flex:none;width:2.6rem;height:2.6rem;border:1.5px solid #a9b6cc;border-radius:8px;background:#fff;color:var(--ink);cursor:pointer;display:grid;place-items:center;padding:0}
+.xep button:disabled{opacity:.3;cursor:default}
+.xep button svg{width:1rem;height:1rem}
+.xep .r{border-color:var(--ok);background:var(--ok-bg)}.xep .w{border-color:var(--no);background:var(--no-bg)}
+
+svg.ve{display:block;width:100%;height:auto;font:400 13px var(--body);fill:var(--ink);background:var(--tint);border-radius:10px}
+.lon{font:600 2.4rem/1.2 var(--body);font-variant-numeric:tabular-nums;margin:.3rem 0}
+.nho th,.nho td{padding:.4rem .5rem;font-size:.9rem}
+
+/* Ô soạn code Python */
+.pycell{margin:1rem 0}
+.soan{background:var(--ink);border-radius:12px;overflow:auto;max-height:34rem}
+.lop{display:grid;min-width:100%;width:max-content}
+.lop>*{grid-area:1/1;margin:0;padding:1rem 1.1rem;font:400 .86rem/1.6 var(--mono);white-space:pre;tab-size:4;border:0;letter-spacing:0}
+.lop pre{color:#e6edf9;pointer-events:none;min-height:3rem}
+.lop textarea{background:none;color:transparent;caret-color:#fff;resize:none;overflow:hidden;width:100%;height:100%;min-width:100%;border-radius:0}
+.lop textarea:focus{outline:none}.soan:focus-within{box-shadow:0 0 0 3px var(--c1)}
+.lop textarea::selection{background:#4a6a9f;color:#fff}
+.h-c{color:#93a5c8}.h-s{color:#ffc98f}.h-k{color:#8fd0ff}.h-n{color:#a8e6c4}
+.pycell .ra{white-space:normal}
+.ra pre.in,pre.giai,pre.go{font:400 .86rem/1.55 var(--mono);margin:0 0 .5rem;overflow-x:auto;white-space:pre}
+pre.giai,pre.go{background:var(--ink);color:#e6edf9;border-radius:10px;padding:.8rem 1rem}
+.ra .say{min-height:0;margin:.2rem 0}
+.de{max-width:72ch}
+@media (max-width:600px){.lop>*{font-size:16px}}
+
+.hero .wrap>*{min-width:0}
+.opts.inline+.two{margin-top:.8rem}
+
+details.goi{margin:.6rem 0}details.goi summary{cursor:pointer;font-weight:500;min-height:2rem}
+.lich td:first-child,.lich th:first-child{white-space:nowrap}
+pre.lenh{background:var(--ink);color:#e6edf9;border-radius:10px;padding:.85rem 1rem;font:400 .86rem/1.6 var(--mono);overflow-x:auto;white-space:pre;margin:0}
+pre.xem{background:var(--tint);border:1px solid var(--line);border-radius:10px;padding:.8rem .9rem;font:400 .84rem/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;margin:.5rem 0;max-height:22rem;overflow:auto}
+.xs{display:grid;grid-template-columns:minmax(6.5rem,max-content) 1fr 3.6rem;gap:.35rem .7rem;align-items:center;font-size:.95rem;margin:.6rem 0}
+.xs i{height:1.05rem;background:var(--c0);border-radius:3px;min-width:2px;display:block;transition:width .25s}
+.xs i.mo{background:#b9c3d6}
+.xs button{font:500 .92rem var(--body);text-align:left;background:#fff;border:1.5px solid #a9b6cc;border-radius:7px;padding:.3rem .6rem;cursor:pointer;color:var(--ink);min-height:2.3rem}
+.dang{font-size:1.15rem;font-weight:500;min-height:3.4rem;margin:.4rem 0}
+@media (prefers-reduced-motion:reduce){.xs i{transition:none}}
+.ve-o{min-width:0}.ve-o svg{display:block;width:100%;height:auto;background:var(--tint);border-radius:10px;font:400 12.5px var(--body);fill:var(--ink-2)}
+.chu{display:flex;flex-wrap:wrap;gap:.2rem 1rem;font-size:.88rem;color:var(--ink-2);margin:.4rem 0}
+.chu i{display:inline-block;width:1.3rem;height:0;border-top:3px solid;margin-right:.4rem;vertical-align:middle}
+
+/* Lưới số: ma trận, ảnh nhỏ, bộ lọc */
+.luoi{display:inline-grid;gap:2px;background:var(--line);border:2px solid var(--line);border-radius:6px;max-width:100%}
+.luoi>*{font:500 .84rem/1 var(--mono);background:#fff;border:0;color:var(--ink);display:grid;place-items:center;min-width:0;padding:0;aspect-ratio:1;width:2.3rem;border-radius:0;transition:background .2s}
+.luoi input{text-align:center;min-height:0;font-size:.9rem}
+.luoi button{cursor:pointer}
+.luoi .chon{outline:3px solid var(--c1);outline-offset:-2px;position:relative;z-index:1}
+.hang{display:flex;flex-wrap:wrap;gap:1rem 1.6rem;align-items:flex-start}
+.hang>*{min-width:0}
+.hang h4{margin:0 0 .35rem;font-size:.95rem}
+canvas.px{image-rendering:pixelated;background:#fff;border:1px solid var(--line);border-radius:6px;width:auto}
+.the{display:inline-block;border-radius:5px;padding:.1rem .35rem;margin:.12rem;background:var(--nhat);font:400 .92rem/1.6 var(--mono);white-space:pre}
+.the:nth-child(even){background:#fdebd9}
+.doan{border:1px solid var(--line);border-left:4px solid var(--c0);border-radius:0 10px 10px 0;background:#fff;padding:.6rem .85rem;margin:.5rem 0;font-size:.93rem;overflow-wrap:anywhere}
+.doan p{margin:.2rem 0}.doan .num{font-size:.84rem;color:var(--ink-2)}
+.doan.hut{border-left-color:#b9c3d6;color:var(--ink-2)}
+.doan mark{background:#fde3c8;color:inherit;border-radius:3px;padding:0 .1rem}
+.lap{background:#fdebd9}
+.ban{max-height:16rem;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.ban table{margin:0;font-size:.88rem}.ban th{position:sticky;top:0;background:var(--tint)}
+.so td,.so th{text-align:right;font-variant-numeric:tabular-nums}.so td:first-child,.so th:first-child{text-align:left}
+input[type=file]{font:400 .95rem var(--body);max-width:100%}
+input[type=password]{font:400 1rem var(--body);width:100%;padding:.5rem .6rem;border:1.5px solid #a9b6cc;border-radius:8px;min-height:2.6rem;color:var(--ink)}
+.so td.num{white-space:nowrap}
+mark{background:#fde3c8;color:inherit;border-radius:3px;padding:0 .1rem}

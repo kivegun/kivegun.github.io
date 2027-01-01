@@ -1,4 +1,4 @@
-"""Gắn ?v=... cho js, css của trang giới thiệu, web Trực quan hóa dữ liệu, Công nghệ số và Quản trị CSDL.
+"""Gắn ?v=... cho js, css của trang giới thiệu, web Trực quan hóa dữ liệu, Công nghệ số, Quản trị CSDL và Học máy.
 Web Khai phá dữ liệu có bản riêng trong cong-cu/. Chạy cả hai trước khi đẩy lên GitHub:
 
     python3 gioi-thieu/phien_ban.py
@@ -30,7 +30,7 @@ def gan(trang):
 
 
 # Tệp Python chạy nền do python.js nạp, không nằm trong thẻ script nên gắn riêng
-WEB = ["truc-quan-hoa", "cong-nghe-so", "quan-tri-csdl"]
+WEB = ["truc-quan-hoa", "cong-nghe-so", "quan-tri-csdl", "hoc-may"]
 for w in WEB:
     p = GOC / w / "assets/python.js"
     if p.is_file():
